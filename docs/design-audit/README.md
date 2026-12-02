@@ -45,6 +45,7 @@ The visual language is a stack of 2024–2025 generated-UI defaults: a blueprint
 | Spacing | **4** | No scale; values are ad hoc; inner and outer gutters double up on mobile and tablet. |
 | Corner radius hierarchy | **3** | 27 distinct radius values; containers (24–26 px) wrap cards (12 px) wrap buttons (8 px) with no concentric logic. |
 | Elevation & materials | **3** | 68 distinct shadows, blur radii up to 84 px, glass and backdrop-blur used in the content layer. |
+| Iconography | **3** | 95 different icons, 17 sizes, 4 styles mixed; one concept drawn with up to 6 different icons; one icon meaning several things; decorative colours; a 139 KB favicon. |
 | Components | **3** | Radix Dialog installed but unused; ~10 hand-rolled modals; custom select with no ARIA; broken Button variants; Tabs never show the active state. |
 | Shape & colour psychology | **4** | Blue reads trustworthy and civic, which is good. Then red/blue/green are reused for both feedback type and status, so meaning collapses. |
 | Scale & density | **4** | Desktop is OK. Tablet crushes the header, mobile wastes about 30% of width on double padding. |
@@ -181,6 +182,51 @@ These are bugs, not taste. Each was reproduced.
 | Colour-only meaning | Complaint/Suggestion/Compliment are distinguished mainly by colour (icons are 14 px duotone and similar in weight). |
 | Viewport units | 29 × `100vh`, 0 × `dvh/svh`. On mobile Safari `100vh` exceeds the visible area under the toolbar. There is no `env(safe-area-inset-*)` anywhere, so any future bottom bar will sit under the home indicator. |
 | Images | 9 raw `<img>`, 0 `next/image`, so there are no intrinsic sizes and layout shifts as media loads. |
+
+### 3.11 Iconography: 3/10
+
+The library choice is fine: Phosphor is a good, broad, consistent family. The way it is used is not.
+
+**Measured across 47 files that import icons:**
+
+- **95 different icons.** For a product with about a dozen core concepts, that is a vocabulary nobody can learn.
+- **17 different sizes**: 10, 12, 13, 14, 15, 16, 17, 18, 20, 22, 26, 28, 30, 32, 42, 44, 48 px. The top three (14, 18, 16) are each used about 37 times, so there is no default.
+- **Four styles mixed on the same screen**: `fill` ×70, `bold` ×56, `regular` ×53, `duotone` ×27, plus 15 places where the style changes on hover through React state. A bold caret sits beside a regular bookmark, a duotone type icon and a filled bell, all in one header.
+- **Icons painted their own colours** through the `color` prop (37 in total): brand blue ×16, grey ×12, green ×3, and `var(--amber)` ×6. **`--amber` is never defined**, so those six icons fall back to the inherited colour by accident. The prompt card's photo icon is green and its pin icon is red; neither colour means anything.
+
+**One concept, many icons** (users must re-learn the same idea on every screen):
+
+| Concept | Icons used for it |
+|---|---|
+| Raise | `TrayArrowUp` (feed card, discussion) and `ArrowFatUp` (header, notifications). |
+| Location | `MapPin`, `MapPinArea`, `Target`, `Crosshair`, `GpsFix`, `MapTrifold`. Six icons. |
+| Write / edit | `NotePencil`, `PencilSimple`, `PencilSimpleLine`, `PenNib`. |
+| Discuss | `ChatsCircle` (card), `ChatCircle` (notifications, header), `ChatCenteredText` (empty states). |
+| Settings | `GearSix` and `Gear`, both imported in `TopHeader`. |
+| Filter | `Funnel` and `FunnelSimple`, both inside `SearchFilterSelect`. |
+| Warning / error | `Warning` and `WarningCircle`, used interchangeably. |
+
+**One icon, many meanings** (the same glyph says different things):
+
+| Icon | Meanings today |
+|---|---|
+| `Star` | *Compliment* (feedback type) **and** *satisfaction rating* (LGU). |
+| `Warning` (triangle) | *Complaint* (feedback type) **and** system warnings in toasts and forms. A citizen's complaint is styled as an error. |
+| `HandHeart` | *Service category* (Feedbox, Search) – a hand holding a heart for "category". |
+| `SealCheck` | *Complaint status* (Feedbox) **and** *Verification status* (Search). |
+| `ShieldCheck` | *Resolution status* (Search) **and** security settings. |
+| `Megaphone` | *System notification*, *feedback type filter* (`MegaphoneSimple`) and the post prompt. |
+| `Crosshair` / `Target` / `GpsFix` | The **Track** destination **and** the **Mark location** action look almost identical. |
+
+**Other defects:**
+
+- **Icon-only actions on touch.** Save, Flag, Share and the prompt card's photo and pin buttons have no visible label. Their only explanation is a tooltip, which never appears on a phone.
+- **Icon tiles beside page titles** (see §6.1), which make icons decoration instead of information.
+- **Emoji used as UI icons**: 🔍 ⚠ 🐝 😶 (see 3.7).
+- **The favicon `app/icon.svg` is 139 KB**: a raster image wrapped in SVG filters and masks, typical of a design-tool export. A favicon should be a clean vector under 2 KB. There is no `apple-icon`, no 192/512 px icons and no maskable icon, so "Add to Home Screen" on Android and iOS gets a blurry or generic icon.
+- **The auth hero `public/box.png` is 2.7 MB**, loaded on the first guest visit.
+- **Five social icons in `public/socials/`** are never referenced, and they mix square, round and circle styles.
+- **Map pins in `MarkLocationModal`** are hand-written SVG strings with their own shape, unrelated to the `MapPin` glyph used everywhere else.
 
 ---
 
@@ -350,14 +396,14 @@ All ratios below were computed (§0) against white `#ffffff` and canvas `#f6f7f9
 
 | Status | Text/icon | Tint | Icon (Phosphor) | Contrast on tint |
 |---|---|---|---|---:|
-| Under review | `#475569` | `#f1f5f9` | `Clock` | 6.9:1 |
+| Under review | `#475569` | `#f1f5f9` | `HourglassMedium` | 6.9:1 |
 | Verified | `#0f766e` | `#f0fdfa` | `SealCheck` | 5.3:1 |
 | In progress | `#0369a1` | `#f0f9ff` | `ArrowsClockwise` | 5.6:1 |
 | On hold | `#b45309` | `#fffbeb` | `PauseCircle` | 4.8:1 |
 | Resolved | `#15803d` | `#f0fdf4` | `CheckCircle` | 4.8:1 |
 | Dismissed | `#57534e` | `#f5f5f4` | `XCircle` | 7.0:1 |
 
-**Feedback type is not coloured.** Complaint, Suggestion and Compliment are neutral chips (`--ink-2` on `--surface-sunken`) with distinct icons (`WarningCircle`, `Lightbulb`, `HandHeart`). That removes every collision listed in 3.3. **Mood** colours exist only inside mood visualisations, as a separate diverging scale defined with the data-viz palette, never on chips or buttons.
+**Feedback type is not coloured.** Complaint, Suggestion and Compliment are neutral chips (`--ink-2` on `--surface-sunken`) with distinct icons (`MegaphoneSimple`, `Lightbulb`, `HandHeart`; see §9.9). That removes every collision listed in 3.3. **Mood** colours exist only inside mood visualisations, as a separate diverging scale defined with the data-viz palette, never on chips or buttons.
 
 ### 9.2 Typography
 
@@ -455,6 +501,85 @@ One global rule, after deleting `outline: none` everywhere:
 ```css
 :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: inherit; }
 ```
+
+### 9.9 Iconography
+
+**Principle:** an icon is a word. Each concept gets **one** icon, each icon means **one** concept, and the vocabulary is small enough to learn. This is principle 4 ("one meaning per signal") applied to glyphs.
+
+#### Library and style
+
+- **Phosphor only** (already installed). No second icon set, no emoji in the interface, no hand-drawn SVG glyphs. The only exceptions are brand marks (the Google "G", the CitiSense logo) and the mascot illustrations.
+- **Two styles only:**
+  - **Regular** is the default for every icon.
+  - **Fill** marks an *on* or *selected* state only: active tab or rail item, Raise on, Saved, unread dot.
+  - **Bold and Duotone are retired**, and so are the hover swaps. Hover feedback comes from the button background, not from changing the glyph.
+- **Stroke stays consistent** because Phosphor Regular scales its stroke with size (about 1 px at 16, 1.25 px at 20, 1.5 px at 24). Do not mix sizes inside one control.
+
+#### Sizes (three, replacing seventeen)
+
+| Token | Size | Pairs with | Use |
+|---|---|---|---|
+| `--icon-sm` | 16 | `--text-meta`, `--text-caption`, `--text-label` | Inline with text: chips, badges, meta rows, menu items, input adornments. |
+| `--icon-md` | 20 | `--text-body`, buttons | Buttons, icon buttons, card actions, toasts, list rows. |
+| `--icon-lg` | 24 | Navigation | Bottom tab bar, navigation rail, top app bar. |
+
+- Empty states and onboarding use **mascot illustrations** (96–160 px), never a scaled-up icon.
+- Spacing between icon and label: 6 px at 16, 8 px at 20 and 24. Align to the text's vertical centre.
+- **The hit area is independent of glyph size:** a 20 px glyph sits in a 44×44 target on touch and a 36–40 px target with a pointer (§9.7).
+
+#### Colour
+
+- Icons are **always `currentColor`**. They take the text colour of their context: `--ink-3` in meta rows, `--ink-1` in body actions, `--brand` for selected or primary, white on filled buttons.
+- **Only status icons carry a hue**, and only inside a StatusBadge or StatusTrack, where the colour comes from the status token (§9.1). Feedback-type icons are neutral.
+- **No decorative colours** (no green photo icon, no red pin). The `color` prop on icon components is banned (§12.3).
+- Destructive icons (Trash) are `--danger` only inside a destructive button or confirmation, never in a resting list.
+
+#### The canonical icon map
+
+Components import **concepts, not glyphs**, from one registry file (`src/components/ui/icons.js`). Swapping a glyph is then a one-line change, and lint stops direct imports (§12.3).
+
+| Group | Concept → Phosphor icon |
+|---|---|
+| **Navigation** | Feed → `House` · Explore → `Compass` · Track → `ListChecks` · Alerts → `Bell` · You → `UserCircle` · City performance → `ChartBar` · Settings → `GearSix` · Help → `Question` |
+| **Core actions** | Write a post → `NotePencil` · Edit existing → `PencilSimple` · Raise → `ArrowFatUp` · Discuss → `ChatCircle` · React → `Smiley` · Share → `ShareFat` · Save → `BookmarkSimple` · Flag → `Flag` · Delete → `Trash` · Send → `PaperPlaneTilt` · More → `DotsThree` |
+| **System** | Close → `X` · Back → `CaretLeft` · Disclosure → `CaretRight` · Dropdown → `CaretDown` · Search → `MagnifyingGlass` · Filter → `FunnelSimple` · Sort → `SortAscending` · External link → `ArrowSquareOut` · Log out → `SignOut` · Loading → `SpinnerGap` |
+| **Place and time** | Location (everywhere) → `MapPin` · Use my location → `NavigationArrow` · Map view → `MapTrifold` · Date → `CalendarBlank` · Reply due (SLA) → `Clock` |
+| **Media** | Take photo → `Camera` · Add from gallery → `ImageSquare` · Attach file → `Paperclip` |
+| **Feedback type** (neutral) | Complaint → `MegaphoneSimple` · Suggestion → `Lightbulb` · Compliment → `HandHeart` · Service category → `Tag` |
+| **Status** (coloured, §9.1) | Under review → `HourglassMedium` · Verified → `SealCheck` · In progress → `ArrowsClockwise` · On hold → `PauseCircle` · Resolved → `CheckCircle` · Dismissed → `XCircle` |
+| **Feedback messages** | Success → `Check` · Info → `Info` · Warning → `Warning` · Error → `WarningOctagon` |
+| **Trust and ratings** | Official LGU response or verified account → `ShieldCheck` · Rating → `Star` (ratings only) |
+
+How the map resolves today's clashes:
+
+- `Star` now means only *rating*. Compliment moves to `HandHeart`, and category gives `HandHeart` up for `Tag`.
+- `Warning` now means only *system warning*. Complaint moves to `MegaphoneSimple` (a citizen speaking up), which `Megaphone` gives up as the system-notification icon (those use `Info`).
+- `Clock` now means only *time or deadline*. Under review uses `HourglassMedium`.
+- `CheckCircle` (Resolved) and `XCircle` (Dismissed) belong to statuses. Toasts use `Check` and `WarningOctagon`, so a success toast never looks like a status badge.
+- `SealCheck` now means only *Verified*, and `ShieldCheck` only *official or verified source*. Filter groups use the group's own concept icon (`Tag` for category, `MapPin` for location) or none.
+- **Track** (`ListChecks`) and **use my location** (`NavigationArrow`) no longer look alike.
+- Location is always `MapPin`. The six variants collapse to `MapPin`, `NavigationArrow` and `MapTrifold`, each with one meaning.
+
+#### Labels and accessibility
+
+- **Icon-only is allowed only for universally known glyphs:** Close, Back, Search, More, Notifications, and the dropdown or disclosure carets. Everything else gets a **visible text label** on touch: Raise, Discuss, Share, Save, Flag, photo, pin. With a pointer it may be icon-only plus a Tooltip.
+- **Navigation icons always have labels** (tab bar, rail, header), per the HIG.
+- Decorative icons get `aria-hidden="true"`. Icon-only buttons get an `aria-label` that names the action ("Save post", not "Bookmark").
+- Status is never icon-only or colour-only: badge = icon + label + colour.
+- **Selected state:** Regular → Fill, colour → `--brand`, label weight 500 → 600. These are three cues, so they never rely on colour alone.
+
+#### Motion
+
+- Icons stay still. There are two exceptions: Raise (scale 1 → 1.15 → 1 over 120 ms when switched on) and the loading spinner (`SpinnerGap`). Under reduced motion, Raise only changes Regular → Fill, and the spinner keeps turning.
+
+#### Brand marks and app icons
+
+- **Logo:** a single vector mark plus wordmark, drawn properly (not a text button), in `--brand` on light and white on brand.
+- **Favicon and app icons:** replace the 139 KB `app/icon.svg` with a clean vector under 2 KB. Add `app/apple-icon.png` (180 px) and 192/512 px PNG icons, including a **maskable** variant with the mark inside the safe zone, so home-screen icons are sharp on iOS and Android.
+- **Google sign-in** uses Google's official "G" mark per their branding guidelines.
+- **Social links**, if added later, use Phosphor's monochrome logos (`FacebookLogo`, `InstagramLogo`, `XLogo`, `TiktokLogo`, `RedditLogo`) at `--icon-md` in `--ink-3`. Delete the unused `public/socials/*` files.
+- **Map pins** reuse the `MapPin` silhouette. Fill is the status colour on the Feedmap and `--brand` for "your pin" in Mark location.
+- **Imagery:** replace the 2.7 MB `box.png` with a real, credited local photo served through `next/image` (AVIF/WebP, under 200 KB).
 
 ---
 
@@ -562,7 +687,7 @@ The IA is the same on every device (HIG: keep functionality the same across size
 ┌─────────────────────────────────────────────────┐
 │ (av) Juan Dela Cruz · Brgy. Poblacion · 2d    ⋯ │  name 15/600, meta 13 ink-3; ⋯ = Save, Copy link, Flag, (Edit, Delete)
 │ ● Under review ─○─○─○  Reply due in 1 day       │  StatusTrack compact
-│ ⚠ Complaint · Street lighting · Main St.        │  type chip (neutral) + category + location, all visible
+│ 📢 Complaint · Street lighting · ⌖ Main St.     │  type chip (MegaphoneSimple, neutral) + category + MapPin location, all visible
 │                                                 │
 │ The street lights along Main Street have been   │  body 16/24, 5-line clamp, "Read more"
 │ out for a week now…                    Read more│
@@ -630,8 +755,10 @@ Each phase ends with its acceptance criteria green. Effort is for one developer 
 - New `tokens.css` per §9 (colour, type, spacing, radius, elevation, motion, z-index, breakpoints).
 - Switch the font to Public Sans via `next/font/google`.
 - `base.css`: plain `--canvas` background; **delete both grid layers**, the glass frames and the custom scrollbar; set `100dvh`; add `pointer: coarse` target sizing.
+- Icon registry `src/components/ui/icons.js` per §9.9, with the canonical map and the three size tokens.
+- New favicon, `apple-icon` and 192/512 maskable icons; delete `public/socials/*`; replace `box.png`.
 - Install guardrails (§12.3) *before* migrating components, so regressions fail CI.
-- **Acceptance:** stylelint passes on `tokens.css` and `base.css`; the screenshot suite renders without the grid.
+- **Acceptance:** stylelint passes on `tokens.css` and `base.css`; the screenshot suite renders without the grid; `app/icon.svg` is under 2 KB; Lighthouse shows valid maskable and Apple touch icons.
 
 ### Phase 2: shell and navigation (3–4 days)
 
@@ -643,7 +770,8 @@ Each phase ends with its acceptance criteria green. Effort is for one developer 
 
 - Button, Field, Select, Combobox, SegmentedControl, Dialog/AlertDialog/Sheet, Menu, Popover, Tooltip, Toast, StatusBadge, StatusTrack, EmptyState, Skeleton, Avatar (§11.1).
 - Migrate the ~10 hand-rolled modals to the Dialog component.
-- **Acceptance:** axe has zero serious or critical violations on a component story page; every dialog passes Escape, trap and return-focus tests; the combobox passes the WAI-ARIA combobox keyboard checklist.
+- Migrate every icon import to the registry; remove `weight="bold"`, `weight="duotone"`, `color=` props and hover glyph swaps.
+- **Acceptance:** no file outside `ui/icons.js` imports `@phosphor-icons/react`; only 16/20/24 px icon sizes remain; axe has zero serious or critical violations on a component story page; every dialog passes Escape, trap and return-focus tests; the combobox passes the WAI-ARIA combobox keyboard checklist.
 
 ### Phase 4: FeedCard, PostPromptCard, discussion (4–5 days)
 
@@ -675,9 +803,9 @@ Each phase ends with its acceptance criteria green. Effort is for one developer 
   - `font-weight` limited to 400/500/600/700;
   - ban `outline: none` without a `:focus-visible` replacement in the same rule set;
   - ban `100vh` (use `dvh`) and `!important` (allow-list exceptions with a comment).
-- **ESLint:** `jsx-a11y` is already installed; enable `click-events-have-key-events`, `no-static-element-interactions` and `no-noninteractive-element-interactions` as errors; ban `window.location.reload` in `src/`.
+- **ESLint:** `jsx-a11y` is already installed; enable `click-events-have-key-events`, `no-static-element-interactions` and `no-noninteractive-element-interactions` as errors; ban `window.location.reload` in `src/`; `no-restricted-imports` blocks `@phosphor-icons/react` everywhere except `src/components/ui/icons.js`; `react/forbid-component-props` (or a small custom rule) forbids `color` and `weight` props on icons outside the registry's helpers.
 - **Playwright visual and behaviour suite** at 390×844, 834×1194, 1440×900 for every route: screenshot diff, `scrollWidth === clientWidth` (no overflow), no text under 12 px, interactive targets at least 44 px under `hasTouch`, `@axe-core/playwright` with zero serious or critical violations, Escape closes every dialog, same-route click is inert.
-- **`docs/design-system.md`:** a one-page contract with the tokens, the type scale, the radius rule, "one meaning per colour", the five principles, and a **never-do list** (grid backgrounds, glass in content, icon tiles beside titles, uppercase tracked eyebrows, gradient avatars, emoji as icons, hover-only actions, tooltip-only information, forced timers, more than one primary button per region).
+- **`docs/design-system.md`:** a one-page contract with the tokens, the type scale, the radius rule, "one meaning per colour", the five principles, and a **never-do list** (grid backgrounds, glass in content, icon tiles beside titles, uppercase tracked eyebrows, gradient avatars, emoji as icons, bold or duotone icons, coloured decorative icons, two icons for one concept, icon-only actions on touch (except the universal ones), hover-only actions, tooltip-only information, forced timers, more than one primary button per region).
 
 ---
 
@@ -744,5 +872,9 @@ Each phase ends with its acceptance criteria green. Effort is for one developer 
 | Hand-rolled `aria-modal` dialogs / Radix Dialog imports | ~10 / 0 |
 | Undefined CSS variables in use | 6 |
 | Components with zero importers | 7 |
+| Distinct icons / files importing icons | 95 / 47 |
+| Icon sizes (distinct) / icon styles mixed | 17 (10–48 px) / 4 (fill 70, bold 56, regular 53, duotone 27) + 15 hover swaps |
+| Icons coloured through props / using the undefined `--amber` | 37 / 6 |
+| Favicon size / auth hero image size | 139 KB / 2.7 MB |
 | Sub-44 px targets (feed, desktop) | 48 |
 | Horizontal overflow (LGU, 390 px) | +39 px |
