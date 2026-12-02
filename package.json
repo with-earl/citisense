@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write \"**/*.{js,jsx,css,md,json}\"",
-    "format:check": "prettier --check \"**/*.{js,jsx,css,md,json}\""
+    "format:check": "prettier --check \"**/*.{js,jsx,css,md,json}\"",
+    "test:e2e": "playwright test --trace off"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
@@ -31,6 +32,8 @@
     "recharts": "^3.8.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "1.63.0",
     "eslint": "^9.39.4",
     "eslint-config-next": "^16.2.4",
     "eslint-plugin-jsx-a11y": "^6.10.2",

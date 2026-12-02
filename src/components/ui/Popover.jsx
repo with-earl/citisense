@@ -38,14 +38,14 @@ export default function Popover({
 
   return (
     <PopoverRoot open={isOpen} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <span 
-          className={className} 
-          onMouseEnter={handleMouseEnter} 
-          onMouseLeave={handleMouseLeave}
-        >
-          {trigger}
-        </span>
+      {/* The trigger element itself gets the ARIA attributes and hover handlers. */}
+      <PopoverTrigger
+        asChild
+        className={className || undefined}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+      >
+        {trigger}
       </PopoverTrigger>
       <PopoverPrimitive.Portal>
         <PopoverContent

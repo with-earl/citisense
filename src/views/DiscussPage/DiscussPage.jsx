@@ -753,6 +753,7 @@ export function DiscussionComposer({ postId, replyingTo, onSent, onCancelReply }
                 <button 
                   className={styles.miniIconBtn} 
                   type="button" 
+                  aria-label="Attach photo or video"
                   onClick={() => fileInputRef.current?.click()}
                 >
                   <Paperclip size={18} />

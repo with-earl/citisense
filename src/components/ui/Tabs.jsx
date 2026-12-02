@@ -16,7 +16,8 @@ export default function Tabs({ items, value, onChange, className = '' }) {
             : item.key ?? item.value ?? item.id ?? `${item.label}-${index}`;
           const label = typeof item === 'string' ? item : item.label;
           return (
-            <TabsTrigger key={key} value={key} className={styles.tab}>
+            // These tabs switch routes and have no tab panels, so don't point at one.
+            <TabsTrigger key={key} value={key} className={styles.tab} aria-controls={undefined}>
               <span className={styles.label}>{label}</span>
             </TabsTrigger>
           );

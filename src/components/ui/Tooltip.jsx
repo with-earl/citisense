@@ -18,8 +18,9 @@ export default function Tooltip({
   return (
     <TooltipProvider delayDuration={delayDuration}>
       <TooltipRoot>
-        <TooltipTrigger asChild>
-          <span className={className}>{children}</span>
+        {/* The child (a button) is the trigger itself, so ARIA lands on a real control. */}
+        <TooltipTrigger asChild className={className || undefined}>
+          {children}
         </TooltipTrigger>
         {content && (
           <TooltipContent

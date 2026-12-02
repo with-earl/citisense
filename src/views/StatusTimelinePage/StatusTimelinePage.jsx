@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import { ClockCounterClockwise } from '@phosphor-icons/react';
 import FeedCard from '../../components/FeedCard/FeedCard.jsx';
-import { useFeed } from '@core/hooks/useFeed.js';
+import { usePost } from '@core/hooks/useFeed.js';
 import ErrorState from '../../components/ui/ErrorState.jsx';
 import styles from './StatusTimelinePage.module.css';
 
@@ -54,8 +54,7 @@ function buildTimeline(post) {
 
 export default function StatusTimelinePage() {
   const { id } = useParams();
-  const { posts, loading, error, refresh } = useFeed();
-  const post = useMemo(() => posts.find((item) => String(item.id) === String(id ?? '')), [id, posts]);
+  const { post, loading, error, refresh } = usePost(id);
   const timeline = useMemo(() => buildTimeline(post), [post]);
 
   return (

@@ -5,6 +5,7 @@ import { attachTopLevelDiscussionCounts, fetchTopLevelDiscussionCountMap } from 
 import { mapPosts } from '@core/utils/postMapper.js';
 import { buildReactionSummaryMap } from '@core/utils/mood.js';
 import { listDemoPosts } from '@core/services/demoPosts.js';
+import { demoFlag } from '@core/lib/demoMode.js';
 import { attachReportedByMe, fetchUserReportedPostIds } from '@core/services/reportState.js';
 
 const POST_SELECT = '*';
@@ -195,6 +196,13 @@ export function useFeed({ status, userId, tab = 'forYou', currentUserId, current
   const [page,        setPage]        = useState(0);
 
   const fetchPosts = useCallback(async (pageNum, isInitial = false) => {
+    if (!supabase && demoFlag('data')) {
+      setPosts(mapPosts(listDemoPosts()));
+      setLoading(false);
+      setLoadingMore(false);
+      setHasMore(false);
+      return;
+    }
     if (!supabase) {
       setError(new Error('The feed service is not configured.'));
       setLoading(false);
@@ -299,4 +307,46 @@ export function useFeed({ status, userId, tab = 'forYou', currentUserId, current
   }, [fetchPosts]);
 
   return { posts, loading, loadingMore, error, hasMore, loadMore, refresh };
+}
+
+// One post by id, for direct links (post page, status timeline).
+// Looking it up in the first feed page broke links to older posts.
+export function usePost(postId, currentUserId) {
+  const [post, setPost] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const refresh = useCallback(() => setReloadKey((key) => key + 1), []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const id = String(postId ?? '');
+    setLoading(true);
+    setError(null);
+
+    async function load() {
+      if (!id) return null;
+      if (id.startsWith('demo-')) {
+        const row = listDemoPosts().find((item) => String(item.id) === id);
+        return row ? mapPosts([row])[0] : null;
+      }
+      if (!supabase) throw new Error('The feed service is not configured.');
+      const { data, error: err } = await withTimeout(
+        supabase.from('feedbacks').select(POST_SELECT).eq('id', id).maybeSingle(),
+      );
+      if (err) throw err;
+      if (!data) return null;
+      const [hydrated] = await withTimeout(hydrateRows([data], currentUserId));
+      return mapPosts([hydrated])[0] ?? null;
+    }
+
+    load()
+      .then((next) => { if (!cancelled) setPost(next); })
+      .catch((err) => { if (!cancelled) { setPost(null); setError(err); } })
+      .finally(() => { if (!cancelled) setLoading(false); });
+
+    return () => { cancelled = true; };
+  }, [postId, currentUserId, reloadKey]);
+
+  return { post, loading, error, refresh };
 }

@@ -5,13 +5,14 @@ import CitizenLayoutShell from '../shell/CitizenLayoutShell.jsx';
 import DiscussPage from '../../views/DiscussPage/DiscussPage.jsx';
 import FeedCardSkeleton from '../FeedCard/FeedCardSkeleton.jsx';
 import ErrorState from '../ui/ErrorState.jsx';
-import { useFeed } from '@core/hooks/useFeed.js';
+import { usePost } from '@core/hooks/useFeed.js';
+import { useAuth } from '@core/context/AuthContext.jsx';
 
 export default function DiscussRouteClient() {
   const params = useParams();
   const router = useRouter();
-  const { posts, loading, error, refresh } = useFeed();
-  const post = posts.find((item) => String(item.id) === String(params?.id ?? ''));
+  const { session } = useAuth();
+  const { post, loading, error, refresh } = usePost(params?.id, session?.user?.id);
 
   let content;
   if (post) content = <DiscussPage post={post} onBack={() => router.back()} />;

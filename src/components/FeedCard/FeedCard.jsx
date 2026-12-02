@@ -768,7 +768,7 @@ const FeedCard = forwardRef(({
             </div>
             <div className={styles.metadataRow}>
               <Tooltip content={exactTime} align="left">
-                <button type="button" className={styles.timeButton} aria-label={`Posted ${exactTime}`}>
+                <button type="button" className={styles.timeButton} aria-label={`${relativeTime}, posted ${exactTime}`}>
                   {relativeTime}
                 </button>
               </Tooltip>
@@ -901,7 +901,7 @@ const FeedCard = forwardRef(({
                 className={styles.raiseSwitchButton}
                 onClick={toggleRaise}
                 aria-pressed={raised}
-                aria-label={`${raised ? 'Remove raise from' : 'Raise this'} feedback`}
+                aria-label={`${raised ? 'Remove your raise' : 'Raise this feedback'}, ${formatCount(raiseCount)} raises`}
                 onMouseEnter={() => setHoveredAction('raiseSwitch')}
                 onMouseLeave={() => setHoveredAction(null)}
               >
@@ -948,7 +948,7 @@ const FeedCard = forwardRef(({
               <button 
                 type="button" 
                 className={[styles.actionButton, reaction ? styles.reactActive : ''].filter(Boolean).join(' ')} 
-                aria-label="React to feedback" 
+                aria-label={`React to feedback, ${formatCount(reactCount)} reactions`} 
                 aria-expanded={reactsOpen}
                 onClick={handleMainReactClick}
                 onTouchStart={handleTouchStart}
@@ -1000,7 +1000,7 @@ const FeedCard = forwardRef(({
               type="button" 
               className={[styles.actionButton, isDiscussMode ? styles.actionButtonActiveDiscuss : ''].join(' ')} 
               onClick={() => openDiscuss?.(post)} 
-              aria-label={`Discuss feedback (${formatCount(post.discuss ?? 0)} discussions)`}
+              aria-label={`Discuss feedback, ${formatCount(post.discuss ?? 0)} discussions`}
               onMouseEnter={() => setHoveredAction('discuss')}
               onMouseLeave={() => setHoveredAction(null)}
             >
