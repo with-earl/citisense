@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@core/lib/supabase.js';
+import { withTimeout } from '@core/utils/withTimeout.js';
 import { attachTopLevelDiscussionCounts, fetchTopLevelDiscussionCountMap } from '@core/services/discussionState.js';
 import { mapPosts } from '@core/utils/postMapper.js';
 import { buildReactionSummaryMap } from '@core/utils/mood.js';
@@ -183,18 +184,6 @@ async function hydrateRows(rows, currentUserId) {
       myReaction: reactionMap.get(row.id) || null
     };
   });
-}
-
-const FEED_TIMEOUT_MS = 10000;
-
-// Reject slow requests so the feed shows an error with Retry instead of loading forever.
-function withTimeout(promise, ms = FEED_TIMEOUT_MS) {
-  return Promise.race([
-    promise,
-    new Promise((_, reject) => {
-      setTimeout(() => reject(new Error('The feed took too long to load.')), ms);
-    }),
-  ]);
 }
 
 export function useFeed({ status, userId, tab = 'forYou', currentUserId, currentBarangay } = {}) {

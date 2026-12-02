@@ -6,6 +6,7 @@ import { clearFeedbackDraft, listFeedbackDrafts } from '@core/services/localStat
 import { routes } from '@core/lib/navigation/routes.js';
 import shellStyles from '../CitizenDataPage.module.css';
 import styles from './DraftsPage.module.css';
+import Dialog, { DialogTitle } from '../../components/ui/Dialog.jsx';
 
 function getDraftTitle(name, content) {
   const explicitName = String(name ?? '').trim();
@@ -151,9 +152,13 @@ export default function DraftsPage({ embedded = false }) {
       </div>
 
       {draftToDelete ? (
-        <div className={styles.modalOverlay} role="dialog" aria-modal="true" aria-label="Delete draft confirmation">
-          <div className={styles.modalCard}>
-            <h3>Delete this draft?</h3>
+        <Dialog
+          onClose={() => setDraftToDeleteId(null)}
+          overlayClassName={styles.modalOverlay}
+          className={styles.modalCard}
+          role="alertdialog"
+        >
+            <DialogTitle asChild><h3>Delete this draft?</h3></DialogTitle>
             <p>
               {getDraftTitle(draftToDelete.name, draftToDelete.form?.content)} will be removed from this device. You cannot undo this action.
             </p>
@@ -161,8 +166,7 @@ export default function DraftsPage({ embedded = false }) {
               <button type="button" className={styles.modalGhost} onClick={() => setDraftToDeleteId(null)}>Cancel</button>
               <button type="button" className={styles.modalDanger} onClick={handleDelete}>Delete draft</button>
             </div>
-          </div>
-        </div>
+        </Dialog>
       ) : null}
     </>
   );

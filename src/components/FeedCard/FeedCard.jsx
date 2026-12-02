@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, forwardRef } from 'react';
-import { createPortal } from 'react-dom';
 import {
   BookmarkSimple,
   CalendarStar,
@@ -36,11 +35,11 @@ import { formatCount } from '@core/utils/format.js';
 import { normalizeIncidentLocationLabel } from '@core/utils/location.js';
 import { resolveFeedbackMood } from '@core/utils/mood.js';
 import { dedupeMediaItems, getMediaGridModel, inferMediaType } from '@core/utils/mediaGrid.js';
-import { lockPageScroll } from '@core/utils/lockPageScroll.js';
 import { FEEDBACK_REPORT_FLAGS } from '@core/constants/reportFlags.js';
 import Avatar from '../ui/Avatar.jsx';
 import Popover from '../ui/Popover.jsx';
 import Tooltip from '../ui/Tooltip.jsx';
+import Dialog, { DialogTitle } from '../ui/Dialog.jsx';
 import { showToast } from '../Toast/Toast.jsx';
 import MediaCarousel from '../MediaGrid/MediaCarousel.jsx';
 
@@ -331,17 +330,10 @@ function ReportModal({
   onToggleFlag,
   onSubmit,
 }) {
-  const modal = (
-    <div className={styles.modalOverlay} role="presentation" onMouseDown={onClose}>
-      <div
-        className={styles.reportModal}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={`report-title-${postId}`}
-        onMouseDown={(event) => event.stopPropagation()}
-      >
+  return (
+    <Dialog onClose={onClose} overlayClassName={styles.modalOverlay} className={styles.reportModal}>
         <div className={styles.modalHeader}>
-          <h2 id={`report-title-${postId}`}>Report feedback</h2>
+          <DialogTitle asChild><h2>Report feedback</h2></DialogTitle>
           <button
             type="button"
             className={styles.modalClose}
@@ -389,12 +381,8 @@ function ReportModal({
             {reportSubmitting ? 'Reporting...' : (reported ? 'Reported' : 'Submit report')}
           </button>
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
-
-  if (typeof document === 'undefined') return null;
-  return createPortal(modal, document.body);
 }
 
 const FeedCard = forwardRef(({
@@ -423,7 +411,7 @@ const FeedCard = forwardRef(({
   const [bookmarked, setBookmarked] = useState(() => isBookmarkedPost(post.id));
   const [reaction, setReaction] = useState(post.myReaction || null);
   const [reactCount, setReactCount] = useState(post.reacts ?? 0);
-
+  const [reported, setReported] = useState(!!post.reportedByMe);
 
   // Sync state with props when post data changes (important for reloads/filtering)
   useEffect(() => {
@@ -435,7 +423,6 @@ const FeedCard = forwardRef(({
     setReported(!!post.reportedByMe);
   }, [post.id, post.raisedByMe, post.followedByMe, post.raises, post.reacts, post.myReaction, post.reportedByMe]);
 
-  const [reported, setReported] = useState(!!post.reportedByMe);
   const [reportOpen, setReportOpen] = useState(false);
   const [reportSubmitting, setReportSubmitting] = useState(false);
   const [selectedReportFlags, setSelectedReportFlags] = useState([]);
@@ -517,11 +504,6 @@ const FeedCard = forwardRef(({
       window.removeEventListener('scroll', closeDetailsOnScroll, true);
     };
   }, [detailsOpen]);
-
-  useEffect(() => {
-    if (!reportOpen) return undefined;
-    return lockPageScroll();
-  }, [reportOpen]);
 
   function gate(action, message) {
     if (requireAuth) requireAuth(action, message);
@@ -1060,20 +1042,20 @@ const FeedCard = forwardRef(({
         />
       ) : null}
 
-      {deleteConfirmOpen ? createPortal(
-        <div className={styles.modalOverlay} role="presentation" onMouseDown={() => setDeleteConfirmOpen(false)}>
-          <div
-            className={styles.reportModal}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={`delete-title-${post.id}`}
-            onMouseDown={(e) => e.stopPropagation()}
-          >
+      {deleteConfirmOpen ? (
+        <Dialog
+          onClose={() => setDeleteConfirmOpen(false)}
+          overlayClassName={styles.modalOverlay}
+          className={styles.reportModal}
+          role="alertdialog"
+        >
             <div className={styles.modalHeader}>
-              <h2 id={`delete-title-${post.id}`} className={styles.deleteModalTitle}>
-                <Trash size={18} weight="fill" className={styles.deleteModalIcon} />
-                Delete feedback
-              </h2>
+              <DialogTitle asChild>
+                <h2 className={styles.deleteModalTitle}>
+                  <Trash size={18} weight="fill" className={styles.deleteModalIcon} />
+                  Delete feedback
+                </h2>
+              </DialogTitle>
               <button
                 type="button"
                 className={styles.modalClose}
@@ -1096,9 +1078,7 @@ const FeedCard = forwardRef(({
                 <Trash size={14} weight="fill" /> Delete
               </button>
             </div>
-          </div>
-        </div>,
-        document.body
+        </Dialog>
       ) : null}
 
       <FeedbackTimelineModal

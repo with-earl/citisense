@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '@core/lib/supabase.js';
+import { withTimeout } from '@core/utils/withTimeout.js';
 import { formatTime } from '@core/utils/format.js';
 import { notificationItems as demoNotificationItems } from '../../data/notifications.js';
 
@@ -117,7 +118,7 @@ export function useNotifications({ userId, limit = 60 } = {}) {
   const refresh = useCallback(async () => {
     if (!supabase) {
       setRows([]);
-      setError(null);
+      setError(new Error('The notification service is not configured.'));
       setLoading(false);
       return;
     }
@@ -139,7 +140,7 @@ export function useNotifications({ userId, limit = 60 } = {}) {
         return;
       }
 
-      const { data, error: err } = await fetchNotificationRows(finalUserId, limit);
+      const { data, error: err } = await withTimeout(fetchNotificationRows(finalUserId, limit));
       if (err) throw err;
       setRows(data ?? []);
     } catch (err) {

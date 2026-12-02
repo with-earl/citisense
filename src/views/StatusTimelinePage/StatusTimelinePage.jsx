@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import { ClockCounterClockwise } from '@phosphor-icons/react';
 import FeedCard from '../../components/FeedCard/FeedCard.jsx';
 import { useFeed } from '@core/hooks/useFeed.js';
+import ErrorState from '../../components/ui/ErrorState.jsx';
 import styles from './StatusTimelinePage.module.css';
 
 function formatDateTime(value) {
@@ -53,7 +54,7 @@ function buildTimeline(post) {
 
 export default function StatusTimelinePage() {
   const { id } = useParams();
-  const { posts, loading } = useFeed();
+  const { posts, loading, error, refresh } = useFeed();
   const post = useMemo(() => posts.find((item) => String(item.id) === String(id ?? '')), [id, posts]);
   const timeline = useMemo(() => buildTimeline(post), [post]);
 
@@ -68,7 +69,8 @@ export default function StatusTimelinePage() {
       </div>
 
       {loading ? <div className={styles.empty}>Loading feedback timeline…</div> : null}
-      {!loading && !post ? <div className={styles.empty}>Feedback not found.</div> : null}
+      {!loading && error ? <ErrorState title="Couldn't load this timeline." onRetry={refresh} /> : null}
+      {!loading && !error && !post ? <div className={styles.empty}>Feedback not found.</div> : null}
 
       {!loading && post ? (
         <>

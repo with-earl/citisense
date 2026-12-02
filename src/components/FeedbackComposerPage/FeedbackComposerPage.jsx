@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { useSearchParams } from 'next/navigation';
 import {
   ArrowBendUpRight,
@@ -25,12 +24,12 @@ import { clearFeedbackDraft, loadFeedbackDraft, saveFeedbackDraft } from '@core/
 import { deleteDraftMediaItems, loadDraftMediaItems, saveDraftMediaItems } from '@core/services/draftMediaStore.js';
 import { createFeedbackPost } from '@core/services/posts.js';
 import { filterAllowedMedia, uploadMediaFiles } from '@core/services/media.js';
-import { lockPageScroll } from '@core/utils/lockPageScroll.js';
 import { dedupeMediaItems, getMediaGridModel, inferMediaType } from '@core/utils/mediaGrid.js';
 import SearchFilterSelect from '../ui/SearchFilterSelect.jsx';
 import MediaCarousel from '../MediaGrid/MediaCarousel.jsx';
 import { queueToastAfterNavigation } from '../Toast/Toast.jsx';
 import { showToast } from '../Toast/Toast.jsx';
+import Dialog, { DialogTitle } from '../ui/Dialog.jsx';
 import { supabase } from '@core/lib/supabase.js';
 import { normalizeIncidentLocationLabel } from '@core/utils/location.js';
 import MarkLocationModal from '../MarkLocationModal/MarkLocationModal.jsx';
@@ -125,22 +124,13 @@ function FeedbackComposerModal({
 }) {
   if (!mounted) return null;
 
-  return createPortal(
-    <div
-      className={styles.draftModalOverlay}
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
-      onMouseDown={() => onClose?.()}
-    >
-      <div className={styles.draftModalCard} onMouseDown={(event) => event.stopPropagation()}>
-        <div className={styles.draftModalTitle}>{title}</div>
-        {body ? <p className={styles.draftModalBody}>{body}</p> : null}
-        {children}
-        {actions ? <div className={styles.modalActionRow}>{actions}</div> : null}
-      </div>
-    </div>,
-    document.body,
+  return (
+    <Dialog onClose={onClose} overlayClassName={styles.draftModalOverlay} className={styles.draftModalCard}>
+      <DialogTitle asChild><div className={styles.draftModalTitle}>{title}</div></DialogTitle>
+      {body ? <p className={styles.draftModalBody}>{body}</p> : null}
+      {children}
+      {actions ? <div className={styles.modalActionRow}>{actions}</div> : null}
+    </Dialog>
   );
 }
 
@@ -176,13 +166,6 @@ export default function FeedbackComposerPage({ setPage }) {
   useEffect(() => {
     setMounted(true);
   }, []);
-
-  useEffect(() => {
-    if (!mounted) return undefined;
-    const hasOpenModal = isDraftModalOpen || !!confirmModal;
-    if (!hasOpenModal) return undefined;
-    return lockPageScroll();
-  }, [confirmModal, isDraftModalOpen, mounted]);
 
   useEffect(() => {
     if (shortcutProcessed.current) return;

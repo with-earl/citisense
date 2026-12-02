@@ -202,3 +202,8 @@
     height: 52px;
   }
 }
+
+/* Radix dialog wrapper; layout stays on the overlay. */
+.content {
+  display: contents;
+}

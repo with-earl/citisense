@@ -11,6 +11,7 @@ import Card from '../../components/ui/Card.jsx';
 import FeedCard from '../../components/FeedCard/FeedCard.jsx';
 import FeedCardSkeleton from '../../components/FeedCard/FeedCardSkeleton.jsx';
 import { useFeedboxGroups } from '@core/hooks/useFeedboxGroups.js';
+import ErrorState from '../../components/ui/ErrorState.jsx';
 import { mapPosts } from '@core/utils/postMapper.js';
 import { summarizeMoodFromPosts, getMoodEmoji, formatMoodLabel } from '@core/utils/mood.js';
 import { SERVICE_CATEGORIES, URDANETA_BARANGAYS } from '../../constants/index.js';
@@ -212,7 +213,7 @@ function GroupCard({ title, metaLabel, detailIcon: DetailIcon, detailText, mood,
 export default function FeedboxPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { rows, loading, error: groupsError } = useFeedboxGroups();
+  const { rows, loading, error: groupsError, reload } = useFeedboxGroups();
   
   const urlTab = normalizeTab(searchParams);
   const urlFilter = getTabFilter(searchParams, urlTab);
@@ -351,11 +352,7 @@ export default function FeedboxPage() {
             </div>
           )
         ) : activeError ? (
-          <div className={styles.emptyState}>
-            <div className={styles.emptyText}>
-              Unable to load feedbox groups right now.
-            </div>
-          </div>
+          <ErrorState title="Couldn't load the feedbox." onRetry={reload} />
         ) : (
           !activeSubFilter ? (
             groupData.length === 0 ? (

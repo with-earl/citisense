@@ -14,6 +14,7 @@ import styles from './NotificationsPage.module.css';
 import Popover from '../../components/ui/Popover.jsx';
 import { useAuth } from '@core/context/AuthContext.jsx';
 import { useNotifications } from '@core/hooks/useNotifications.js';
+import ErrorState from '../../components/ui/ErrorState.jsx';
 import shellStyles from '../CitizenDataPage.module.css';
 
 const TYPE_META = {
@@ -187,7 +188,7 @@ export default function NotificationsPage() {
   const { session } = useAuth();
   const [readFilter, setReadFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState('all');
-  const { notifications, markRead } = useNotifications({ userId: session?.user?.id, limit: 120 });
+  const { notifications, markRead, loading, error, refresh } = useNotifications({ userId: session?.user?.id, limit: 120 });
 
   const filteredNotifications = useMemo(() => {
     return notifications.filter((item) => {
@@ -262,7 +263,11 @@ export default function NotificationsPage() {
       </aside>
 
       <main className={styles.mainContent}>
-        {filteredNotifications.length === 0 ? (
+        {error ? (
+          <ErrorState title="Couldn't load notifications." onRetry={refresh} />
+        ) : loading && filteredNotifications.length === 0 ? (
+          <p className={styles.loadingText} role="status">Loading notifications…</p>
+        ) : filteredNotifications.length === 0 ? (
           <div className={styles.zeroWrap}>
             <div className={shellStyles.zeroState}>
               <p className={shellStyles.zeroTitle}>{emptyCopy.title}</p>

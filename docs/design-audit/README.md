@@ -1126,7 +1126,13 @@ Each phase ends with its acceptance criteria green. Effort is for one developer 
 
 #### Phase 0: stop the bleeding (2–3 days)
 
-**Status: done.** Verified with 50 automated checks at 360, 390, 834 and 1440 px (all passing) and a production build. Changes beyond the table: the 12.5% gutter is 16 px on phones; "Talk of the town" no longer shows fake loading when empty; `/agreement` shows the policies read-only outside sign-up (Settings' links were broken too); per-route page titles; images resized and metadata-stripped before upload, with a 50 MB video limit. Not done here: the guest 404 still redirects to the landing page (Phase 5), images are encoded as JPEG rather than WebP until the storage bucket's allowed types are confirmed.
+**Status: done, with stated limits.** Verified in Chromium (dev server, no backend; signed-in pages used a temporary demo session that was removed afterwards) by two automated suites, 129 checks, all passing, plus a production build and a clean lint run.
+
+- *Phase 0 table:* everything in the table below.
+- *Added after an honest review:* all 13 dialogs moved to Radix Dialog (Escape closes, focus moves in, stays trapped and returns to the trigger, nested dialogs close one at a time); error state with Try again on Feedbox, Notifications, Search, Saved, discussions, post page, profile activity and status timeline, plus 10 s timeouts and missing `.catch` handlers that could leave screens loading forever; guests see the 404 page for unknown URLs (and can no longer open `/profile/settings` as if it were a username); the post page shows loading, error and "not found" instead of a blank page, and passes the post to its sidebar so "Report citizen" appears.
+- *Tested directly:* focus ring on every header and tab-bar control (desktop 9, phone 10); demo login refused with the flag off; Button `destructive`, `link` and disabled styles; photo processing with real files (4032×3024 JPEG with EXIF → 2048×1536 JPEG with no EXIF; transparent PNG → white-backed JPEG; small JPEG not upscaled; GIF untouched; an undecodable HEIC-like file falls back to the original); a 51 MB video rejected with a message.
+- *Not verified:* real Supabase data and uploads, iOS Safari (16 px inputs, safe-area insets), real devices, screen readers.
+- *Known gaps:* the phone tab bar is a stopgap (Feed · Feedbox · LGU · Track · You) until Explore exists; the full-screen splash still shows on first load while the session is restored; photos upload as JPEG, not WebP, until the bucket's allowed types are confirmed; HEIC photos that the browser cannot decode upload unchanged, so metadata must also be stripped server-side; the post page and status timeline look the post up in the first page of the feed only, so links to older posts show "Post not found" (needs a fetch by id); `PublicProfilePage`, `ConfirmEmailModal` and the other components listed in §4 are dead code.
 
 | Fix | Files | Acceptance |
 |---|---|---|

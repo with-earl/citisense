@@ -17,6 +17,7 @@ import {
 import FeedCard from '../../components/FeedCard/FeedCard.jsx';
 import FeedCardSkeleton from '../../components/FeedCard/FeedCardSkeleton.jsx';
 import { useSearch } from '@core/hooks/useSearch.js';
+import ErrorState from '../../components/ui/ErrorState.jsx';
 import { useAuth } from '@core/context/AuthContext.jsx';
 import { supabase } from '@core/lib/supabase.js';
 import { mapPosts } from '@core/utils/postMapper.js';
@@ -73,7 +74,7 @@ function buildSearchUrl(query, filters, tab) {
 }
 
 /* ─── FEED CONTENT ─────────────────────────────────────────────────────────── */
-export function SearchResultsFeed({ committed, activeTab, filters, results, loading }) {
+export function SearchResultsFeed({ committed, activeTab, filters, results, loading, error, onRetry }) {
   const router = useRouter();
   const { session } = useAuth();
   const currentUserId = session?.user?.id ?? null;
@@ -162,7 +163,10 @@ export function SearchResultsFeed({ committed, activeTab, filters, results, load
       {loading && activeTab === 'feedback' && (
         <><FeedCardSkeleton /><FeedCardSkeleton /><FeedCardSkeleton /></>
       )}
-      {!loading && activeTab === 'feedback' && filteredResults.length === 0 && committed && (
+      {!loading && error && activeTab === 'feedback' && committed && (
+        <ErrorState title="Search didn't finish." onRetry={onRetry} />
+      )}
+      {!loading && !error && activeTab === 'feedback' && filteredResults.length === 0 && committed && (
         <div className={styles.empty}>
           <MagnifyingGlass size={48} weight="duotone" color="var(--text-4)" />
           <h3>No feedbacks found for "{committed}"</h3>
@@ -461,7 +465,7 @@ export default function SearchPage({ initialQuery = '', initialFilters, initialT
     }
   }, [isTopicMode, committed]);
 
-  const { results: searchResults, loading } = useSearch(isTopicMode ? '' : committed);
+  const { results: searchResults, loading, error: searchError, retry } = useSearch(isTopicMode ? '' : committed);
   const results = isTopicMode ? (topicResults ?? []) : searchResults;
 
   return {
@@ -473,6 +477,8 @@ export default function SearchPage({ initialQuery = '', initialFilters, initialT
           filters={filters}
           results={results}
           loading={isTopicMode ? false : loading}
+          error={isTopicMode ? null : searchError}
+          onRetry={retry}
         />
       </div>
     ),

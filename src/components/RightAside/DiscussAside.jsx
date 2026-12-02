@@ -3,6 +3,7 @@ import { ChatCircle, CheckCircle, Warning } from '@phosphor-icons/react';
 import { useAuth } from '@core/context/AuthContext.jsx';
 import { blockUser, reportEntity } from '@core/services/moderation.js';
 import { EmptyState } from './shared.jsx';
+import Dialog, { DialogTitle } from '../ui/Dialog.jsx';
 import styles from './RightAside.module.css';
 
 export default function DiscussAside({ discussPost }) {
@@ -59,11 +60,10 @@ export default function DiscussAside({ discussPost }) {
       </div>
 
       {reportOpen && (
-        <div className={styles.modalOverlay} role="dialog" aria-modal="true" aria-label="Report citizen">
-          <div className={styles.modalCard}>
+        <Dialog onClose={() => setReportOpen(false)} overlayClassName={styles.modalOverlay} className={styles.modalCard}>
             <div className={styles.modalHeader}>
               <div>
-                <div className={styles.modalTitle}>Report this citizen</div>
+                <DialogTitle asChild><div className={styles.modalTitle}>Report this citizen</div></DialogTitle>
                 <div className={styles.modalSub}>Choose the closest reason and add a short description.</div>
               </div>
               <button className={styles.modalClose} type="button" onClick={() => setReportOpen(false)} aria-label="Close">
@@ -158,8 +158,7 @@ export default function DiscussAside({ discussPost }) {
                 </div>
               </>
             )}
-          </div>
-        </div>
+        </Dialog>
       )}
     </>
   );

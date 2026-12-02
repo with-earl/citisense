@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { PaperPlaneTilt, Paperclip, X, TrayArrowUp, FlagBanner } from '@phosphor-icons/react';
 import FeedCard from '../../components/FeedCard/FeedCard.jsx';
 import Avatar from '../../components/ui/Avatar.jsx';
+import Dialog, { DialogTitle } from '../../components/ui/Dialog.jsx';
+import ErrorState from '../../components/ui/ErrorState.jsx';
 import { useAuth } from '@core/context/AuthContext.jsx';
 import { postDiscuss, setDiscussionRaise } from '@core/services/posts.js';
 import { filterAllowedMedia, uploadMediaFiles } from '@core/services/media.js';
@@ -148,16 +150,9 @@ function DiscussionReportModal({ entry, reported, onClose, onReported }) {
   }
 
   return (
-    <div className={feedCardStyles.modalOverlay} role="presentation" onMouseDown={onClose}>
-      <div
-        className={feedCardStyles.reportModal}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={`discussion-report-title-${entry.id}`}
-        onMouseDown={(event) => event.stopPropagation()}
-      >
+    <Dialog onClose={onClose} overlayClassName={feedCardStyles.modalOverlay} className={feedCardStyles.reportModal}>
         <div className={feedCardStyles.modalHeader}>
-          <h2 id={`discussion-report-title-${entry.id}`}>{modalTitle}</h2>
+          <DialogTitle asChild><h2>{modalTitle}</h2></DialogTitle>
           <button
             type="button"
             className={feedCardStyles.modalClose}
@@ -205,8 +200,7 @@ function DiscussionReportModal({ entry, reported, onClose, onReported }) {
             {busy ? 'Reporting...' : (reported ? 'Reported' : 'Submit report')}
           </button>
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }
 
@@ -429,7 +423,9 @@ export default function DiscussPage({ post, onBack, hideComposer = false, onRepl
 
         <div className={styles.thread}>
           {loading && <DiscussionThreadSkeleton />}
-          {!loading && discussionsError && <div className={styles.threadError}>Discussion could not load.</div>}
+          {!loading && discussionsError && (
+            <ErrorState title="Couldn't load the discussion." onRetry={() => setRefresh((prev) => prev + 1)} />
+          )}
 
           {!loading && discussionGroups.map((discussion) => {
             const visibleReplyCount = getVisibleReplyCount(discussion);

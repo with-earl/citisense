@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { MapPin, Target, WarningCircle, X } from '@phosphor-icons/react';
+import Dialog, { DialogTitle } from '../ui/Dialog.jsx';
 import styles from './MarkLocationModal.module.css';
 
 const URDANETA_CENTER = { latitude: 15.9772, longitude: 120.5722, zoom: 14 };
@@ -169,13 +169,12 @@ export default function MarkLocationModal({ open, onClose, onConfirm, initialLoc
     onConfirm(null);
   }
 
-  return createPortal(
-    <div className={styles.overlay} onMouseDown={handleClose}>
-      <div className={styles.modal} onMouseDown={(e) => e.stopPropagation()}>
+  return (
+    <Dialog onClose={handleClose} overlayClassName={styles.overlay} className={styles.modal}>
         <div className={styles.header}>
           <div className={styles.headerLeft}>
             <Target size={20} weight="fill" className={styles.headerIcon} />
-            <h2 className={styles.title}>Mark location</h2>
+            <DialogTitle asChild><h2 className={styles.title}>Mark location</h2></DialogTitle>
           </div>
           <button className={styles.closeButton} onClick={handleClose} aria-label="Close">
             <X size={20} weight="bold" />
@@ -227,8 +226,6 @@ export default function MarkLocationModal({ open, onClose, onConfirm, initialLoc
             Confirm
           </button>
         </div>
-      </div>
-    </div>,
-    document.body,
+    </Dialog>
   );
 }

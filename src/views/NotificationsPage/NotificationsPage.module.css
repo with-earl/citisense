@@ -447,3 +447,11 @@
     padding-inline: 16px;
   }
 }
+
+.loadingText {
+  margin: 0;
+  padding: 48px 24px;
+  color: var(--ui-text-muted);
+  font-size: 15px;
+  text-align: center;
+}

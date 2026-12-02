@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { X, Play } from '@phosphor-icons/react';
 import { inferMediaType, normalizeMediaItems } from '@core/utils/mediaGrid.js';
-import { lockPageScroll } from '@core/utils/lockPageScroll.js';
+import Dialog from '../ui/Dialog.jsx';
 import styles from './MediaLightbox.module.css';
 
 const MIN_ZOOM = 1;
@@ -23,7 +22,6 @@ export default function MediaLightbox({
   const [zoom, setZoom] = useState(MIN_ZOOM);
   const [origin, setOrigin] = useState('50% 50%');
   const [isPlaying, setIsPlaying] = useState(false); // Always start paused
-  const overlayRef = useRef(null);
   const videoRef = useRef(null);
 
   useEffect(() => {
@@ -41,20 +39,10 @@ export default function MediaLightbox({
         event.preventDefault();
         selectMedia((activeIndex + 1) % mediaItems.length);
       }
-      
-      if (event.key === 'Escape') {
-        handleClose();
-      }
     }
 
-    const unlockPageScroll = lockPageScroll();
     window.addEventListener('keydown', handleKeyDown);
-    overlayRef.current?.focus();
-
-    return () => {
-      unlockPageScroll();
-      window.removeEventListener('keydown', handleKeyDown);
-    };
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [activeIndex, mediaItems.length]);
 
   useEffect(() => {
@@ -117,8 +105,8 @@ export default function MediaLightbox({
     onSelect?.(nextIndex);
   }
 
-  return createPortal(
-    <div ref={overlayRef} className={styles.overlay} onMouseDown={handleClose} role="dialog" aria-modal="true" aria-label="Media preview" tabIndex={-1}>
+  return (
+    <Dialog onClose={handleClose} overlayClassName={styles.overlay} className={styles.content} label="Media preview">
       <button type="button" className={styles.closeBtn} onClick={handleClose} aria-label="Close preview">
         <X size={22} weight="bold" />
       </button>
@@ -193,7 +181,6 @@ export default function MediaLightbox({
           ))}
         </div>
       </div>
-    </div>,
-    document.body
+    </Dialog>
   );
 }

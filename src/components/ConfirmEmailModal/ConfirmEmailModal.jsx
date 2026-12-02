@@ -1,5 +1,6 @@
 import { EnvelopeSimple, X } from '@phosphor-icons/react';
 import { useAuth } from '@core/context/AuthContext.jsx';
+import Dialog, { DialogTitle } from '../ui/Dialog.jsx';
 import styles from './ConfirmEmailModal.module.css';
 
 export default function ConfirmEmailModal() {
@@ -8,15 +9,14 @@ export default function ConfirmEmailModal() {
   if (!confirmEmailOpen) return null;
 
   return (
-    <div className={styles.overlay} onMouseDown={closeConfirmEmail}>
-      <div className={styles.modal} onMouseDown={e => e.stopPropagation()}>
+    <Dialog onClose={closeConfirmEmail} overlayClassName={styles.overlay} className={styles.modal}>
 
         <div className={styles.header}>
           <span className={styles.iconWrap}>
             <EnvelopeSimple size={28} weight="fill" color="var(--brand)" />
           </span>
           <div className={styles.titleRow}>
-            <span className={styles.title}>Check your email</span>
+            <DialogTitle asChild><span className={styles.title}>Check your email</span></DialogTitle>
             <button className={styles.closeBtn} onClick={closeConfirmEmail} aria-label="Close">
               <X size={18} weight="bold" />
             </button>
@@ -31,8 +31,6 @@ export default function ConfirmEmailModal() {
         <button className={styles.okBtn} onClick={closeConfirmEmail}>
           Got it
         </button>
-
-      </div>
-    </div>
+    </Dialog>
   );
 }
