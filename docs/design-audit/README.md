@@ -1126,6 +1126,8 @@ Each phase ends with its acceptance criteria green. Effort is for one developer 
 
 #### Phase 0: stop the bleeding (2–3 days)
 
+**Status: done.** Verified with 50 automated checks at 360, 390, 834 and 1440 px (all passing) and a production build. Changes beyond the table: the 12.5% gutter is 16 px on phones; "Talk of the town" no longer shows fake loading when empty; `/agreement` shows the policies read-only outside sign-up (Settings' links were broken too); per-route page titles; images resized and metadata-stripped before upload, with a 50 MB video limit. Not done here: the guest 404 still redirects to the landing page (Phase 5), images are encoded as JPEG rather than WebP until the storage bucket's allowed types are confirmed.
+
 | Fix | Files | Acceptance |
 |---|---|---|
 | Delete the shadcn alias block that overwrites `--ring`/`--accent`/`--border`; restore a visible `:focus-visible` | `tokens.css`, `base.css`, `a11y.css` | Tab through the header: every control shows a 2 px brand outline. |

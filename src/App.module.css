@@ -212,29 +212,25 @@
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   .shell {
     height: auto;
     min-height: 100vh;
-    /* Reserve space for both fixed MobileHeader and bottom MobileNav */
-    padding-top: 52px; /* MobileHeader main bar (tabs add to this dynamically) */
-  }
-
-  .shell[data-has-tabs='true'] {
-    padding-top: 92px; /* 52px header + 40px tab strip */
-  }
-
-  .headerStack {
-    position: static;
-    /* Desktop TopHeader is hidden on mobile via its own CSS */
   }
 
   .subheaderBar[data-mobile-only='true'] {
-    display: none; /* MobileHeader now handles the tab strip on mobile */
+    display: block;
+    background: #ffffff;
+    border-bottom: 1px solid var(--ui-border);
   }
 
   .content {
-    padding: 0 10px var(--nav-h);
+    padding: 0 10px 24px;
+  }
+
+  /* Keep the last content clear of the fixed bottom tab bar. */
+  .shell[data-has-tabbar='true'] .content {
+    padding-bottom: calc(var(--mobile-tabbar-h) + env(safe-area-inset-bottom) + 24px);
   }
 
   .mainCol {

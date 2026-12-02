@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import Link from 'next/link';
 import FeedAside from './FeedAside.jsx';
 import FeedboxAside from './FeedboxAside.jsx';
 import SearchAside from './SearchAside.jsx';
@@ -59,13 +60,13 @@ export default function RightAside(props) {
           <span>© 2026 CitiSense. All Rights Reserved.</span>
         </div>
         <div className={styles.footerRow}>
-          <button type="button" className={styles.footerLink}>Privacy Policy</button>
+          <Link className={styles.footerLink} href="/agreement?tab=privacy">Privacy Policy</Link>
           <span className={styles.footerSep}>&nbsp;&nbsp;&nbsp;</span>
-          <button type="button" className={styles.footerLink}>User Agreement</button>
+          <Link className={styles.footerLink} href="/agreement">User Agreement</Link>
           <span className={styles.footerSep}>&nbsp;&nbsp;&nbsp;</span>
           <a
             className={styles.footerLink}
-            href="/citizens-charter.pdf"
+            href="/citizen-charter.pdf"
             target="_blank"
             rel="noreferrer"
           >

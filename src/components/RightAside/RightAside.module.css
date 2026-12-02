@@ -1467,3 +1467,10 @@
 
 
 
+
+.topicEmpty {
+  margin: 0;
+  padding: 12px 4px;
+  color: var(--ui-text-muted);
+  font-size: 14px;
+}

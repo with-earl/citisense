@@ -16,6 +16,7 @@
 
 .header {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: 20px;
@@ -39,8 +40,9 @@
   padding-bottom: 0;
 }
 
+/* Title keeps at least 240px; actions wrap to the next line instead of overlapping it. */
 .copy {
-  flex: 1;
+  flex: 1 1 240px;
   min-width: 0;
 }
 
@@ -79,6 +81,7 @@
 }
 
 .actions {
+  flex: 1 1 auto;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -86,11 +89,17 @@
   gap: 10px;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   .header {
     flex-direction: column;
     align-items: stretch;
     padding: 22px 0 18px;
+  }
+
+  /* In a column, flex-basis would become a height; size to content instead. */
+  .copy,
+  .actions {
+    flex: 0 0 auto;
   }
 
   .actions {

@@ -24,7 +24,7 @@ import { SERVICE_CATEGORY_OPTIONS, URDANETA_BARANGAYS } from '../../constants/in
 import { clearFeedbackDraft, loadFeedbackDraft, saveFeedbackDraft } from '@core/services/localState.js';
 import { deleteDraftMediaItems, loadDraftMediaItems, saveDraftMediaItems } from '@core/services/draftMediaStore.js';
 import { createFeedbackPost } from '@core/services/posts.js';
-import { uploadMediaFiles } from '@core/services/media.js';
+import { filterAllowedMedia, uploadMediaFiles } from '@core/services/media.js';
 import { lockPageScroll } from '@core/utils/lockPageScroll.js';
 import { dedupeMediaItems, getMediaGridModel, inferMediaType } from '@core/utils/mediaGrid.js';
 import SearchFilterSelect from '../ui/SearchFilterSelect.jsx';
@@ -494,9 +494,7 @@ export default function FeedbackComposerPage({ setPage }) {
   }
 
   function addMediaFiles(files) {
-    const incoming = Array.from(files ?? [])
-      .filter((file) => file.type?.startsWith('image/') || file.type?.startsWith('video/'))
-      .slice(0, MAX_MEDIA_ITEMS);
+    const incoming = filterAllowedMedia(files).slice(0, MAX_MEDIA_ITEMS);
 
     if (incoming.length === 0) return;
 
@@ -838,7 +836,7 @@ export default function FeedbackComposerPage({ setPage }) {
               <section className={`${styles.composerSection} ${styles.composerColumn} ${styles.evidenceColumn}`}>
                 <div className={styles.sectionIntro}>
                   <h2>Attach evidence</h2>
-                  <p>Optional, but it can make verification much faster.</p>
+                  <p>Optional, but it can make verification much faster. Up to 10 photos or videos; videos up to 50 MB.</p>
                 </div>
 
                 <div

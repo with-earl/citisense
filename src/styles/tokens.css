@@ -78,6 +78,7 @@
 
   /* === Layout Dimensions === */
   --nav-h: 74px;
+  --mobile-tabbar-h: 56px;
   --header-h: 56px;
   --shell-gutter: 12.5%;
   --shell-gutter-tablet: 8%;
@@ -91,34 +92,27 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ring: 0 0 0 4px rgba(29, 78, 216, 0.12);
 
-  /* === shadcn-compatible CSS Variables === */
-  --background: var(--ui-bg);
-  --foreground: var(--ui-text);
-  
-  --card: var(--ui-surface);
-  --card-foreground: var(--ui-text);
-  
+  /* === Aliases still used by components ===
+     The old shadcn block redefined --ring, --accent and --border, which broke
+     every focus ring. Only the non-colliding aliases in use are kept. */
   --popover: var(--ui-surface-strong);
   --popover-foreground: var(--ui-text);
-  
-  --primary: var(--ui-accent);
-  --primary-foreground: var(--ui-accent-foreground);
-  
-  --secondary: var(--ui-surface-subtle);
-  --secondary-foreground: var(--ui-text);
-  
-  --muted: var(--ui-surface-subtle);
-  --muted-foreground: var(--ui-text-subtle);
-  
-  --accent: var(--ui-accent);
-  --accent-foreground: var(--ui-accent-foreground);
-  
   --destructive: var(--red);
-  --destructive-foreground: #ffffff;
-  
-  --border: var(--ui-border);
   --input: var(--ui-border);
-  --ring: var(--ui-accent);
-  
-  --radius: var(--radius-md);
+
+  /* Referenced by components but previously undefined. */
+  --amber: var(--yellow);
+  --shadow-xl: var(--shadow-lg);
+  --ui-border-hover: var(--ui-border-strong);
+  --ui-border-soft: var(--border-soft);
+  --ui-border-subtle: var(--border-soft);
+  --ui-destructive: var(--red);
+}
+
+/* Percentage gutters waste a third of a phone screen; use a fixed gutter there. */
+@media (max-width: 767px) {
+  :root {
+    --shell-gutter: 16px;
+    --shell-gutter-tablet: 16px;
+  }
 }

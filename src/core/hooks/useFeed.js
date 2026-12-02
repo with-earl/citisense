@@ -185,6 +185,18 @@ async function hydrateRows(rows, currentUserId) {
   });
 }
 
+const FEED_TIMEOUT_MS = 10000;
+
+// Reject slow requests so the feed shows an error with Retry instead of loading forever.
+function withTimeout(promise, ms = FEED_TIMEOUT_MS) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => {
+      setTimeout(() => reject(new Error('The feed took too long to load.')), ms);
+    }),
+  ]);
+}
+
 export function useFeed({ status, userId, tab = 'forYou', currentUserId, currentBarangay } = {}) {
   const [posts,       setPosts]       = useState([]);
   const [loading,     setLoading]     = useState(true);
@@ -194,7 +206,13 @@ export function useFeed({ status, userId, tab = 'forYou', currentUserId, current
   const [page,        setPage]        = useState(0);
 
   const fetchPosts = useCallback(async (pageNum, isInitial = false) => {
-    if (!supabase) return;
+    if (!supabase) {
+      setError(new Error('The feed service is not configured.'));
+      setLoading(false);
+      setLoadingMore(false);
+      setHasMore(false);
+      return;
+    }
     
     if (isInitial) setLoading(true);
     else setLoadingMore(true);
@@ -249,11 +267,11 @@ export function useFeed({ status, userId, tab = 'forYou', currentUserId, current
         query = query.eq('barangay', currentBarangay);
       }
 
-      const { data, error: err } = await query;
+      const { data, error: err } = await withTimeout(query);
 
       if (err) throw err;
 
-      const hydrated = await hydrateRows(data ?? [], currentUserId);
+      const hydrated = await withTimeout(hydrateRows(data ?? [], currentUserId));
       const mapped = mapPosts(hydrated);
 
       if (isInitial) setPosts(mapped);

@@ -15,8 +15,18 @@ const inter = Inter({
 });
 
 export const metadata = {
-  title: 'CitiSense',
+  title: {
+    default: 'CitiSense',
+    template: '%s · CitiSense',
+  },
   description: 'Civic voice platform',
+};
+
+// viewport-fit=cover makes env(safe-area-inset-*) work for the fixed mobile bars.
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({ children }) {

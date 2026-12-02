@@ -73,6 +73,7 @@ function createDemoSession({ role = 'citizen', email = DEMO_USER_EMAIL, setupCom
 }
 
 function getDemoSession(email, password, role = 'citizen') {
+  if (!DEMO_ENABLED) return null;
   const normalizedEmail = email.trim().toLowerCase();
 
   // Admin demo credentials

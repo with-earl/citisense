@@ -14,7 +14,7 @@ import styles from './FeedPage.module.css';
 export default function FeedPage({ feedTab = 'forYou', onReady }) {
   const { isAuthenticated, openModal, session } = useAuth();
   const { profile } = useProfile(session?.user?.id);
-  const { posts, loading, loadingMore, error, hasMore, loadMore } = useFeed({
+  const { posts, loading, loadingMore, error, hasMore, loadMore, refresh } = useFeed({
     tab: feedTab,
     currentUserId: session?.user?.id,
     currentBarangay: profile?.barangay,
@@ -90,8 +90,9 @@ export default function FeedPage({ feedTab = 'forYou', onReady }) {
           {error && (
             <div className={styles.empty}>
               <WarningCircle size={44} weight="duotone" color="var(--amber)" />
-              <p>Feed could not refresh.</p>
-              <span>Check the database connection or try again in a moment.</span>
+              <p>Couldn't load the feed.</p>
+              <span>Check your connection and try again.</span>
+              <Button variant="primary" onClick={refresh}>Try again</Button>
             </div>
           )}
 

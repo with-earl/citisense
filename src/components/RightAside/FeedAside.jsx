@@ -188,8 +188,10 @@ export default function FeedAside({ setPage, setSearchQuery, onReady }) {
                 <CaretRight size={14} weight="bold" className={styles.topicChevron} />
               </button>
             ))
-          ) : (
+          ) : topicsLoading ? (
             <FeedboxPlaceholders />
+          ) : (
+            <p className={styles.topicEmpty}>No trending topics yet.</p>
           )}
         </div>
       </div>

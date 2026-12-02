@@ -14,12 +14,7 @@
     transform 140ms var(--ease-out);
 }
 
-.button:hover {
-  transform: none;
-}
-
 .button:disabled {
-  transform: none;
   box-shadow: none;
 }
 
@@ -103,4 +98,38 @@
   width: 40px;
   min-width: 40px;
   padding: 0;
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.button:disabled,
+.button[aria-disabled='true'] {
+  opacity: 0.5;
+}
+
+.destructive {
+  background: var(--red);
+  border-color: var(--red);
+  color: #ffffff;
+}
+
+.destructive:hover {
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+
+.link {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ui-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.link:hover {
+  color: var(--ui-accent-strong);
 }

@@ -12,6 +12,7 @@ import {
   SignOut,
   UserCircle,
   GearSix,
+  MagnifyingGlass,
 } from '@phosphor-icons/react';
 import { useAuth } from '@core/context/AuthContext.jsx';
 import { useNotifications } from '@core/hooks/useNotifications.js';
@@ -88,7 +89,11 @@ export default function TopHeader({ page, secondHeader, setPage, setSearchQuery 
     <header className={styles.header}>
       <div className={[styles.inner, isOnboardingHeader ? styles.innerOnboarding : ''].filter(Boolean).join(' ')}>
         <div className={styles.left}>
-          <button type="button" className={styles.wordmark} onClick={() => setPage('feed')}>
+          <button
+            type="button"
+            className={[styles.wordmark, page === 'search' ? styles.hideOnPhone : ''].filter(Boolean).join(' ')}
+            onClick={() => setPage('feed')}
+          >
             citisense
           </button>
 
@@ -137,8 +142,11 @@ export default function TopHeader({ page, secondHeader, setPage, setSearchQuery 
             <div className={styles.loadingPlaceholder}>Loading...</div>
           ) : isAuthenticated ? (
             <>
+              {/* On phones the field shows only on the search page; elsewhere a search button opens it. */}
               <SearchInput
-                className={styles.search}
+                className={[styles.search, page === 'search' ? styles.searchActive : styles.hideOnPhone].join(' ')}
+                aria-label="Search"
+                autoFocus={page === 'search' && !urlQuery}
                 placeholder="Search feedback and citizen"
                 value={searchVal}
                 onChange={(e) => setSearchVal(e.target.value)}
@@ -147,11 +155,31 @@ export default function TopHeader({ page, secondHeader, setPage, setSearchQuery 
                 }}
               />
 
-              <Button variant="primary" size="md" onClick={() => setPage('writefb')}>
+              {page !== 'search' ? (
+                <button
+                  type="button"
+                  className={[styles.iconButton, styles.phoneOnly].join(' ')}
+                  onClick={() => setPage('search')}
+                  aria-label="Search"
+                >
+                  <MagnifyingGlass size={22} aria-hidden="true" />
+                </button>
+              ) : null}
+
+              <button
+                type="button"
+                className={[styles.iconButton, styles.phoneOnly].join(' ')}
+                onClick={() => setPage('writefb')}
+                aria-label="Write feedback"
+              >
+                <NotePencil size={22} aria-hidden="true" />
+              </button>
+
+              <Button className={styles.hideOnPhone} variant="primary" size="md" onClick={() => setPage('writefb')}>
                 Write
               </Button>
 
-              <Button variant="outline" size="md" onClick={() => setPage('track')}>
+              <Button className={styles.hideOnPhone} variant="outline" size="md" onClick={() => setPage('track')}>
                 Track
               </Button>
 
@@ -165,7 +193,7 @@ export default function TopHeader({ page, secondHeader, setPage, setSearchQuery 
                     aria-label="Notifications"
                   >
                     <Bell size={18} weight="fill" />
-                    {unreadCount > 0 ? <span className={styles.notificationDot}>{unreadCount}</span> : null}
+                    {unreadCount > 0 ? <span className={styles.notificationDot}>{unreadCount > 99 ? '99+' : unreadCount}</span> : null}
                   </button>
                 )}
               >
@@ -219,7 +247,7 @@ export default function TopHeader({ page, secondHeader, setPage, setSearchQuery 
                 align="end"
                 items={menuItems}
                 trigger={(
-                  <button type="button" className={styles.avatarTrigger} aria-label="Profile menu">
+                  <button type="button" className={[styles.avatarTrigger, styles.hideOnPhone].join(' ')} aria-label="Profile menu">
                     <Avatar
                       size="md"
                       name={session?.user?.user_metadata?.username || session?.user?.email}

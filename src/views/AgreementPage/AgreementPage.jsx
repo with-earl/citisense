@@ -12,6 +12,7 @@ export default function AgreementPage() {
   const [accepted, setAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [readOnly, setReadOnly] = useState(false);
 
   useEffect(() => {
     const pendingEmail = window.sessionStorage.getItem('citisense:pending_signup_email') ?? '';
@@ -19,8 +20,9 @@ export default function AgreementPage() {
     const emailVerified = window.sessionStorage.getItem('citisense:signup_email_verified') === 'true';
     const passwordCreated = window.sessionStorage.getItem('citisense:signup_password_created') === 'true';
 
+    // Opened from Settings or the footer: show the documents to read, not the sign-up step.
     if (!pendingEmail) {
-      router.replace('/');
+      setReadOnly(true);
       return;
     }
 
@@ -65,6 +67,19 @@ export default function AgreementPage() {
     }
   }
 
+  if (readOnly) {
+    return (
+      <div className={styles.page}>
+        <div className={styles.stickyBar}>
+          <h1 className={styles.pageTitle}>Privacy Policy and User Agreement</h1>
+        </div>
+        <div className={styles.body}>
+          <PolicyText />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.page}>
       <div className={styles.stickyBar}>
@@ -88,15 +103,7 @@ export default function AgreementPage() {
             </div>
           </div>
 
-          <div className={styles.policyBox}>
-            <h2>Privacy Policy</h2>
-            <p>CitiSense uses your account information to authenticate you, secure your activity, and connect civic feedback to your profile.</p>
-            <p>Your public posts, username, avatar, and discussions may be visible to other users. Avoid sharing private personal data in feedback content.</p>
-
-            <h2>User Agreement</h2>
-            <p>Use CitiSense for truthful civic feedback about public services, local issues, and community concerns.</p>
-            <p>Do not post threats, harassment, spam, false reports, or private information about other people.</p>
-          </div>
+          <PolicyText />
 
           <label className={styles.agreeRow}>
             <input type="checkbox" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} />
@@ -110,6 +117,20 @@ export default function AgreementPage() {
           </button>
         </form>
       </div>
+    </div>
+  );
+}
+
+function PolicyText() {
+  return (
+    <div className={styles.policyBox}>
+      <h2>Privacy Policy</h2>
+      <p>CitiSense uses your account information to authenticate you, secure your activity, and connect civic feedback to your profile.</p>
+      <p>Your public posts, username, avatar, and discussions may be visible to other users. Avoid sharing private personal data in feedback content.</p>
+
+      <h2>User Agreement</h2>
+      <p>Use CitiSense for truthful civic feedback about public services, local issues, and community concerns.</p>
+      <p>Do not post threats, harassment, spam, false reports, or private information about other people.</p>
     </div>
   );
 }

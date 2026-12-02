@@ -4,6 +4,7 @@ import { Suspense, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AppContext } from '@core/context/AppContext.jsx';
 import CitizenSubheader from './CitizenSubheader.jsx';
+import MobileTabBar from './MobileTabBar.jsx';
 import RightAside from '../RightAside/RightAside.jsx';
 import TopHeader from '../TopHeader/TopHeader.jsx';
 import DiscussionModal from '../DiscussionModal/DiscussionModal.jsx';
@@ -35,8 +36,7 @@ export default function CitizenLayoutShell({
   const [discussionPost, setDiscussionPost] = useState(null);
 
   const useBlankShell = routeKey === 'create-password' || routeKey === 'write';
-  // Pages that show a second-row tab strip in MobileHeader
-  const hasMobileTabs = ['feed', 'feedbox', 'notifications', 'search'].includes(routeKey);
+  const showTabBar = isAuthenticated && !hideMobileNav && !['write', 'setup', 'create-password'].includes(routeKey);
   const shellClassName = useMemo(
     () => `${styles.shell} ${secondHeader ? styles.headerStackWithSubheader : styles.headerStackSingle} ${plainShell ? styles.shellPlain : ''} ${useBlankShell ? styles.shellBlank : ''}`,
     [plainShell, secondHeader, useBlankShell],
@@ -73,60 +73,69 @@ export default function CitizenLayoutShell({
     searchQueryRef.current = String(next ?? '');
   }
 
-  function navigate(nextPage) {
-    // Trigger loader immediately on navigation start
+  // Navigate, unless the target is the current page: then scroll to top
+  // (the familiar tab-bar behaviour) instead of starting a navigation
+  // that never completes.
+  function go(href) {
+    if (href === `${window.location.pathname}${window.location.search}`) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     window.dispatchEvent(new CustomEvent('citicontrol:trigger-loader'));
+    router.push(href);
+  }
 
+  function navigate(nextPage) {
     switch (nextPage) {
       case 'feed':
-        router.push(routes.homeForYou);
+        go(routes.homeForYou);
         break;
       case 'feedForYou':
-        router.push(routes.homeForYou);
+        go(routes.homeForYou);
         break;
       case 'feedFollowing':
-        router.push(routes.homeFollowing);
+        go(routes.homeFollowing);
         break;
       case 'feedBarangay':
       case 'feedNeighbor':
-        router.push(routes.homeBarangay);
+        go(routes.homeBarangay);
         break;
       case 'feedbox':
-        router.push(routes.feedbox);
+        go(routes.feedbox);
         break;
       case 'lgu':
       case 'citimood':
       case 'cityPerformance':
       case 'lgu-performance':
-        router.push(routes.lgu);
+        go(routes.lgu);
         break;
       case 'profile':
-        router.push(routes.profile);
+        go(routes.profile);
         break;
       case 'editProfile':
-        router.push(routes.editProfile);
+        go(routes.editProfile);
         break;
       case 'notifications':
-        router.push(routes.notifications);
+        go(routes.notifications);
         break;
       case 'saved':
-        router.push(routes.profileSaved);
+        go(routes.profileSaved);
         break;
       case 'drafts':
-        router.push(routes.profileDrafts);
+        go(routes.profileDrafts);
         break;
       case 'settings':
       case 'help':
-        router.push(routes.profileSettings);
+        go(routes.profileSettings);
         break;
       case 'search':
-        router.push(buildSearchHref(searchQueryRef.current));
+        go(buildSearchHref(searchQueryRef.current));
         break;
       case 'track':
-        router.push(routes.track);
+        go(routes.track);
         break;
       case 'writefb':
-        router.push(routes.write);
+        go(routes.write);
         break;
       default:
         break;
@@ -158,11 +167,14 @@ export default function CitizenLayoutShell({
   return (
     <Suspense fallback={null}>
     <AppContext.Provider value={appContextValue}>
-      <div className={shellClassName} data-has-tabs={hasMobileTabs ? 'true' : undefined}>
+      <div
+        className={shellClassName}
+        data-has-tabbar={showTabBar ? 'true' : undefined}
+      >
 
         <div className={styles.headerStack}>
           <TopHeader page={routeKey} secondHeader={secondHeader} setPage={navigate} setSearchQuery={setSearchQuery} />
-          {subheaderItems.length > 0 ? (
+          {subheaderItems.length > 1 ? (
             <CitizenSubheader
               items={subheaderItems}
               value={secondHeader?.value}
@@ -186,6 +198,8 @@ export default function CitizenLayoutShell({
             </div>
           ) : null}
         </div>
+
+        {showTabBar ? <MobileTabBar page={routeKey} setPage={navigate} /> : null}
 
         <DiscussionModal 
           post={discussionPost} 

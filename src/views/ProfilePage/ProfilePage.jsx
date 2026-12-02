@@ -310,8 +310,9 @@ export default function ProfilePage({ setPage, tab: propTab }) {
                 {!postsLoading && postsError && (
                   <div className={styles.emptyState}>
                     <WarningCircle size={42} weight="duotone" color="var(--amber)" />
-                    <p>Profile activity could not load.</p>
-                    <span>Try refreshing the page in a moment.</span>
+                    <p>Couldn't load activity.</p>
+                    <span>Check your connection and try again.</span>
+                    <Button variant="primary" onClick={refresh}>Try again</Button>
                   </div>
                 )}
 

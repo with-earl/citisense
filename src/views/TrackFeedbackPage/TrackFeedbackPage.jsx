@@ -15,6 +15,7 @@ import { useProfile } from '@core/hooks/useProfile.js';
 import { useFeed } from '@core/hooks/useFeed.js';
 import FeedCard from '../../components/FeedCard/FeedCard.jsx';
 import FeedCardSkeleton from '../../components/FeedCard/FeedCardSkeleton.jsx';
+import Button from '../../components/ui/Button.jsx';
 import styles from './TrackFeedbackPage.module.css';
 
 const STATUS_GROUPS = [
@@ -49,7 +50,7 @@ export default function TrackFeedbackPage({ onReady }) {
 
   // Fetch all the current user's posts (no status filter — avoids post_status enum mismatch)
   // Uses the same pattern as ProfilePage so the guard fires correctly before session loads
-  const { posts, loading, loadingMore, hasMore, loadMore, error } = useFeed({
+  const { posts, loading, loadingMore, hasMore, loadMore, error, refresh } = useFeed({
     tab: 'activity',
     currentUserId: session?.user?.id,
     currentBarangay: profile?.barangay,
@@ -175,7 +176,15 @@ export default function TrackFeedbackPage({ onReady }) {
             </div>
           )}
 
-          {!loading && filteredPosts.length === 0 && (
+          {!loading && error && (
+            <div className={styles.zeroState}>
+              <h3 className={styles.zeroTitle}>Couldn't load your posts</h3>
+              <p className={styles.zeroText}>Check your connection and try again.</p>
+              <Button variant="primary" onClick={refresh}>Try again</Button>
+            </div>
+          )}
+
+          {!loading && !error && filteredPosts.length === 0 && (
             <div className={styles.zeroState}>
               <h3 className={styles.zeroTitle}>
                 {activeStatus === 'under_review'

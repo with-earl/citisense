@@ -81,15 +81,6 @@ textarea::placeholder {
   opacity: 1;
 }
 
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
-a:focus-visible {
-  outline: none;
-  box-shadow: var(--ring);
-}
-
 a {
   color: inherit;
 }
@@ -140,4 +131,14 @@ a {
 * {
   scrollbar-width: auto;
   scrollbar-color: rgba(24, 71, 240, 0.68) rgba(234, 241, 252, 0.92);
+}
+
+/* iOS Safari zooms the page when a focused field is under 16px.
+   Floor for phones; !important so no component rule can undercut it. */
+@media (max-width: 767px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
 }

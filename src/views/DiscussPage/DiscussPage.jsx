@@ -4,7 +4,7 @@ import FeedCard from '../../components/FeedCard/FeedCard.jsx';
 import Avatar from '../../components/ui/Avatar.jsx';
 import { useAuth } from '@core/context/AuthContext.jsx';
 import { postDiscuss, setDiscussionRaise } from '@core/services/posts.js';
-import { uploadMediaFiles } from '@core/services/media.js';
+import { filterAllowedMedia, uploadMediaFiles } from '@core/services/media.js';
 import { reportEntity } from '@core/services/moderation.js';
 import { DISCUSSION_REPORT_FLAGS } from '@core/constants/reportFlags.js';
 import { fetchUserRaisedDiscussionKeys, getDiscussionRaiseKey } from '@core/services/discussionRaiseState.js';
@@ -674,8 +674,7 @@ export function DiscussionComposer({ postId, replyingTo, onSent, onCancelReply }
   }, [input, isFocused, hasInput]);
 
   function chooseFiles(files) {
-    const incoming = Array.from(files ?? [])
-      .filter(file => file.type?.startsWith('image/') || file.type?.startsWith('video/'))
+    const incoming = filterAllowedMedia(files)
       .slice(0, remainingAttachments)
       .map(makeAttachment);
 
