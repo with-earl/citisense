@@ -2,7 +2,7 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  min-height: calc(100vh - var(--header-h));
+  min-height: calc(100dvh - var(--header-h));
   margin: 0;
   position: relative;
   isolation: isolate;
@@ -71,7 +71,7 @@
   align-items: center;
   gap: 10px;
   padding: 0 12px 0 14px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   border: 1px solid var(--input);
   background: var(--ui-surface);
   transition: border-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
@@ -187,7 +187,7 @@
 }
 
 .chartCard {
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
 }
 
 .mapLegend {
@@ -234,7 +234,6 @@
   right: 16px;
   z-index: 1000;
   background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(8px);
   border: 1px solid var(--ui-border);
   border-radius: 14px;
   padding: 6px;
@@ -501,7 +500,7 @@
 }
 
 .kpiCard {
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   padding: 18px;
   display: grid;
   gap: 12px;

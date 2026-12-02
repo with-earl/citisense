@@ -7,14 +7,12 @@
   justify-content: center;
   z-index: 1000;
   padding: 16px;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
 }
 
 .modal {
   background: var(--ui-surface);
   border: 1px solid var(--ui-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   width: 100%;
   max-width: 360px;
   padding: 32px 28px 28px;
@@ -46,7 +44,7 @@
   justify-content: center;
   width: 32px;
   height: 32px;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-sm);
   color: var(--text-3);
   flex-shrink: 0;
   transition: background 0.13s;
@@ -56,7 +54,7 @@
 .iconWrap {
   width: 60px;
   height: 60px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--brand-soft);
   border: 1px solid var(--ui-border);
   display: flex;
@@ -86,7 +84,7 @@
 .okBtn {
   background: var(--ui-accent);
   color: #fff;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   padding: 12px;
   font-size: 14px;
   font-weight: 900;

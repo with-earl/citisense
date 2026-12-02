@@ -5,7 +5,7 @@
   padding-inline: var(--shell-gutter);
   padding-top: 32px;
   position: relative;
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .leftAside {
@@ -78,7 +78,7 @@
   padding-inline: 8px !important;
   white-space: nowrap;
   gap: 6px !important;
-  border-radius: var(--radius-md) !important;
+  border-radius: var(--radius-lg) !important;
   font-weight: 700 !important;
 }
 
@@ -147,7 +147,7 @@
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   color: var(--ui-text-muted);
   font-weight: 600;
   font-size: 14px;
@@ -213,7 +213,7 @@
   padding: 22px 24px;
   background: rgba(255, 255, 255, 0.72);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
 }
 
 .skeletonDot,

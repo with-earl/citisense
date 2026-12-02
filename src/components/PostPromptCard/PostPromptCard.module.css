@@ -4,7 +4,7 @@
   padding: 12px 16px;
   margin: 16px 0 0;
   border: 1px solid var(--ui-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--ui-surface);
   box-shadow: var(--shadow-xs);
 }
@@ -36,7 +36,7 @@
   min-width: 0;
   min-height: 40px;
   padding: 0 14px 0 38px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   border: 1px solid var(--ui-border);
   background: var(--ui-surface);
   color: var(--ui-text-subtle);

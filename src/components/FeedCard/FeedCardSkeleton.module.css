@@ -8,7 +8,7 @@
   );
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
 }
 
 @keyframes shimmer {
@@ -19,7 +19,7 @@
 .card {
   background: #fff;
   border: 1px solid var(--ui-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   margin: 16px 0 0;
   padding: 18px 0 0;
   display: flex;
@@ -81,7 +81,7 @@
 .media {
   width: 100%;
   aspect-ratio: 1 / 1;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
 }
 
 .actions {

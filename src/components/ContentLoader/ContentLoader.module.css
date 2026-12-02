@@ -5,7 +5,7 @@
 }
 
 .standalone {
-  min-height: calc(100vh - 64px);
+  min-height: calc(100dvh - 64px);
 }
 
 .overlay {
@@ -14,8 +14,6 @@
   z-index: 200;
   background:
     linear-gradient(180deg, rgba(245, 248, 252, 0.9), rgba(245, 248, 252, 0.94));
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
 }
 
 .loaderCard {

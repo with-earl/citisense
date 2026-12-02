@@ -1,11 +1,7 @@
-:focus {
-  outline: none;
-}
-
 /* Accessibility floor: every focusable element shows a visible focus ring.
    !important is deliberate so no component rule can remove it. */
 :focus-visible {
-  outline: 2px solid var(--brand) !important;
+  outline: 2px solid var(--brand) !important; /* stylelint-disable-line declaration-no-important */
   outline-offset: 2px;
 }
 
@@ -25,6 +21,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* stylelint-disable declaration-no-important -- must override every component animation */
   *,
   *::before,
   *::after {
@@ -33,11 +30,12 @@
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+  /* stylelint-enable declaration-no-important */
 }
 
 /* Hidden visually, still read by screen readers. */
 .visually-hidden {
-  position: absolute !important;
+  position: absolute !important; /* stylelint-disable-line declaration-no-important */
   width: 1px;
   height: 1px;
   padding: 0;

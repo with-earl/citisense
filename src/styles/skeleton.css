@@ -8,7 +8,7 @@
   );
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite linear;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
 }
 
 @keyframes shimmer {

@@ -1,7 +1,7 @@
 .panel {
   min-width: 220px;
   padding: 12px;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-sm);
   border: 1px solid var(--ui-border);
   background: var(--popover);
   color: var(--popover-foreground);

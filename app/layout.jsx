@@ -1,6 +1,6 @@
 import '../src/styles/index.css';
 import { Suspense } from 'react';
-import { Inter } from 'next/font/google';
+import { Public_Sans } from 'next/font/google';
 import Script from 'next/script';
 import AppProviders from '../src/components/providers/AppProviders.jsx';
 import ErrorBoundary from '../src/components/ErrorBoundary.jsx';
@@ -8,9 +8,12 @@ import ToastContainer from '../src/components/Toast/Toast.jsx';
 
 import ScrollToTop from '../src/components/ScrollToTop/ScrollToTop.jsx';
 
-const inter = Inter({
+// Public Sans (built for public-service UIs). Only 400-700 are loaded, so any
+// leftover heavier weight in component CSS renders at 700 until it is migrated.
+const publicSans = Public_Sans({
   subsets: ['latin'],
-  variable: '--font-inter',
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-public-sans',
   display: 'swap',
 });
 
@@ -27,11 +30,12 @@ export const viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
+  themeColor: '#ffffff',
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={inter.variable} suppressHydrationWarning>
+    <html lang="en" className={publicSans.variable} suppressHydrationWarning>
       <body suppressHydrationWarning>
         <Script id="remove-extension-hydration-noise" strategy="beforeInteractive">
           {`

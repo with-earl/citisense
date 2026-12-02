@@ -60,7 +60,7 @@
 .widget {
   background: var(--ui-surface);
   border: 1px solid var(--ui-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   padding: 18px;
   margin-bottom: 0;
   box-shadow: var(--shadow-xs);
@@ -90,7 +90,7 @@
   padding: 10px 12px;
   background: transparent;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   cursor: pointer;
   transition: all 0.2s ease;
   color: var(--ui-text-muted);
@@ -234,7 +234,7 @@
   padding: 16px 20px;
   background: #ffffff;
   border: 1px solid var(--ui-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   margin: 16px 0 0;
   transition: box-shadow 0.18s;
 }
@@ -373,7 +373,7 @@
 .citizenCardSkel {
   height: 78px;
   border: 1px solid var(--ui-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   margin: 16px 0 0;
   background: linear-gradient(90deg, var(--ui-surface-hover) 25%, var(--ui-surface) 50%, var(--ui-surface-hover) 75%);
   background-size: 200% 100%;

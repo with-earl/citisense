@@ -1151,6 +1151,22 @@ Each phase ends with its acceptance criteria green. Effort is for one developer 
 
 #### Phase 1: foundations (3–4 days)
 
+**Status: done, with deviations.** In place:
+- `tokens.css` holds the §9 tokens, and the old names now point at them, so every component picks up the new neutrals, borders (inputs at 3.5:1), flat cards and elevation without being edited.
+- Radius usages were renamed to the new scale; each changed by at most 2 px.
+- The font is Public Sans, loaded at 400–700 only, so the 130+ heavier declarations render at 700 until they're migrated.
+- Both grid backgrounds, the glass frames, blur in content and dialogs (kept only on the mobile tab bar), and the custom scrollbar are gone. All `100vh` is now `100dvh`.
+- `ui/icons.js` registry exists.
+- New icons: a 2 KB favicon, Apple touch icon, 192/512 and maskable icons, plus the web manifest and `theme-color`. The auth photo is 127 KB instead of 2.7 MB, and the unused social icons are deleted.
+- Stylelint: `npm run lint:css` passes on the migrated set; `npm run lint:css:all` reports the remaining debt (about 1,200 items).
+- Feedback-type labels are neutral, which also fixes their contrast.
+- Verified with the e2e suite (44 tests, including axe) and a production build.
+
+Deviations:
+- The favicon is the existing mascot artwork re-exported as optimised PNGs, not a new vector mark; a vector logo needs a designer.
+- Larger touch targets on coarse pointers moved to Phase 3: a global rule would break inline controls.
+- The icon-import lint rule waits until Phase 3 migrates the 47 files that import icons.
+
 - New `tokens.css` per §9 (colour, type, spacing, radius, elevation, motion, z-index, breakpoints).
 - Switch the font to Public Sans via `next/font/google`.
 - `base.css`: plain `--canvas` background; **delete both grid layers**, the glass frames and the custom scrollbar; set `100dvh`; add `pointer: coarse` target sizing.

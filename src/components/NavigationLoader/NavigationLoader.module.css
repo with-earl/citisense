@@ -12,8 +12,6 @@
   background:
     radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.98), rgba(244, 248, 253, 0.96)),
     white;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   transition: opacity 0.3s ease;
   overflow: hidden;
 }

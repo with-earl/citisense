@@ -2,7 +2,7 @@
   min-width: 220px;
   padding: 6px;
   border: 1px solid var(--ui-border);
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-sm);
   background: var(--popover);
   color: var(--popover-foreground);
   box-shadow: var(--shadow-sm);

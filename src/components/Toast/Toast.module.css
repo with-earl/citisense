@@ -18,8 +18,8 @@
   width: min(420px, calc(100vw - 32px));
   padding: 4px 4px 4px 14px;
   border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.18);
+  background: var(--surface);
+  box-shadow: var(--elevation-2);
   pointer-events: auto;
   animation: toastIn 220ms var(--ease-out) both;
 }
@@ -75,31 +75,31 @@ button.body {
 
 .close:hover {
   opacity: 1;
-  background: rgba(15, 23, 42, 0.06);
+  background: color-mix(in srgb, currentColor 10%, transparent);
 }
 
 .success {
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  color: #15803d;
+  background: var(--status-resolved-tint);
+  border: 1px solid color-mix(in srgb, var(--status-resolved) 30%, var(--surface));
+  color: var(--status-resolved);
 }
 
 .error {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #b91c1c;
+  background: var(--danger-tint);
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, var(--surface));
+  color: var(--danger);
 }
 
 .warning {
-  background: #fffbeb;
-  border: 1px solid #fde68a;
-  color: #92400e;
+  background: var(--status-hold-tint);
+  border: 1px solid color-mix(in srgb, var(--status-hold) 30%, var(--surface));
+  color: var(--status-hold);
 }
 
 .info {
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  color: #1d4ed8;
+  background: var(--brand-tint);
+  border: 1px solid color-mix(in srgb, var(--brand) 30%, var(--surface));
+  color: var(--brand);
 }
 
 /* Sit above the mobile tab bar. */
