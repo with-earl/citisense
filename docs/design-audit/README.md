@@ -17,7 +17,7 @@ This document has two halves:
 | Rendered audit | Ran the app (`next dev`) and captured 78 full-page screenshots with Playwright: 26 routes × 3 widths. **Mobile 390×844** (iPhone 14/15 class), **tablet 834×1194** (iPad Air/Pro 11" portrait), **desktop 1440×900**. Each page was measured for horizontal overflow, text sizes and touch targets under 44 px. |
 | Interaction audit | Scripted keyboard and pointer tests: navigation latency, same-route click, Escape on modals, focus trapping, visible focus, popovers, menus, mobile auth reachability. |
 | Contrast audit | Computed WCAG 2.x ratios for every token pair that carries text or a control boundary. |
-| Research | AI-slop literature, the "anti-AI" overcorrection literature, Apple HIG (accessibility, typography, layout, color, materials, modality, tab bars, buttons), NN/g heuristics and Laws of UX, current responsive-layout guidance, civic design systems (USWDS, GOV.UK). Sources in §13. |
+| Research | AI-slop literature, the "anti-AI" overcorrection literature, Apple HIG (accessibility, typography, layout, color, materials, modality, tab bars, buttons), NN/g heuristics and Laws of UX, current responsive-layout guidance, civic design systems (USWDS, GOV.UK). Sources in §14. |
 
 **Caveats, stated honestly**
 
@@ -291,7 +291,7 @@ Ratings are /10. "✗" marks a defect that is a bug, not a matter of style.
 
 ### 6.1 Tells present in CitiSense (11)
 
-| Tell (as catalogued by the sources in §13) | Where |
+| Tell (as catalogued by the sources in §14) | Where |
 |---|---|
 | Blueprint/graph-paper grid background with a radial glow | `base.css` `body::before` (44 px grid) **and** `App.module.css` `.shell::after` (38 px grid). Two misaligned grids overlap. |
 | Glassmorphism in the content layer | `.mainFrame::before`, `.mainCol`, aside panels, 27 × `backdrop-filter`. |
@@ -370,7 +370,7 @@ Five principles, ordered by priority. When two conflict, the higher one wins.
 
 ## 9. Foundations: the token spec
 
-All tokens live in one file (`src/styles/tokens.css`). The duplicate `--ui-*` and shadcn alias blocks are deleted and every component migrates to the names below. Components may **only** use tokens (enforced by lint, §12.3).
+All tokens live in one file (`src/styles/tokens.css`). The duplicate `--ui-*` and shadcn alias blocks are deleted and every component migrates to the names below. Components may **only** use tokens (enforced by lint, §13.2).
 
 ### 9.1 Colour (light theme; dark theme tokens added in Phase 6)
 
@@ -531,12 +531,12 @@ One global rule, after deleting `outline: none` everywhere:
 
 - Icons are **always `currentColor`**. They take the text colour of their context: `--ink-3` in meta rows, `--ink-1` in body actions, `--brand` for selected or primary, white on filled buttons.
 - **Only status icons carry a hue**, and only inside a StatusBadge or StatusTrack, where the colour comes from the status token (§9.1). Feedback-type icons are neutral.
-- **No decorative colours** (no green photo icon, no red pin). The `color` prop on icon components is banned (§12.3).
+- **No decorative colours** (no green photo icon, no red pin). The `color` prop on icon components is banned (§13.2).
 - Destructive icons (Trash) are `--danger` only inside a destructive button or confirmation, never in a resting list.
 
 #### The canonical icon map
 
-Components import **concepts, not glyphs**, from one registry file (`src/components/ui/icons.js`). Swapping a glyph is then a one-line change, and lint stops direct imports (§12.3).
+Components import **concepts, not glyphs**, from one registry file (`src/components/ui/icons.js`). Swapping a glyph is then a one-line change, and lint stops direct imports (§13.2).
 
 | Group | Concept → Phosphor icon |
 |---|---|
@@ -729,11 +729,402 @@ The IA is the same on every device (HIG: keep functionality the same across size
 
 ---
 
-## 12. Roadmap
+## 12. Cross-cutting systems (coverage addendum)
+
+A second pass checked the plan against a complete design-system and product-UX checklist. This section plans every area that had no plan, or only a passing mention. Code facts below were verified in the repo.
+
+### 12.0 Coverage matrix
+
+| Area | Status | Where |
+|---|---|---|
+| Colour (light), typography, spacing, radius, elevation, motion tokens, breakpoints, focus | Planned | §9.1–9.8 |
+| Iconography | Planned | §9.9 |
+| Navigation and layout per device, page templates | Planned | §10 |
+| Primitives, FeedCard, page specs, copy basics | Planned | §11 |
+| **Dark mode and high contrast** | Only "Phase 6" mentioned → **planned here** | §12.1 |
+| **Illustration (mascot) and reaction emoji** | Only mentioned → **planned here** | §12.2 |
+| **Photography and user-uploaded media** | Missing → **planned here** | §12.3 |
+| **Data visualisation** | One sentence → **planned here** | §12.4 |
+| **Maps and location** | Missing (not audited) → **audited and planned here** | §12.5 |
+| **Forms, validation and drafts** | Write page only → **planned here** | §12.6 |
+| **Content design: voice, tone, plain language** | Copy basics only → **planned here** | §12.7 |
+| **Localisation and formats** | Missing → **planned here** | §12.8 |
+| **Page titles, metadata, sharing previews** | Missing → **planned here** | §12.9 |
+| **PWA and installability** | App icons only → **planned here** | §12.10 |
+| **Performance budget and connectivity** | Partial → **planned here** | §12.11 |
+| **Onboarding** | Missing → **planned here** | §12.12 |
+| **Notification system** | Page spec only → **planned here** | §12.13 |
+| **Engagement and retention (ethical)** | Delight only → **planned here** | §12.14 |
+| **Trust, safety and privacy** | Flag only → **planned here** | §12.15 |
+| **Gestures and touch behaviour** | Missing → **planned here** | §12.16 |
+| **Lists, scrolling and feed behaviour** | Missing → **planned here** | §12.17 |
+| **Search experience** | Partial → **planned here** | §12.18 |
+| **Account and auth flows** | UI only → **planned here** | §12.19 |
+| **Official (LGU) presence in the citizen app** | Missing → **planned here** | §12.20 |
+| **Device and browser support matrix, edge viewports** | Partial → **planned here** | §12.21 |
+| **Accessibility beyond the WCAG basics** | Partial → **planned here** | §12.22 |
+| **Design governance and documentation** | Partial → **planned here** | §12.23 |
+| Haptics and sound | **Not planned, on purpose.** The Vibration API does nothing on iOS Safari, and sound has no role in a civic app. | — |
+| The LGU admin console itself | **Out of scope.** No admin UI exists in this repo (`/admin` only redirects). It needs its own audit once built. | — |
+
+### 12.1 Dark mode and high contrast
+
+**Today:** no `prefers-color-scheme` anywhere.
+
+**Plan:**
+
+- Dark values are a second set of the *same* tokens under `@media (prefers-color-scheme: dark)` and `[data-theme="dark"]`, with a manual Light / Dark / System choice in Settings. Components never branch on theme.
+- All ratios below were computed:
+
+| Token | Dark value | Contrast on surface `#111827` |
+|---|---|---:|
+| `--canvas` / `--surface` / `--surface-sunken` | `#0b1120` / `#111827` / `#1e293b` | — |
+| `--ink-1` / `-2` / `-3` / `-4` | `#f1f5f9` / `#cbd5e1` / `#94a3b8` / `#7c8aa0` | 16.2 / 12.0 / 6.9 / 5.1 |
+| `--line-control` | `#6b7a90` | 4.1 (≥3 ✓) |
+| `--brand` as text / as button fill | `#93c5fd` / `#2563eb` with white text | 9.8 / 5.2 |
+| `--danger` as text / as fill | `#fca5a5` / `#dc2626` with white text | 9.4 / 4.8 |
+| Status text on dark tints: review, verified, in progress, on hold, resolved, dismissed | `#cbd5e1/#1e293b`, `#5eead4/#0f2f2c`, `#7dd3fc/#0c2a3d`, `#fcd34d/#33270a`, `#86efac/#0f2e1b`, `#d6d3d1/#292524` | 9.9, 9.7, 8.9, 10.2, 10.5, 10.2 |
+
+- Elevation in dark mode comes from lighter surfaces (`--surface` → `--surface-sunken` → `#273449` for popovers), not from shadows, which barely show on dark.
+- Photos and the mascot are not inverted. Map tiles switch to a dark style.
+- **Forced colours (Windows High Contrast):** under `@media (forced-colors: active)`, borders use `CanvasText`, focus uses `Highlight`, and status badges keep their icon and label (which is why colour is never the only cue).
+- **Increased contrast:** under `@media (prefers-contrast: more)`, `--ink-3` and `--ink-4` map to `--ink-2`, and `--line` maps to `--line-control`.
+
+### 12.2 Illustration system (mascot) and reaction emoji
+
+**Today:** the mascot appears only as avatars. Empty states use emoji (🔍 ⚠ 🐝 😶). Reaction emoji are drawn by each operating system, so 🥰 looks different on Samsung, iPhone and Windows.
+
+**Plan:**
+
+- **One mascot, one style:** flat vector, 2 px outlines matching the icon stroke, brand blue body plus neutral greys, **at most one accent colour per scene**, and that accent comes from the status set when the scene is about a status (green for Resolved).
+- **Pose set (8):** welcome, no results, all caught up, no official response yet, error, offline, resolved celebration, first post. Delivered as SVG sprites under 6 KB each.
+- **Sizes:** 96 px in inline empty states, 160 px on full-page states, 48 px in toasts or banners. Never stretched, never cropped.
+- **Avatars:** at least 12 variants that differ in **silhouette and colour**, not only accessories (see 3.7). Users can also upload a photo, which is cropped to a circle and resized to 256 px.
+- **Alt text:** decorative mascots are `alt=""`; a mascot that carries meaning, such as the Resolved celebration, gets a short alt text ("Issue resolved").
+- **Reaction emoji:** render the four reactions from **one bundled SVG emoji set** (Twemoji or Noto Color Emoji, checking the licence for the chosen set) so mood reads the same on every device. Emoji stay *user expression* only. They never become interface icons.
+- **Never:** 3D-rendered blobs, gradients on illustrations, stock illustration packs, or a mascot on every screen (empty, error, onboarding and celebration states only).
+
+### 12.3 Photography and user-uploaded media
+
+**Today:** uploads accept `image/*,video/*` up to 10 items, with **no client-side resize, no size limit and no metadata stripping**. A phone photo is 3–12 MB, so a 10-photo post can push more than 50 MB over prepaid mobile data. The auth hero is a 2.7 MB PNG.
+
+**Plan:**
+
+- **Before upload:** resize images to a 2048 px long edge and encode WebP (JPEG fallback) at quality 0.8, using a canvas or `createImageBitmap`. Target under 500 KB per photo. Show per-item progress, and allow cancel and retry per item.
+- **Strip EXIF and especially GPS metadata** before upload (re-encoding through canvas drops it), and verify server-side. A photo of a pothole taken from home must not publish the reporter's home coordinates. Location is chosen explicitly in the form (§12.5).
+- **Limits shown up front:** "Up to 10 photos or videos · videos up to 60 s and 50 MB". Reject with a specific message, never silently.
+- **Video:** poster frame generated on upload, never autoplay, muted inline play only on tap, captions or a text description encouraged.
+- **Display:** a single image uses its natural ratio clamped between 4:5 and 16:9 with `object-fit: cover`; 2–4 items use a fixed grid; 5 or more show "+N". All through `next/image` with `sizes`, lazy loading and a blurred placeholder.
+- **Alt text prompt:** after attaching, an optional "Describe this photo" field. Default alt text is "Photo attached to {category} post at {location}".
+- **Sensitive content:** posts may show faces or plate numbers. A hint under the uploader ("Avoid showing faces or plate numbers") plus moderation review (§12.15). A later phase can add automatic face or plate blurring.
+- **Brand imagery:** real, credited photos of Urdaneta's streets, markets and city hall, used sparingly in auth and onboarding, served under 200 KB.
+
+### 12.4 Data visualisation (City performance, Feedbox, mood)
+
+**Today:** three tiny bars inside 320 px empty boxes; status colours collide with type colours; no axes, no legends with icons, no low-data handling.
+
+**Plan:**
+
+| Question the chart answers | Chart | Notes |
+|---|---|---|
+| Where are posts in the process? | 100% stacked horizontal bar by status | Status colours and icons in the legend; label each segment with its value when the segment is wide enough. |
+| How fast does the LGU respond? | KPI (median hours) plus a 12-week sparkline | Median, not mean (outliers). Show the target SLA as a reference line. |
+| What are people raising? | Horizontal bar of top categories, sorted | Neutral bars with `--brand` for the selected one; never rainbow. |
+| How do people feel? | Diverging bar (Grateful/Satisfied vs Sad/Angry) | The mood scale is the only place mood colours exist. |
+| Trend over time | Line chart, at most 3 series | Direct labels at the line ends instead of a legend. |
+
+- **Low data:** below 5 data points a chart shows "Not enough data yet" in `--text-meta` and does not draw. A percentage needs a denominator: "60% resolved (3 of 5)".
+- **Numbers:** tabular numerals, thousands separators in `en-PH`, units always ("hrs", "days"), one decimal place at most.
+- **Accessibility:** every chart has a heading, a one-sentence summary ("Most posts are under review; 12% are resolved") and a "View as table" toggle. Tooltips are never the only way to read a value.
+- **Freshness:** "Updated 5 min ago" on every dashboard, since this is an accountability page.
+- Follow the project's data-viz skill (palette validator, mark specs) when building the charts.
+
+### 12.5 Maps and location
+
+**Today (now audited):**
+
+- Leaflet in `LeafletFeedbackMap` (the LGU feedmap) and `MarkLocationModal` (Write).
+- Tiles load straight from `tile.openstreetmap.org`. Those volunteer-run servers have a usage policy that rules out heavy production use.
+- There is **no "use my location"**, so users must pan to their spot by hand.
+- Pins are hand-written SVG strings.
+- There is no list alternative to the map.
+
+**Plan:**
+
+- **Tiles:** move to a tile provider or self-hosted tiles before launch. Use a **muted, low-saturation basemap** (light and dark variants) so status-coloured pins stand out. Keep attribution visible.
+- **Gestures:** on touch, one finger scrolls the page and **two fingers pan the map** (cooperative gestures), with a "Use two fingers to move the map" hint. On desktop, the existing `leafletWheelZoom.js` calls `preventDefault()` on **every** wheel event over the map, so the page cannot scroll while the cursor is over a map. Change it so a plain wheel scrolls the page, and zoom needs Ctrl/⌘ (trackpad pinch already reports `ctrlKey`), with the same hint. This removes the scroll trap.
+- **Mark location (Write):** opens as a full-screen sheet on Compact. It contains:
+  - a fixed centre pin that the map moves under (more precise than dragging a pin);
+  - a **"Use my current location"** button (`NavigationArrow`) behind a permission *primer* ("We use your location only to place this pin. It is not shared without your OK."), with a graceful fallback if permission is denied;
+  - barangay auto-filled from reverse geocoding (the `api/reverse-location` route already exists) and editable;
+  - a "Search a place" field.
+- **Feedmap (City performance):**
+  - status-coloured pins using the `MapPin` silhouette;
+  - **clustering** with counts above zoom 14;
+  - barangay boundaries as thin `--line` outlines;
+  - tapping a pin opens a bottom sheet with the post card;
+  - a **"List" toggle** shows the same results as an accessible list.
+- **Privacy:** pins show the incident location, never the reporter's location. Snap pins that fall on private residences to the street level (§12.15).
+
+### 12.6 Forms, validation and drafts
+
+**Plan:**
+
+- **Anatomy:** label above, optional hint, field, then error or helper. Mark the **optional** fields (most are required), never with an asterisk alone.
+- **Validation timing:** validate on blur and on submit, never on every keystroke. Clear an error as soon as the input becomes valid. On submit with errors, move focus to the first invalid field and show an error summary at the top of long forms.
+- **Error messages:** say what happened and how to fix it ("Add where this happened, so the right office gets it"), never "Invalid input".
+- **Input types:** `type="email"`, `inputmode="numeric"` for OTP, `autocomplete="email"`, `"current-password"`, `"new-password"`, `"one-time-code"`, `"username"`; show password rules before typing, and a show-password toggle.
+- **OTP:** one field with `autocomplete="one-time-code"` (enables SMS and email autofill) styled as boxes, instead of six separate inputs.
+- **Character guidance:** live counter only near the limit (last 20%).
+- **Drafts:** autosave the Write form locally every few seconds and on blur, with a quiet "Draft saved" status. Restore offer on return ("Continue your draft from 2:14 pm?"). The `draftMediaStore` service already stores media locally; extend it to the full form.
+- **Submit:** disable the primary button only *while* submitting (with a spinner, §11.1) to prevent double posts. Never disable it to signal missing fields (that hides the reason); validate on press instead.
+
+### 12.7 Content design: voice, tone and plain language
+
+- **Voice:** a helpful neighbour who knows how city hall works. Plain, respectful, specific, never bureaucratic and never cute when the topic is serious.
+- **Tone shifts by moment:** neutral for status updates, warm for empty states and onboarding, direct and calm for errors, celebratory only for Resolved.
+- **Reading level:** aim for grade 6–8 (short sentences, common words). This matters for a public service used across education levels and in a second language.
+- **Status explanations:** each status has a one-line meaning shown in the StatusTrack and the timeline. Example: "Verified – the LGU confirmed this is a real issue and assigned it to an office."
+- **Error formula:** what happened + why (if known) + what to do. "Couldn't post. You're offline. We saved your draft and will try again when you're back."
+- **Notification templates:** actor + action + object + place ("The Engineering Office marked your streetlight report on Main St. as In progress").
+- **Numbers and dates:** follow §12.8.
+- Extend §11.4 into a `docs/content-guide.md` with these rules and a word list.
+
+### 12.8 Localisation and formats
+
+**Today:** English only. Dates are formatted with three different locales in the code (`en-GB`, `en-PH`, `en-US`), so the same date can appear as "02 Dec" and "Dec 2" in different places.
+
+**Plan:**
+
+- **Languages:** English and **Filipino** first. Pangasinan and Ilocano are widely spoken in Urdaneta (Pangasinan), so plan for them as a later phase, guided by user research.
+- **Implementation:** a message catalogue (for example `next-intl`), with no hard-coded strings in components. The language switcher sits in Settings and on the auth screens. Set `<html lang>` per language.
+- **Layout:** allow about 30% text growth (Filipino strings are often longer). No text inside images. Buttons wrap rather than truncate.
+- **One formatting helper** using `Intl` with `en-PH` (or `fil-PH`):
+  - dates as "2 Dec 2026";
+  - relative time up to 7 days;
+  - times in 12-hour format with "am/pm";
+  - timezone fixed to Asia/Manila for display, with the full timestamp on the post page.
+- **User content is not translated automatically.** A "See translation" action can come later.
+
+### 12.9 Page titles, metadata and sharing previews
+
+**Today:** only `app/layout.jsx` sets metadata, so **every page and browser tab is titled "CitiSense"**. That fails WCAG 2.4.2 (page titled) and makes history and tabs useless. There are no Open Graph or Twitter tags, so a shared post shows a bare link on Facebook and Messenger, which is how civic posts actually spread.
+
+**Plan:**
+
+- **Titles:** `metadata` or `generateMetadata` per route, in the pattern "{Page or post summary} · CitiSense", for example "Streetlights out on Main St. · Under review · CitiSense".
+- **Open Graph images:** a generated card per post (Next `opengraph-image` route) showing the post summary, the barangay, the **StatusTrack** and the CitiSense mark. This makes the signature motif travel. Static OG images for hub pages.
+- **Canonical URLs and deep links:** shared links open the post page, with a "Back to feed" path for first-time visitors (who are guests, see §11.3).
+- **Share action:** the Web Share API is already used, with a clipboard fallback. Add a confirmation toast "Link copied" and the pre-filled text "{summary} – raise it on CitiSense".
+
+### 12.10 PWA and installability
+
+**Today:** no web app manifest, no `theme-color`.
+
+**Plan:**
+
+- `app/manifest.ts` with name, short name, `display: standalone`, `start_url: /feed`, theme and background colours, and the icons from §9.9 (including maskable).
+- `theme-color` meta tags for light and dark, so the mobile browser bar matches the app chrome.
+- **Install prompt:** never on first visit. Offer it after a meaningful action, such as the first post or the first Raise, as a dismissible banner.
+- **Offline shell** (with §12.11): cache the app shell and the last-viewed feed page so reopening offline shows content, not a browser error.
+
+### 12.11 Performance budget and connectivity
+
+Many users are on prepaid mobile data and mid-range Android phones. The budget is a product requirement, not a nice-to-have.
+
+| Metric (mid-range Android, 4G, p75) | Budget |
+|---|---|
+| LCP | under 2.5 s |
+| INP | under 200 ms |
+| CLS | under 0.1 |
+| JS on first load per route | under 200 KB gzipped |
+| Images on first view | under 500 KB total |
+| Fonts | 1 family, at most 3 weights, subset to Latin, `font-display: swap` |
+
+- **Measure:** Lighthouse CI on every PR and real-user Web Vitals from production.
+- **Save-Data:** when `navigator.connection.saveData` is on, load media on tap ("Tap to load photo · 240 KB") and skip video posters.
+- **Offline and flaky networks:**
+  - an offline banner ("You're offline. Showing saved posts.");
+  - Raise, React and Save queue locally and sync later with a pending mark;
+  - posts are saved as drafts and submitted on reconnect, with a toast when sent;
+  - every failed fetch shows a retry, never an endless skeleton (P0-10).
+- **Lazy-load** Leaflet, charts and the lightbox on the routes that need them.
+
+### 12.12 Onboarding
+
+**Today:** sign up leads to `/setup` (account details). Nothing explains what CitiSense does or how statuses work.
+
+**Plan (at most 3 screens after account setup, all skippable):**
+
+1. **Your barangay.** It sets the "Your barangay" feed and default locations.
+2. **How it works.** Three short steps with the mascot: *Post what you see → Others raise it → The LGU responds, and you track it to Resolved*. Shows the StatusTrack.
+3. **Stay updated.** A permission primer for notifications in plain words, *then* the browser prompt. Never the browser prompt cold.
+
+- **First-post coaching:** the PostPromptCard says "What do you want to raise?" with example chips ("Broken streetlight", "Uncollected garbage", "Flooding").
+- **Empty home for new users:** show popular posts in their barangay instead of an empty Following tab.
+- **Guests:** no onboarding. Contextual sign-up prompts only (§11.3).
+
+### 12.13 Notification system
+
+**Plan:**
+
+- **Channels:** in-app (always), web push (opt-in, after the primer in §12.12), email (opt-in, for status changes on your own posts).
+- **Types and default channels:**
+
+| Type | In-app | Push | Email |
+|---|:-:|:-:|:-:|
+| Status change on your post | ✓ | ✓ | ✓ |
+| Official LGU response on your post | ✓ | ✓ | ✓ |
+| Reply to your discussion | ✓ | ✓ | — |
+| Raises on your post (batched: "12 people raised…") | ✓ | daily digest | — |
+| Status change on a post you raised | ✓ | ✓ | — |
+| System announcements | ✓ | — | — |
+
+- **Preferences:** a per-type toggle in Settings, plus quiet hours (default 10 pm–7 am, Asia/Manila).
+- **Batching:** group repeated events within 15 minutes into one notification.
+- **Badges:** show a count on Alerts, capped at "99+", and clear it when the list is opened. No badge for system announcements (HIG: reserve badges for important information).
+- **Every notification deep-links to the exact item**, scrolled to the relevant section (the response, the reply).
+
+### 12.14 Engagement and retention (ethical)
+
+The goal is "compelling and engaging" without dark patterns. Engagement here should come from **seeing civic impact**.
+
+- **Core loop:** post or raise → see the count and status move → get notified → see it resolved → rate the response. Each step gives immediate, visible feedback (optimistic UI, StatusTrack animation).
+- **Impact summaries:** a monthly "Your impact" card ("You raised 8 issues; 3 were resolved; average fix time 6 days"). It can be shared, which feeds §12.9.
+- **Local relevance:** a "Near you" section (same barangay) and "Similar to what you raised".
+- **Closing the loop:** when a post is resolved, ask the poster and the raisers "Is it fixed?" (yes/no), which feeds the satisfaction KPI with real data.
+- **Recognition without competition:** a quiet "Helpful" mark on posts that led to a resolution. **No leaderboards, no streaks, no points.** They reward volume over quality and invite spam.
+- **Never:** fake urgency, guilt-trip copy, notification spam, or infinite feeds without a natural end ("You're all caught up").
+
+### 12.15 Trust, safety and privacy
+
+Civic complaints can expose people to retaliation, and the app handles personal data under the Philippine **Data Privacy Act of 2012 (RA 10173)**.
+
+- **Name visibility:** a per-post option "Hide my name publicly". The post shows "A resident of {barangay}", while the LGU still sees the identity for follow-up. Explain this clearly at the moment of choice.
+- **Personal information hints:** warn, without blocking, when the text contains a phone number, email or plate pattern ("Posts are public. Remove personal details?").
+- **Location precision:** see §12.5; never expose the reporter's position; EXIF stripped (§12.3).
+- **Moderation states**, each with plain copy and next steps:
+  - "Under moderation review" (visible to the author only);
+  - "Removed: contains personal information", with the guideline and an **appeal** link;
+  - **blocking:** the profile already has a Block/Unblock action. After blocking, confirm what it does ("You won't see their posts or replies"), and list blocked people in Settings so they can be unblocked;
+  - **a suspended account** gets its own explained state with a contact route (no such state exists today).
+- **Flag flow:** after flagging, confirm "Thanks. Moderators will review this", hide the post for the flagger only (with an Undo), and never reveal who flagged.
+- **Consent:** short, layered privacy notices at the points where data is collected (location, photos, notifications), linking to the full policy. Data export and **account deletion** are in Settings.
+- **Official accounts:** see §12.20.
+
+### 12.16 Gestures and touch behaviour
+
+HIG rule: every gesture has a visible alternative.
+
+| Gesture | Where | Visible alternative |
+|---|---|---|
+| Pull to refresh | Feed, Track, Alerts | "New posts" pill and a refresh in the overflow menu |
+| Swipe down to dismiss | Bottom sheets | Close button |
+| Swipe between photos | Media carousel, lightbox | Arrows and dots (dots ≥24 px targets) |
+| Long-press | Raise and React (quick reaction) | Tap opens the reaction picker |
+| Two-finger pan | Maps (§12.5) | Zoom buttons and the list view |
+| Horizontal scroll | Segmented controls, filter chips | Fade edges hint at more; keyboard arrows work |
+
+- **No swipe-only actions** on list rows (no hidden swipe-to-delete).
+- **Touch feedback:** `:active` press states (§9.6) and `-webkit-tap-highlight-color: transparent` so the browser's grey flash doesn't double up.
+
+### 12.17 Lists, scrolling and feed behaviour
+
+- **Scroll restoration:** going back from a post returns to the same position in the feed (cache the list; do not refetch and jump to the top).
+- **New content:** never insert new posts above the reader. Show a "3 new posts" pill that scrolls to the top on tap.
+- **Infinite scroll with an end:** load more near the end (the current trigger is 10 items before the end, which is fine), show a "Load more" button fallback if auto-loading fails, and finish with "You're all caught up" plus a link to Explore.
+- **Footer reachability:** legal links currently live in the aside, which is unreachable on Compact. Move them to Settings and to the end of the feed.
+- **Sticky elements:** at most two at a time on Compact (top bar plus one segmented control), so content keeps at least 70% of the screen height.
+- **Search results** paginate with a count, so results can be shared and returned to.
+
+### 12.18 Search experience
+
+- **Before typing:** recent searches (stored locally, clearable) and suggested categories.
+- **While typing:** suggestions for categories, barangays and people, grouped, keyboard-navigable (combobox pattern, §11.1), with debounced queries (250 ms).
+- **Results:** a count ("24 posts for 'street light'"), matched terms highlighted, sort (Relevant / Newest / Most raised), scope tabs (Posts / People), and filters as chips above the results that can be removed one by one.
+- **No results:** the mascot, the query echoed, spelling-tolerant suggestions, and "Post about it" as the action. If nobody has raised it, the user can be the first.
+- **Search is reachable everywhere:** the top bar on Compact, the header on Expanded (§10).
+
+### 12.19 Account and auth flows
+
+Every step in each flow needs its own state, copy and error handling:
+
+- **Sign up:** email or Google → verify the email (OTP, §12.6) → setup (§12.12). Resend with a 60 s cooldown and visible countdown.
+- **Log in:** email or username plus password, or Google. A wrong password says so without revealing whether the account exists.
+- **Forgot password:** request → "Check your email" (with the address shown and a "Wrong email?" link) → new password with visible rules → signed in.
+- **Google callback:** a full-page loading state with a timeout, and specific errors ("Google sign-in was cancelled") with retry.
+- **Session expiry:** if the session expires during an action, keep the user's input, show a sign-in dialog, then finish the action.
+- **Log out:** from Settings, confirmed only if there are unsent drafts.
+- **Delete account:** in Settings, explaining what is deleted and what stays (anonymised posts), with a typed confirmation.
+
+### 12.20 Official (LGU) presence in the citizen app
+
+Even though the admin console is out of scope, citizens see LGU activity, and it must look unmistakably official.
+
+- **Official accounts** carry a `ShieldCheck` badge and the office name ("City Engineering Office"), with a tooltip and an accessible label "Verified LGU office". Citizens can never earn this badge.
+- **Official response block** on the post page:
+  - pinned under the post (§11.3) on a `--brand-tint` surface;
+  - shows the office, the responder's role, the date, the new status and the next step;
+  - may include attachments (work orders, photos of the fix).
+- **SLA transparency:** "Reply due in 1 day" becomes "Reply overdue by 2 days" in `--danger` when late. Accountability is the product's purpose.
+- **Status changes by the LGU** appear in the post's timeline with who changed it and when.
+
+### 12.21 Device and browser support matrix
+
+| Tier | Browsers and devices | Commitment |
+|---|---|---|
+| **A** (fully tested every release) | Chrome Android (mid-range, 360×800), Safari iOS 16+ (390×844), **Facebook and Messenger in-app browsers** (shared links open there), desktop Chrome, Edge, Safari, Firefox (latest 2) | All features, visual parity |
+| **B** (smoke-tested) | Samsung Internet, iPad Safari, Firefox Android | All features, minor visual differences allowed |
+| **C** (best effort) | Older Android WebViews, browsers more than 2 years old | Core reading and posting work; enhancements may be missing |
+
+**Edge viewports the test suite must cover:**
+
+- **320 px** width (WCAG 1.4.10 reflow, which is also what 400% zoom on a 1280 px screen produces);
+- **360 px** (the most common Android width);
+- **phone landscape** (short height: sheets become full height, the sticky elements rule in §12.17 applies);
+- **1024 px** (iPad landscape and small laptops);
+- **1920 px and up** (container stays capped at 1200);
+- **200% text zoom** (no clipped or overlapping text).
+
+### 12.22 Accessibility beyond the WCAG basics
+
+- **Structure:** landmarks (`header`, `nav`, `main`, `aside`, `footer`) on every page; one `<h1>` per page (the NavigationLoader's `<h1>` goes away); a "Skip to content" link.
+- **Live regions:** toasts (§11.1); "3 new posts" announced politely; form error summaries announced.
+- **Screen reader testing:** VoiceOver on iOS and TalkBack on Android every release (Tier A in §12.21), plus NVDA on desktop for City performance.
+- **Media:** alt text (§12.3), captions or transcripts for video, no autoplay.
+- **Cognitive:** plain language (§12.7), no time limits on reading (toasts, §11.1), consistent placement of navigation and actions, undo for destructive actions where possible.
+- **Motion and contrast preferences:** §9.6 and §12.1.
+- **Keyboard shortcuts** (Expanded only, optional, discoverable via `?`): `/` search, `n` write, `j`/`k` next and previous post, `r` raise.
+
+### 12.23 Design governance and documentation
+
+- **Single source of truth:** `tokens.css` plus `docs/design-system.md` (§13.2), and a living component page (Storybook, or a dev-only `/dev/components` route) that shows every primitive in every state, size and theme.
+- **Design review checklist** on every UI PR: tokens only, three widths checked, keyboard and screen reader path, empty, loading and error states present, copy follows the content guide.
+- **Token changes** go through a short changelog entry in `docs/design-system.md` and a screenshot-diff review.
+- **Ownership:** one named owner for the design system who approves new components, so one-off variants do not return.
+
+### 12.24 Where these land in the roadmap (§13.1)
+
+| Phase | Added work |
+|---|---|
+| 0 | Per-route page titles (§12.9); upload resize, size limits and EXIF stripping (§12.3); failed-fetch retry everywhere (§12.11). |
+| 1 | Dark and high-contrast tokens defined alongside light (§12.1); one date and number formatter (§12.8); manifest and `theme-color` (§12.10); budgets in Lighthouse CI (§12.11). |
+| 2 | Scroll restoration, "new posts" pill, end-of-feed, footer moved (§12.17); landmarks and skip link (§12.22). |
+| 3 | Form anatomy, validation and OTP (§12.6); gesture alternatives in Sheet and carousel (§12.16). |
+| 4 | Official response block and badge (§12.20); media display rules (§12.3); name visibility and personal information hints (§12.15). |
+| 5 | Maps (§12.5); charts (§12.4); search (§12.18); auth flows (§12.19); onboarding (§12.12); notification preferences (§12.13). |
+| 6 | Mascot set and bundled reaction emoji (§12.2); impact summaries and loop closure (§12.14); OG images (§12.9); offline shell and queued actions (§12.10, §12.11); dark theme switched on; Filipino translation (§12.8). |
+| 7 | Device matrix runs (§12.21); screen reader passes (§12.22); content guide review (§12.7); governance in place (§12.23). |
+
+---
+
+## 13. Roadmap
 
 Each phase ends with its acceptance criteria green. Effort is for one developer familiar with the codebase.
 
-### Phase 0: stop the bleeding (2–3 days)
+### 13.1 Phases
+
+#### Phase 0: stop the bleeding (2–3 days)
 
 | Fix | Files | Acceptance |
 |---|---|---|
@@ -750,40 +1141,40 @@ Each phase ends with its acceptance criteria green. Effort is for one developer 
 | Inputs at 16 px on Compact | `Input.module.css`, search, select, composer | No zoom on focus in iOS Safari. |
 | Fix the Charter link; wire Privacy and Agreement | `RightAside.jsx` | Links resolve. |
 
-### Phase 1: foundations (3–4 days)
+#### Phase 1: foundations (3–4 days)
 
 - New `tokens.css` per §9 (colour, type, spacing, radius, elevation, motion, z-index, breakpoints).
 - Switch the font to Public Sans via `next/font/google`.
 - `base.css`: plain `--canvas` background; **delete both grid layers**, the glass frames and the custom scrollbar; set `100dvh`; add `pointer: coarse` target sizing.
 - Icon registry `src/components/ui/icons.js` per §9.9, with the canonical map and the three size tokens.
 - New favicon, `apple-icon` and 192/512 maskable icons; delete `public/socials/*`; replace `box.png`.
-- Install guardrails (§12.3) *before* migrating components, so regressions fail CI.
+- Install guardrails (§13.2) *before* migrating components, so regressions fail CI.
 - **Acceptance:** stylelint passes on `tokens.css` and `base.css`; the screenshot suite renders without the grid; `app/icon.svg` is under 2 KB; Lighthouse shows valid maskable and Apple touch icons.
 
-### Phase 2: shell and navigation (3–4 days)
+#### Phase 2: shell and navigation (3–4 days)
 
 - Build `AppShell` with Compact / Medium / Expanded chrome (§10), page container, and the three templates (§10.4).
 - Delete `CitizenSubheader`, `LeftSidebar`, `NavBtn`, `Footer`, `ContentLoader`, `CitizenPageFrame`, `components/EmptyState`, `ui/Combobox`, the stray root file.
 - **Acceptance:** every route renders in the right template at 390/834/1440 with zero horizontal overflow; nav is keyboard-operable; aside content is reachable on Compact and Medium.
 
-### Phase 3: primitives (5–6 days)
+#### Phase 3: primitives (5–6 days)
 
 - Button, Field, Select, Combobox, SegmentedControl, Dialog/AlertDialog/Sheet, Menu, Popover, Tooltip, Toast, StatusBadge, StatusTrack, EmptyState, Skeleton, Avatar (§11.1).
 - Migrate the ~10 hand-rolled modals to the Dialog component.
 - Migrate every icon import to the registry; remove `weight="bold"`, `weight="duotone"`, `color=` props and hover glyph swaps.
 - **Acceptance:** no file outside `ui/icons.js` imports `@phosphor-icons/react`; only 16/20/24 px icon sizes remain; axe has zero serious or critical violations on a component story page; every dialog passes Escape, trap and return-focus tests; the combobox passes the WAI-ARIA combobox keyboard checklist.
 
-### Phase 4: FeedCard, PostPromptCard, discussion (4–5 days)
+#### Phase 4: FeedCard, PostPromptCard, discussion (4–5 days)
 
 - Per §11.2; optimistic Raise, React, Save and Delete; Flag in the overflow menu; StatusTrack compact; category and location visible.
 - **Acceptance:** at 390 px the card has no wrapped meta row and all actions are at least 44 px; Raise responds in under 100 ms (optimistic); no `window.location.reload()` remains in `src/`.
 
-### Phase 5: pages (6–8 days)
+#### Phase 5: pages (6–8 days)
 
 - In priority order: Feed, Post, Write, Track, Explore (Feedbox + Search), City performance, You/Settings, Notifications, Auth/Setup/Agreement, 404/error (§11.3).
 - **Acceptance:** each page meets its spec at all three widths; copy follows §11.4.
 
-### Phase 6: polish and delight (3–5 days)
+#### Phase 6: polish and delight (3–5 days)
 
 - Mascot empty-state set (6–8 poses: no results, no response yet, all caught up, error, offline, resolved celebration).
 - Raise micro-interaction; status-change animation along the track; Resolved celebration (brief, skippable, honours reduced motion).
@@ -791,12 +1182,12 @@ Each phase ends with its acceptance criteria green. Effort is for one developer 
 - Dark-theme tokens (`prefers-color-scheme` plus a manual toggle) with contrast re-verified.
 - `next/image` for media and avatars.
 
-### Phase 7: verification (ongoing)
+#### Phase 7: verification (ongoing)
 
 - Moderated usability test: 5 citizens (Compact, Android-heavy) plus 2 LGU staff (Expanded). Tasks: write a post with a photo and location, find an issue near you and raise it, check the status of your post, compare two services on City performance.
 - Track the metrics: time to first post, raise rate per view, share of posts with location and photo, and the percentage of navigations over 400 ms (target under 5%).
 
-### 12.3 Guardrails (so it stays consistent)
+### 13.2 Guardrails (so it stays consistent)
 
 - **Stylelint** (`stylelint-declaration-strict-value` or equivalent rules) in CI:
   - colours, font sizes, radii, shadows, z-index and transition durations must be `var(--…)` (raw values only in `tokens.css`);
@@ -809,7 +1200,7 @@ Each phase ends with its acceptance criteria green. Effort is for one developer 
 
 ---
 
-## 13. Sources
+## 14. Sources
 
 **AI slop and the generic look**
 
@@ -847,6 +1238,10 @@ Each phase ends with its acceptance criteria green. Effort is for one developer 
 - [Responsive design (Chrome modern web guidance)](https://developer.chrome.com/docs/modern-web-guidance/guides/css/responsive-design.md.txt) · [CSS breakpoints (LogRocket)](https://blog.logrocket.com/css-breakpoints-responsive-design) · [Building a UI without breakpoints (Frontend Masters)](https://frontendmasters.com/blog/building-a-ui-without-breakpoints/)
 - [Philippines desktop vs mobile share (StatCounter)](https://gs.statcounter.com/platform-market-share/desktop-mobile-tablet/philippines)
 - [iOS input zoom under 16 px (CSS-Tricks)](https://css-tricks.com/?p=339455) · [Preventing iOS textbox auto-zoom (Rick Strahl)](https://weblog.west-wind.com/posts/2023/Apr/17/Preventing-iOS-Textbox-Auto-Zooming-and-ViewPort-Sizing)
+
+**Coverage addendum (§12)**
+
+- [OpenStreetMap tile usage policy](https://operations.osmfoundation.org/policies/tiles/) · [Data Privacy Act of 2012, RA 10173 (National Privacy Commission)](https://privacy.gov.ph/data-privacy-act/) · [WCAG 2.4.2 Page Titled](https://www.w3.org/WAI/WCAG22/Understanding/page-titled.html) · [WCAG 1.4.10 Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) · [Web Vitals](https://web.dev/articles/vitals)
 
 **Civic design systems**
 
