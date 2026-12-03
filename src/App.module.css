@@ -182,11 +182,6 @@
     min-height: 100dvh;
   }
 
-  .subheaderBar[data-mobile-only='true'] {
-    display: block;
-    background: #ffffff;
-    border-bottom: 1px solid var(--ui-border);
-  }
 
   .content {
     padding: 0 10px 24px;
@@ -212,4 +207,28 @@
 
 .shellBlank {
   background: white;
+}
+
+/* Below 1200 px the header has no Feed menu, so show the feed sub-tabs. */
+@media (max-width: 1199px) {
+  .subheaderBar[data-mobile-only='true'] {
+    display: block;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+/* Tablets: leave room for the navigation rail. */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .shell[data-has-tabbar='true'] .subheaderInner {
+    padding-left: calc(var(--rail-w) + var(--shell-gutter));
+  }
+
+  .shell[data-has-tabbar='true'] .content {
+    padding-left: calc(var(--rail-w) + var(--shell-gutter));
+  }
+
+  .shell[data-has-tabbar='true'] .contentPlain {
+    padding-left: var(--rail-w);
+  }
 }

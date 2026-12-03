@@ -37,9 +37,9 @@ test.describe('phone navigation', () => {
 
   test('bottom tab bar reaches every primary destination', async ({ page }) => {
     await open(page, '/feed/for-you');
-    const tabs = page.locator('nav[aria-label=Primary] button');
+    const tabs = page.locator('nav[aria-label=Primary]:visible button');
     await expect(tabs).toHaveText(['Feed', 'Feedbox', 'LGU', 'Track', 'You']);
-    await expect(page.locator('nav[aria-label=Primary] [aria-current=page]')).toHaveText('Feed');
+    await expect(page.locator('nav[aria-label=Primary]:visible [aria-current=page]')).toHaveText('Feed');
 
     for (const [tab, path, title] of [
       ['Feedbox', '/feedbox', 'Feedbox · CitiSense'],
@@ -47,7 +47,7 @@ test.describe('phone navigation', () => {
       ['Track', '/track', 'Track · CitiSense'],
       ['You', '/profile', 'Your profile · CitiSense'],
     ]) {
-      await page.locator('nav[aria-label=Primary]').getByRole('button', { name: tab, exact: true }).click();
+      await page.locator('nav[aria-label=Primary]:visible').getByRole('button', { name: tab, exact: true }).click();
       await expect(page).toHaveURL(new RegExp(`${path}$`));
       await expect(page).toHaveTitle(title);
     }
@@ -71,7 +71,7 @@ test.describe('phone navigation', () => {
 
   test('tapping the current tab does nothing harmful', async ({ page }) => {
     await open(page, '/feed/for-you');
-    await page.locator('nav[aria-label=Primary]').getByRole('button', { name: 'Feed', exact: true }).click();
+    await page.locator('nav[aria-label=Primary]:visible').getByRole('button', { name: 'Feed', exact: true }).click();
     await page.waitForTimeout(1000);
     await expect(page).toHaveURL(/\/feed\/for-you$/);
     await expect(page.locator('[role=progressbar][aria-label="Loading page"]')).toHaveCount(0);
@@ -127,5 +127,61 @@ test.describe('desktop navigation', () => {
     await expect(page.getByText(/commend the city maintenance team/)).toBeVisible();
     await open(page, '/post/demo-999');
     await expect(page.getByText('Post not found.')).toBeVisible();
+  });
+});
+
+for (const width of [834, 1024]) {
+  test.describe(`tablet navigation at ${width}px`, () => {
+    test.use({ viewport: { width, height: 1100 }, hasTouch: true });
+    test.beforeEach(async ({ page }) => asCitizen(page));
+
+    test('rail holds Write and every destination; header is not crowded', async ({ page }) => {
+      await open(page, '/feed/for-you');
+      const rail = page.locator('nav[aria-label=Primary]:visible');
+      await expect(rail.getByRole('button')).toHaveText(['Write', 'Feed', 'Feedbox', 'LGU', 'Track', 'You']);
+      await expect(rail.locator('[aria-current=page]')).toHaveText('Feed');
+      // Header keeps search, notifications and the profile menu only.
+      await expect(page.getByRole('button', { name: 'LGU Performance', exact: true })).toBeHidden();
+      await expect(page.locator('header').getByRole('button', { name: 'Track', exact: true })).toBeHidden();
+      await expect(page.locator('header input')).toBeVisible();
+      // Feed sub-tabs replace the header's Feed menu.
+      await expect(page.getByRole('tab', { name: 'Following' })).toBeVisible();
+      // Content starts to the right of the rail.
+      const railRight = (await rail.boundingBox()).x + (await rail.boundingBox()).width;
+      const cardLeft = (await page.locator('article').first().boundingBox()).x;
+      expect(cardLeft).toBeGreaterThanOrEqual(railRight);
+
+      await rail.getByRole('button', { name: 'Track', exact: true }).click();
+      await expect(page).toHaveURL(/\/track$/);
+      await rail.getByRole('button', { name: 'Write', exact: true }).click();
+      await expect(page).toHaveURL(/\/write$/);
+    });
+
+    test('rail is keyboard operable', async ({ page }) => {
+      await open(page, '/feed/for-you');
+      const feedbox = page.locator('nav[aria-label=Primary]:visible').getByRole('button', { name: 'Feedbox', exact: true });
+      await feedbox.focus();
+      await expect(feedbox).toHaveCSS('outline-style', 'solid');
+      await page.keyboard.press('Enter');
+      await expect(page).toHaveURL(/\/feedbox$/);
+    });
+  });
+}
+
+test.describe('wide screens', () => {
+  test.use({ viewport: { width: 1920, height: 1080 } });
+
+  test('content stays in a centred 1200px column', async ({ page }) => {
+    await asCitizen(page);
+    await open(page, '/feed/for-you');
+    const { left, right, pageWidth } = await page.evaluate(() => {
+      // The shell grid that holds the feed column and the aside.
+      const grid = document.querySelector('main').parentElement.parentElement;
+      const r = grid.getBoundingClientRect();
+      const cs = getComputedStyle(grid);
+      return { left: r.left + parseFloat(cs.paddingLeft), right: r.right - parseFloat(cs.paddingRight), pageWidth: document.body.getBoundingClientRect().width };
+    });
+    expect(right - left).toBeLessThanOrEqual(1200);
+    expect(Math.abs(left - (pageWidth - right))).toBeLessThanOrEqual(2);
   });
 });

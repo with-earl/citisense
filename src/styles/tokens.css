@@ -20,6 +20,7 @@
   --brand: #1d4ed8;          /* 6.7:1 */
   --brand-strong: #1e40af;   /* hover, pressed */
   --brand-tint: #eff6ff;     /* selected backgrounds */
+  --on-brand: #ffffff;       /* text and icons on brand fills */
   --danger: #b91c1c;         /* destructive and errors only */
   --danger-tint: #fef2f2;
 
@@ -87,9 +88,12 @@
   --container-max: 1200px;
   --header-h: 56px;
   --mobile-tabbar-h: 56px;
+  --rail-w: 80px;
   --nav-h: 74px;
-  --shell-gutter: 12.5%;
-  --shell-gutter-tablet: 8%;
+  /* Side padding that centres content in a --container-max column (min 32px).
+     Percent resolves against the full-width element that uses it. */
+  --shell-gutter: max(32px, calc((100% - var(--container-max)) / 2));
+  --shell-gutter-tablet: var(--shell-gutter);
   --shell-content-gap: calc(var(--header-h) / 2);
   --sidebar-w: 300px;
   --sidebar-w-compact: 76px;
@@ -170,10 +174,15 @@
   --ring: 0 0 0 4px rgb(29 78 216 / 0.12);
 }
 
-/* Percentage gutters waste a third of a phone screen; use a fixed gutter there. */
+/* Fixed gutters on tablets and phones. */
+@media (max-width: 1199px) {
+  :root {
+    --shell-gutter: 24px;
+  }
+}
+
 @media (max-width: 767px) {
   :root {
     --shell-gutter: 16px;
-    --shell-gutter-tablet: 16px;
   }
 }

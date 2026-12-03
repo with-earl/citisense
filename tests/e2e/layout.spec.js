@@ -51,7 +51,7 @@ test.describe('phone tab bar', () => {
     const clear = await page.evaluate(async () => {
       window.scrollTo(0, document.documentElement.scrollHeight);
       await new Promise((r) => setTimeout(r, 300));
-      const bar = document.querySelector('nav[aria-label=Primary]').getBoundingClientRect();
+      const bar = [...document.querySelectorAll('nav[aria-label=Primary]')].find((n) => n.getBoundingClientRect().width > 0).getBoundingClientRect();
       const cards = document.querySelectorAll('article');
       return cards[cards.length - 1].getBoundingClientRect().bottom <= bar.top + 1;
     });

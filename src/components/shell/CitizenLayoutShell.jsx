@@ -4,7 +4,7 @@ import { Suspense, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AppContext } from '@core/context/AppContext.jsx';
 import CitizenSubheader from './CitizenSubheader.jsx';
-import MobileTabBar from './MobileTabBar.jsx';
+import MobileTabBar, { NavRail } from './PrimaryNav.jsx';
 import RightAside from '../RightAside/RightAside.jsx';
 import TopHeader from '../TopHeader/TopHeader.jsx';
 import DiscussionModal from '../DiscussionModal/DiscussionModal.jsx';
@@ -199,7 +199,12 @@ export default function CitizenLayoutShell({
           ) : null}
         </div>
 
-        {showTabBar ? <MobileTabBar page={routeKey} setPage={navigate} /> : null}
+        {showTabBar ? (
+          <>
+            <MobileTabBar page={routeKey} setPage={navigate} />
+            <NavRail page={routeKey} setPage={navigate} />
+          </>
+        ) : null}
 
         <DiscussionModal 
           post={discussionPost} 

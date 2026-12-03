@@ -1177,6 +1177,18 @@ Deviations:
 
 #### Phase 2: shell and navigation (3–4 days)
 
+**Status: done, with deviations.**
+- *Container:* the gutter token now centres content in a 1,200 px column on desktop, with 24 px gutters on tablets and 16 px on phones. That replaces the 12.5% padding on every page at once.
+- *Tablet rail:* at 768–1,199 px, an 80 px rail holds Write plus Feed, Feedbox, LGU, Track and You. The header drops its nav, Write and Track there, and the feed sub-tabs show instead of the header's Feed menu.
+- *Dead code removed (about 2,300 lines):* `LeftSidebar`, `NavBtn`, `Footer`, `ContentLoader`, `CitizenPageFrame`, `components/EmptyState`, `ui/Combobox`, `ConfirmEmailModal`, `PublicProfilePage`, and the stray root file.
+- *Tests:* 49 e2e tests pass. New ones cover the rail at 834 and 1,024 px, keyboard use of the rail, and the centred column at 1,920 px.
+
+Deviations:
+- *Page templates:* the three templates (Stream, Hub, Focus) are not formalised as components yet. Pages still use the shell's existing flags, and Write and Settings are not narrowed to 600 px. That work moves to Phase 5 with each page.
+- *Shell component:* there is no separate `AppShell` component; the rail and tab bar live in `shell/PrimaryNav.jsx` inside the existing shell.
+- *`CitizenSubheader`* is kept, because it now carries the feed sub-tabs on phones and tablets.
+- *Aside below 1,200 px:* City Mood and Talk of the Town still render below the feed, so an endless feed makes them unreachable. Explore (Phase 5) fixes this.
+
 - Build `AppShell` with Compact / Medium / Expanded chrome (§10), page container, and the three templates (§10.4).
 - Delete `CitizenSubheader`, `LeftSidebar`, `NavBtn`, `Footer`, `ContentLoader`, `CitizenPageFrame`, `components/EmptyState`, `ui/Combobox`, the stray root file.
 - **Acceptance:** every route renders in the right template at 390/834/1440 with zero horizontal overflow; nav is keyboard-operable; aside content is reachable on Compact and Medium.

@@ -175,11 +175,11 @@ export default function TopHeader({ page, secondHeader, setPage, setSearchQuery 
                 <NotePencil size={22} aria-hidden="true" />
               </button>
 
-              <Button className={styles.hideOnPhone} variant="primary" size="md" onClick={() => setPage('writefb')}>
+              <Button className={styles.desktopOnly} variant="primary" size="md" onClick={() => setPage('writefb')}>
                 Write
               </Button>
 
-              <Button className={styles.hideOnPhone} variant="outline" size="md" onClick={() => setPage('track')}>
+              <Button className={styles.desktopOnly} variant="outline" size="md" onClick={() => setPage('track')}>
                 Track
               </Button>
 
