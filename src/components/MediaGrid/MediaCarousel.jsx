@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect, useRef } from 'react';
-import { CaretLeft, CaretRight, Trash, Play } from '@phosphor-icons/react';
+import { IconBack, IconDelete, IconDisclosure, IconPlay } from '@/components/ui/icons.js';
 import { normalizeMediaItems } from '@core/utils/mediaGrid.js';
 import MediaLightbox from './MediaLightbox.jsx';
 import styles from './MediaGrid.module.css';
@@ -108,7 +108,7 @@ export default function MediaCarousel({
               {!isPlaying && (
                 <div className={styles.playOverlay} onClick={() => videoRef.current?.play()}>
                   <div className={styles.playButton}>
-                    <Play size={44} weight="fill" />
+                    <IconPlay size={32} />
                   </div>
                 </div>
               )}
@@ -137,17 +137,17 @@ export default function MediaCarousel({
           }}
           aria-label="Remove media"
         >
-          <Trash size={14} />
+          <IconDelete size={16} />
         </button>
       ) : null}
 
       {total > 1 ? (
         <>
           <button type="button" className={`${styles.carouselControl} ${styles.carouselPrevious}`} onClick={goPrevious}>
-            <span className={styles.carouselControlIcon}><CaretLeft size={18} weight="bold" /></span>
+            <span className={styles.carouselControlIcon}><IconBack size={20} /></span>
           </button>
           <button type="button" className={`${styles.carouselControl} ${styles.carouselNext}`} onClick={goNext}>
-            <span className={styles.carouselControlIcon}><CaretRight size={18} weight="bold" /></span>
+            <span className={styles.carouselControlIcon}><IconDisclosure size={20} /></span>
           </button>
           <div className={styles.carouselDots} aria-hidden="true">
             {mediaItems.map((item, index) => (

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { PaperPlaneTilt, Paperclip, X, TrayArrowUp, FlagBanner } from '@phosphor-icons/react';
+import { IconAttach, IconClose, IconFlag, IconRaise, IconSend } from '@/components/ui/icons.js';
 import FeedCard from '../../components/FeedCard/FeedCard.jsx';
 import Avatar from '../../components/ui/Avatar.jsx';
 import Dialog, { DialogTitle } from '../../components/ui/Dialog.jsx';
@@ -160,7 +160,7 @@ function DiscussionReportModal({ entry, reported, onClose, onReported }) {
             aria-label="Close report modal"
             disabled={busy}
           >
-            <X size={18} weight="bold" />
+            <IconClose size={20} />
           </button>
         </div>
         <div className={feedCardStyles.reportModalBody}>
@@ -179,7 +179,7 @@ function DiscussionReportModal({ entry, reported, onClose, onReported }) {
                     disabled={busy || reported || isOwnEntry}
                   />
                   <span className={feedCardStyles.reportFlagMarker} aria-hidden="true">
-                    {checked ? <FlagBanner size={18} weight="fill" /> : null}
+                    {checked ? <IconFlag size={20} /> : null}
                   </span>
                   <span className={feedCardStyles.reportFlagLabel}>{flag}</span>
                 </label>
@@ -478,7 +478,7 @@ export default function DiscussPage({ post, onBack, hideComposer = false, onRepl
                     className={`${styles.discussionRaiseButton} ${discussionRaised ? styles.discussionRaiseButtonActive : ''}`}
                     onClick={() => handleRaiseEntry(discussion)}
                   >
-                    <TrayArrowUp size={15} weight={discussionRaised ? 'fill' : 'regular'} />
+                    <IconRaise size={16} weight={discussionRaised ? 'fill' : 'regular'} />
                     <span>{formatCount(discussionLikes)}</span>
                   </button>
                   <button type="button" className={styles.actionBtn} onClick={() => setParentId(discussion.id)}>
@@ -543,7 +543,7 @@ export default function DiscussPage({ post, onBack, hideComposer = false, onRepl
                               className={`${styles.discussionRaiseButton} ${replyRaised ? styles.discussionRaiseButtonActive : ''}`}
                               onClick={() => handleRaiseEntry(reply)}
                             >
-                              <TrayArrowUp size={15} weight={replyRaised ? 'fill' : 'regular'} />
+                              <IconRaise size={16} weight={replyRaised ? 'fill' : 'regular'} />
                               <span>{formatCount(replyLikes)}</span>
                             </button>
                             <button type="button" className={styles.actionBtn} onClick={() => setParentId(reply.id)}>
@@ -756,7 +756,7 @@ export function DiscussionComposer({ postId, replyingTo, onSent, onCancelReply }
                   aria-label="Attach photo or video"
                   onClick={() => fileInputRef.current?.click()}
                 >
-                  <Paperclip size={18} />
+                  <IconAttach size={20} />
                 </button>
               </div>
             )}
@@ -772,7 +772,7 @@ export function DiscussionComposer({ postId, replyingTo, onSent, onCancelReply }
                   onMouseEnter={() => setHoveredIcon('media')}
                   onMouseLeave={() => setHoveredIcon(null)}
                 >
-                  <Paperclip size={18} weight={hoveredIcon === 'media' ? 'duotone' : 'regular'} />
+                  <IconAttach size={20} />
                 </button>
               </div>
               <button
@@ -781,7 +781,7 @@ export function DiscussionComposer({ postId, replyingTo, onSent, onCancelReply }
                 onClick={handleSend}
                 aria-label="Send"
               >
-                <PaperPlaneTilt size={18} weight="fill" />
+                <IconSend size={20} />
               </button>
             </div>
           )}
@@ -809,7 +809,7 @@ export function DiscussionComposer({ postId, replyingTo, onSent, onCancelReply }
                   <img src={item.url} alt="" />
                 )}
                 <button type="button" onClick={() => removeAttachment(item.id)} aria-label="Remove">
-                  <X size={14} weight="bold" />
+                  <IconClose size={16} />
                 </button>
               </div>
             ))}
@@ -820,7 +820,7 @@ export function DiscussionComposer({ postId, replyingTo, onSent, onCancelReply }
       {replyingTo && (
         <div className={styles.replyBar}>
           <span>Replying to <strong>{replyingTo.author.fullName}</strong></span>
-          <button onClick={onCancelReply}><X size={14} weight="bold" /></button>
+          <button onClick={onCancelReply}><IconClose size={16} /></button>
         </div>
       )}
       {error && <p className={styles.error}>{error}</p>}

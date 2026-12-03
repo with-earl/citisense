@@ -57,6 +57,17 @@ export default [
       'no-console': ['warn', { allow: ['warn', 'error'] }],
       'prefer-const': 'error',
       'no-unused-vars': 'off',
+      // One icon per concept: import from the registry, not the icon library.
+      'no-restricted-imports': ['error', {
+        paths: [{
+          name: '@phosphor-icons/react',
+          message: 'Import icon concepts from @/components/ui/icons.js (design-audit §9.9).',
+        }],
+      }],
     },
+  },
+  {
+    files: ['src/components/ui/icons.js'],
+    rules: { 'no-restricted-imports': 'off' },
   },
 ];

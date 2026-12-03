@@ -1195,6 +1195,23 @@ Deviations:
 
 #### Phase 3: primitives (5–6 days)
 
+**Status: done, with deviations.**
+
+What changed:
+- *Combobox:* `SearchFilterSelect` (11 uses) now follows the WAI-ARIA combobox pattern, in a typeable and a select-only form. Arrow keys, Home/End, Enter and Escape work, it closes on touch outside, and a value is committed only when an option is chosen. The two Write fields used to save raw typed text that then failed validation.
+- *Primitives on tokens:* Button (32/40/48 px, loading state with `aria-busy`, press state), Input, Menu, Popover, Tooltip, Avatar (no gradient) and PageSectionHeader. Menus and popovers use nested corners: a 14 px panel, 4 px padding and 10 px items.
+- *Layers:* every z-index is on the layer scale. All dialogs share `--z-modal`, and popovers, menus and tooltips sit above dialogs.
+- *Touch:* buttons, inputs, menu items, combobox rows and feed-card actions are at least 44 px on touch screens.
+- *Icons:* all 44 files now import concepts from `ui/icons.js`, and ESLint blocks direct `@phosphor-icons/react` imports. The glyph clashes from §3.11 are resolved. Icons are now 16/20/24 px (32 px for empty-state art), Regular style with Fill only for on states, and no colour props. Hover-driven glyph swaps are gone.
+- *Font:* Public Sans is now self-hosted (`@fontsource/public-sans` via `next/font/local`). The Google Fonts download at build time failed intermittently and broke builds.
+- *Tests:* `npm run lint:css` covers all of `ui/`. 53 e2e tests pass, including the combobox keyboard pattern and 44 px touch targets.
+
+Deviations:
+- *Components built with their first use:* StatusBadge, StatusTrack, EmptyState, SegmentedControl and the bottom-sheet form of Dialog will be built in Phases 4–5, when the feed card and pages use them, so they don't sit unused.
+- *Icon size:* 32 px remains as a stopgap size for empty-state illustrations until the mascot set exists (Phase 6).
+- *Leftovers for Phase 4:* some decorative icon colours set in component CSS (for example the prompt card's green photo and red pin icons) and the feed card's hover-state code.
+- *Leftovers for Phase 5:* the icon tiles beside page titles.
+
 - Button, Field, Select, Combobox, SegmentedControl, Dialog/AlertDialog/Sheet, Menu, Popover, Tooltip, Toast, StatusBadge, StatusTrack, EmptyState, Skeleton, Avatar (§11.1).
 - Migrate the ~10 hand-rolled modals to the Dialog component.
 - Migrate every icon import to the registry; remove `weight="bold"`, `weight="duotone"`, `color=` props and hover glyph swaps.

@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { CheckCircle, WarningCircle, XCircle, Info, X } from '@phosphor-icons/react';
+import { IconClose, IconError, IconInfo, IconSuccess, IconWarning } from '@/components/ui/icons.js';
 import styles from './Toast.module.css';
 
 const TOAST_TYPES = {
-  success: { Icon: CheckCircle, className: styles.success },
-  error: { Icon: XCircle, className: styles.error },
-  warning: { Icon: WarningCircle, className: styles.warning },
-  info: { Icon: Info, className: styles.info },
+  success: { Icon: IconSuccess, className: styles.success },
+  error: { Icon: IconError, className: styles.error },
+  warning: { Icon: IconWarning, className: styles.warning },
+  info: { Icon: IconInfo, className: styles.info },
 };
 
 let toastCount = 0;
@@ -154,7 +154,7 @@ function ToastItem({ toast, onDismiss, onActivate }) {
 
   const content = (
     <>
-      <Icon size={20} weight="fill" className={styles.icon} aria-hidden="true" />
+      <Icon size={20} className={styles.icon} aria-hidden="true" />
       <span className={styles.message}>{toast.message}</span>
     </>
   );
@@ -174,7 +174,7 @@ function ToastItem({ toast, onDismiss, onActivate }) {
         <span className={styles.body}>{content}</span>
       )}
       <button type="button" className={styles.close} onClick={onDismiss} aria-label="Dismiss notification">
-        <X size={16} aria-hidden="true" />
+        <IconClose size={16} aria-hidden="true" />
       </button>
     </div>
   );

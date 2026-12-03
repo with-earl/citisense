@@ -1,3 +1,4 @@
+/* Image when available; otherwise initials on a neutral background (no gradient). */
 .avatar {
   display: inline-flex;
   align-items: center;
@@ -5,14 +6,13 @@
   flex-shrink: 0;
   overflow: hidden;
   border-radius: var(--radius-full);
-  background: linear-gradient(135deg, #1d4ed8, #0891b2);
-  color: #fff;
-  font-weight: 800;
-  letter-spacing: 0.01em;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  background: var(--surface-sunken);
   background-size: cover;
   background-position: center;
+  color: var(--ink-2);
   font-family: var(--font);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 .image {
@@ -22,7 +22,7 @@
 .sm {
   width: 28px;
   height: 28px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .md {

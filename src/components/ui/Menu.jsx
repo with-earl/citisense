@@ -33,7 +33,7 @@ export default function Menu({ trigger, items, align = 'right', alignOffset = 0,
                 className={[styles.item, item.active ? styles.itemActive : ''].filter(Boolean).join(' ')}
                 onSelect={item.onClick}
               >
-                {Icon ? <Icon size={17} weight="regular" /> : null}
+                {Icon ? <Icon size={20} aria-hidden="true" /> : null}
                 <span>{item.label}</span>
               </DropdownMenuItem>
             );

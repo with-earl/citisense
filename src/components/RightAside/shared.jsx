@@ -1,5 +1,5 @@
 import { formatMoodLabel } from '@core/utils/mood.js';
-import { Info } from '@phosphor-icons/react';
+import { IconInfo } from '@/components/ui/icons.js';
 import styles from './RightAside.module.css';
 
 export function trimText(text, max = 80) {
@@ -18,7 +18,7 @@ export function getMoodLabel(mood) {
 export function EmptyState({ children }) {
   return (
     <div className={styles.emptyState}>
-      <Info size={17} weight="fill" color="var(--text-3)" />
+      <IconInfo size={16} />
       <span>{children}</span>
     </div>
   );

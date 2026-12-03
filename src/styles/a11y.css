@@ -1,6 +1,8 @@
 /* Accessibility floor: every focusable element shows a visible focus ring.
    !important is deliberate so no component rule can remove it. */
-:focus-visible {
+/* Fields inside a bordered wrapper opt out with data-ring="wrapper"; the wrapper
+   then shows the ring with :focus-within, so it follows the rounded box. */
+:focus-visible:not([data-ring='wrapper']) {
   outline: 2px solid var(--brand) !important; /* stylelint-disable-line declaration-no-important */
   outline-offset: 2px;
 }

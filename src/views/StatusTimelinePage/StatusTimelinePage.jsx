@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import { useParams } from 'next/navigation';
-import { ClockCounterClockwise } from '@phosphor-icons/react';
+import { IconHistory } from '@/components/ui/icons.js';
 import FeedCard from '../../components/FeedCard/FeedCard.jsx';
 import { usePost } from '@core/hooks/useFeed.js';
 import ErrorState from '../../components/ui/ErrorState.jsx';
@@ -60,7 +60,7 @@ export default function StatusTimelinePage() {
   return (
     <div className={styles.page}>
       <div className={styles.header}>
-        <ClockCounterClockwise size={18} weight="duotone" />
+        <IconHistory size={20} />
         <div>
           <h1>Status Timeline</h1>
           <p>Track the visible movement of this feedback.</p>

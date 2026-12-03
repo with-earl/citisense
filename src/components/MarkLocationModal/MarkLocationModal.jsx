@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { MapPin, Target, WarningCircle, X } from '@phosphor-icons/react';
+import { IconClose, IconLocation, IconWarning } from '@/components/ui/icons.js';
 import Dialog, { DialogTitle } from '../ui/Dialog.jsx';
 import styles from './MarkLocationModal.module.css';
 
@@ -173,11 +173,11 @@ export default function MarkLocationModal({ open, onClose, onConfirm, initialLoc
     <Dialog onClose={handleClose} overlayClassName={styles.overlay} className={styles.modal}>
         <div className={styles.header}>
           <div className={styles.headerLeft}>
-            <Target size={20} weight="fill" className={styles.headerIcon} />
+            <IconLocation size={20} className={styles.headerIcon} />
             <DialogTitle asChild><h2 className={styles.title}>Mark location</h2></DialogTitle>
           </div>
           <button className={styles.closeButton} onClick={handleClose} aria-label="Close">
-            <X size={20} weight="bold" />
+            <IconClose size={20} />
           </button>
         </div>
 
@@ -193,14 +193,14 @@ export default function MarkLocationModal({ open, onClose, onConfirm, initialLoc
           <div className={styles.locationInfo}>
             {!isWithinUrdaneta(selectedLocation.latitude, selectedLocation.longitude) ? (
               <>
-                <WarningCircle size={14} weight="fill" className={styles.warningIcon} />
+                <IconWarning size={16} className={styles.warningIcon} />
                 <span className={styles.warningText}>
                   Location is outside Urdaneta City.
                 </span>
               </>
             ) : (
               <>
-                <MapPin size={14} weight="fill" />
+                <IconLocation size={16} />
                 <span>
                   {selectedLocation.latitude.toFixed(6)}, {selectedLocation.longitude.toFixed(6)}
                 </span>

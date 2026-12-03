@@ -1,22 +1,5 @@
 import { useEffect, useRef, useState, forwardRef } from 'react';
-import {
-  BookmarkSimple,
-  CalendarStar,
-  ChatsCircle,
-  FlagBanner,
-  Lightbulb,
-  ShareFat,
-  Smiley,
-  Star,
-  TrayArrowUp,
-  X,
-  UserCirclePlus,
-  UserCircleCheck,
-  UserCircleMinus,
-  Warning,
-  PencilSimple,
-  Trash,
-} from '@phosphor-icons/react';
+import { IconClose, IconComplaint, IconCompliment, IconDelete, IconDiscuss, IconDue, IconEdit, IconFlag, IconRaise, IconReact, IconSave, IconShare, IconSuggestion } from '@/components/ui/icons.js';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@core/context/AuthContext.jsx';
 import { useApp } from '@core/context/AppContext.jsx';
@@ -47,9 +30,9 @@ import styles from './FeedCard.module.css';
 import FeedbackTimelineModal from './FeedbackTimelineModal.jsx';
 
 const TYPE_META = {
-  complaint: { label: 'Complaint', Icon: Warning, toneClass: styles.typeComplaint },
-  suggestion: { label: 'Suggestion', Icon: Lightbulb, toneClass: styles.typeSuggestion },
-  compliment: { label: 'Compliment', Icon: Star, toneClass: styles.typeCompliment },
+  complaint: { label: 'Complaint', Icon: IconComplaint, toneClass: styles.typeComplaint },
+  suggestion: { label: 'Suggestion', Icon: IconSuggestion, toneClass: styles.typeSuggestion },
+  compliment: { label: 'Compliment', Icon: IconCompliment, toneClass: styles.typeCompliment },
 };
 
 const REACTIONS = [
@@ -341,7 +324,7 @@ function ReportModal({
             aria-label="Close report modal"
             disabled={reportSubmitting}
           >
-            <X size={18} weight="bold" />
+            <IconClose size={20} />
           </button>
         </div>
         <div className={styles.reportModalBody}>
@@ -360,7 +343,7 @@ function ReportModal({
                     disabled={reportSubmitting || reported}
                   />
                   <span className={styles.reportFlagMarker} aria-hidden="true">
-                    {checked ? <FlagBanner size={18} weight="fill" /> : null}
+                    {checked ? <IconFlag size={20} /> : null}
                   </span>
                   <span className={styles.reportFlagLabel}>{flag}</span>
                 </label>
@@ -778,7 +761,7 @@ const FeedCard = forwardRef(({
                 className={[styles.typeButton, typeMeta.toneClass].join(' ')} 
                 onClick={() => onFilterByType?.(post.type)}
               >
-                <typeMeta.Icon size={14} weight="duotone" aria-hidden="true" />
+                <typeMeta.Icon size={16} aria-hidden="true" />
                 <span>{typeMeta.label}</span>
               </button>
               {inlineStatus ? (
@@ -790,7 +773,7 @@ const FeedCard = forwardRef(({
                       className={styles.statusButton}
                       onClick={(e) => { e.stopPropagation(); setTimelineOpen(true); }}
                     >
-                      <CalendarStar size={14} weight="duotone" aria-hidden="true" />
+                      <IconDue size={16} aria-hidden="true" />
                       <span>{inlineStatus}</span>
                     </button>
                   </Tooltip>
@@ -839,7 +822,7 @@ const FeedCard = forwardRef(({
                 onMouseEnter={() => setHoveredAction('save')}
                 onMouseLeave={() => setHoveredAction(null)}
               >
-                <BookmarkSimple size={20} weight={hoveredAction === 'save' ? 'duotone' : (bookmarked ? 'fill' : 'regular')} aria-hidden="true" />
+                <IconSave size={20} weight={bookmarked ? 'fill' : 'regular'} aria-hidden="true" />
               </button>
             </Tooltip>
           )}
@@ -852,7 +835,7 @@ const FeedCard = forwardRef(({
                   onClick={handleEdit} 
                   aria-label="Edit feedback"
                 >
-                  <PencilSimple size={20} weight="regular" aria-hidden="true" />
+                  <IconEdit size={20} aria-hidden="true" />
                 </button>
               </Tooltip>
               <Tooltip content="Delete" align="top">
@@ -862,7 +845,7 @@ const FeedCard = forwardRef(({
                   onClick={handleDelete} 
                   aria-label="Delete feedback"
                 >
-                  <Trash size={20} weight="regular" aria-hidden="true" />
+                  <IconDelete size={20} aria-hidden="true" />
                 </button>
               </Tooltip>
             </>
@@ -905,7 +888,7 @@ const FeedCard = forwardRef(({
                 onMouseEnter={() => setHoveredAction('raiseSwitch')}
                 onMouseLeave={() => setHoveredAction(null)}
               >
-                <TrayArrowUp
+                <IconRaise
                   size={20}
                   weight={raised ? 'fill' : 'regular'}
                   className={styles.raiseSwitchIcon}
@@ -929,7 +912,7 @@ const FeedCard = forwardRef(({
                 onMouseEnter={() => !reported && setHoveredAction('flagSwitch')}
                 onMouseLeave={() => setHoveredAction(null)}
               >
-                <FlagBanner
+                <IconFlag
                   size={20}
                   weight={reported ? 'fill' : 'regular'}
                   className={styles.flagSwitchIcon}
@@ -961,7 +944,7 @@ const FeedCard = forwardRef(({
                 {reaction ? (
                   <span className={styles.activeReaction}>{reaction}</span>
                 ) : (
-                  <Smiley size={20} weight={hoveredAction === 'react' ? 'duotone' : 'regular'} aria-hidden="true" />
+                  <IconReact size={20} aria-hidden="true" />
                 )}
                 <strong style={reaction ? { marginLeft: '4px' } : {}}>{formatCount(reactCount)}</strong>
               </button>
@@ -1004,10 +987,9 @@ const FeedCard = forwardRef(({
               onMouseEnter={() => setHoveredAction('discuss')}
               onMouseLeave={() => setHoveredAction(null)}
             >
-              <ChatsCircle 
+              <IconDiscuss 
                 size={20} 
-                weight={isDiscussMode ? 'duotone' : (hoveredAction === 'discuss' ? 'duotone' : 'regular')} 
-                color={isDiscussMode ? 'var(--ui-accent)' : undefined}
+                weight={isDiscussMode ? 'regular' : (hoveredAction === 'discuss' ? 'regular' : 'regular')}
                 aria-hidden="true" 
               />
               <strong style={isDiscussMode ? { color: 'var(--ui-text-muted)' } : {}}>{formatCount(post.discuss ?? 0)}</strong>
@@ -1023,7 +1005,7 @@ const FeedCard = forwardRef(({
               onMouseEnter={() => setHoveredAction('share')}
               onMouseLeave={() => setHoveredAction(null)}
             >
-              <ShareFat size={20} weight={hoveredAction === 'share' ? 'duotone' : 'regular'} aria-hidden="true" />
+              <IconShare size={20} aria-hidden="true" />
             </button>
           </Tooltip>
         </div>
@@ -1052,7 +1034,7 @@ const FeedCard = forwardRef(({
             <div className={styles.modalHeader}>
               <DialogTitle asChild>
                 <h2 className={styles.deleteModalTitle}>
-                  <Trash size={18} weight="fill" className={styles.deleteModalIcon} />
+                  <IconDelete size={20} className={styles.deleteModalIcon} />
                   Delete feedback
                 </h2>
               </DialogTitle>
@@ -1062,7 +1044,7 @@ const FeedCard = forwardRef(({
                 onClick={() => setDeleteConfirmOpen(false)}
                 aria-label="Close delete modal"
               >
-                <X size={18} weight="bold" />
+                <IconClose size={20} />
               </button>
             </div>
             <div className={styles.reportModalBody}>
@@ -1075,7 +1057,7 @@ const FeedCard = forwardRef(({
                 Cancel
               </button>
               <button type="button" className={styles.deleteConfirmButton} onClick={confirmDelete}>
-                <Trash size={14} weight="fill" /> Delete
+                <IconDelete size={16} /> Delete
               </button>
             </div>
         </Dialog>

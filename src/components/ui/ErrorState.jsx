@@ -1,4 +1,4 @@
-import { WarningCircle } from '@phosphor-icons/react';
+import { IconError } from '@/components/ui/icons.js';
 import Button from './Button.jsx';
 import styles from './ErrorState.module.css';
 
@@ -10,7 +10,7 @@ export default function ErrorState({
 }) {
   return (
     <div className={styles.wrap} role="alert">
-      <WarningCircle size={32} weight="duotone" aria-hidden="true" className={styles.icon} />
+      <IconError size={32} aria-hidden="true" className={styles.icon} />
       <p className={styles.title}>{title}</p>
       <p className={styles.message}>{message}</p>
       {onRetry ? <Button variant="primary" onClick={onRetry}>Try again</Button> : null}

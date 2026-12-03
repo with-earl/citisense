@@ -14,7 +14,7 @@ export default function PageSectionHeader({
         <div className={styles.titleRow}>
           {Icon ? (
             <span className={styles.iconWrap}>
-              <Icon size={20} weight="fill" />
+              <Icon size={20} aria-hidden="true" />
             </span>
           ) : null}
           <h1>{title}</h1>

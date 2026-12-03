@@ -1,19 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSearchParams } from 'next/navigation';
-import {
-  MagnifyingGlass,
-  ChatCenteredText,
-  Users,
-  UserCircle,
-  ShieldCheck,
-  CaretDown,
-  CaretRight,
-  Funnel,
-  HandHeart,
-  MegaphoneSimple,
-  SealCheck,
-} from '@phosphor-icons/react';
+import { IconCategory, IconComplaint, IconDisclosure, IconDiscuss, IconDropdown, IconFilter, IconPeople, IconResolved, IconSearch, IconVerified, IconYou } from '@/components/ui/icons.js';
 import FeedCard from '../../components/FeedCard/FeedCard.jsx';
 import FeedCardSkeleton from '../../components/FeedCard/FeedCardSkeleton.jsx';
 import { useSearch } from '@core/hooks/useSearch.js';
@@ -168,14 +156,14 @@ export function SearchResultsFeed({ committed, activeTab, filters, results, load
       )}
       {!loading && !error && activeTab === 'feedback' && filteredResults.length === 0 && committed && (
         <div className={styles.empty}>
-          <MagnifyingGlass size={48} weight="duotone" color="var(--text-4)" />
+          <IconSearch size={32} />
           <h3>No feedbacks found for "{committed}"</h3>
           <p>Try broadening your filters or using different keywords.</p>
         </div>
       )}
       {!committed && (
         <div className={styles.empty}>
-          <MagnifyingGlass size={48} weight="duotone" color="var(--text-4)" />
+          <IconSearch size={32} />
           <h3>Search CitiSense</h3>
           <p>Type a keyword above to find feedbacks or citizens.</p>
         </div>
@@ -187,7 +175,7 @@ export function SearchResultsFeed({ committed, activeTab, filters, results, load
       {/* ── CITIZEN TAB ── */}
       {activeTab === 'citizen' && !busyCitizens && citizens.length === 0 && committed && (
         <div className={styles.empty}>
-          <MagnifyingGlass size={48} weight="duotone" color="var(--text-4)" />
+          <IconSearch size={32} />
           <h3>No citizens found for "{committed}"</h3>
           <p>Try broadening your filters or using different keywords.</p>
         </div>
@@ -324,7 +312,7 @@ export function SearchAsideFilters({ activeTab, filters }) {
     <div className={styles.asideSticky}>
       <section className={styles.widget}>
         <div className={styles.widgetTitle}>
-          <Funnel size={18} weight="bold" />
+          <IconFilter size={20} />
           <span>Filters</span>
         </div>
 
@@ -335,10 +323,10 @@ export function SearchAsideFilters({ activeTab, filters }) {
             onClick={() => toggleGroup('feedback')}
           >
             <div className={styles.groupLabel}>
-              <ChatCenteredText size={18} weight={activeTab === 'feedback' ? 'duotone' : 'bold'} />
+              <IconDiscuss size={20} weight={activeTab === 'feedback' ? 'regular' : 'regular'} />
               <span>Feedbacks</span>
             </div>
-            {expandedGroups.includes('feedback') ? <CaretDown size={14} /> : <CaretRight size={14} />}
+            {expandedGroups.includes('feedback') ? <IconDropdown size={16} /> : <IconDisclosure size={16} />}
           </button>
 
           {expandedGroups.includes('feedback') && (
@@ -353,7 +341,7 @@ export function SearchAsideFilters({ activeTab, filters }) {
                 onChange={val => onFilterChange('from', val)}
                 options={FROM_OPTIONS}
                 placeholder="Feedbacks from"
-                icon={UserCircle}
+                icon={IconYou}
                 fill variant="flat" emptyValue="anyone"
               />
               <SearchFilterSelect
@@ -361,7 +349,7 @@ export function SearchAsideFilters({ activeTab, filters }) {
                 onChange={val => onFilterChange('type', val)}
                 options={TYPE_OPTIONS}
                 placeholder="Feedback type"
-                icon={MegaphoneSimple}
+                icon={IconComplaint}
                 fill variant="flat"
               />
               {filters.type === 'complaint' && (
@@ -370,7 +358,7 @@ export function SearchAsideFilters({ activeTab, filters }) {
                   onChange={val => onFilterChange('verification', val)}
                   options={VERIFICATION_OPTIONS}
                   placeholder="Verification Status"
-                  icon={SealCheck}
+                  icon={IconVerified}
                   fill variant="flat"
                 />
               )}
@@ -380,7 +368,7 @@ export function SearchAsideFilters({ activeTab, filters }) {
                   onChange={val => onFilterChange('resolution', val)}
                   options={RESOLUTION_OPTIONS}
                   placeholder="Resolution Status"
-                  icon={ShieldCheck}
+                  icon={IconResolved}
                   fill variant="flat"
                 />
               )}
@@ -389,7 +377,7 @@ export function SearchAsideFilters({ activeTab, filters }) {
                 onChange={val => onFilterChange('category', val)}
                 options={[{ value: 'all', label: 'All categories' }, ...SERVICE_CATEGORY_OPTIONS]}
                 placeholder="Service category"
-                icon={HandHeart}
+                icon={IconCategory}
                 fill variant="default"
               />
             </div>
@@ -403,10 +391,10 @@ export function SearchAsideFilters({ activeTab, filters }) {
             onClick={() => toggleGroup('citizen')}
           >
             <div className={styles.groupLabel}>
-              <Users size={18} weight={activeTab === 'citizen' ? 'duotone' : 'bold'} />
+              <IconPeople size={20} weight={activeTab === 'citizen' ? 'regular' : 'regular'} />
               <span>Citizens</span>
             </div>
-            {expandedGroups.includes('citizen') ? <CaretDown size={14} /> : <CaretRight size={14} />}
+            {expandedGroups.includes('citizen') ? <IconDropdown size={16} /> : <IconDisclosure size={16} />}
           </button>
 
           {expandedGroups.includes('citizen') && (
@@ -416,7 +404,7 @@ export function SearchAsideFilters({ activeTab, filters }) {
                 onChange={val => onFilterChange('citizenFrom', val)}
                 options={FROM_OPTIONS}
                 placeholder="Search range"
-                icon={UserCircle}
+                icon={IconYou}
                 fill emptyValue="anyone" variant="flat"
               />
             </div>

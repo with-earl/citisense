@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CheckCircle, Crosshair } from '@phosphor-icons/react';
+import { IconResolved, IconTrack } from '@/components/ui/icons.js';
 import { useFeed } from '@core/hooks/useFeed.js';
 import { EmptyState, trimText } from './shared.jsx';
 import styles from './RightAside.module.css';
@@ -22,20 +22,20 @@ export default function TrackAside() {
             aria-label="Feedback number"
           />
           <button className={styles.trackCardBtn} type="button">
-            <Crosshair size={15} weight="bold" /> Track
+            <IconTrack size={16} /> Track
           </button>
         </div>
       </div>
 
       <div className={`${styles.widget} ${styles.listWidget}`}>
         <div className={styles.widgetTitle}>
-          <CheckCircle size={16} weight="fill" color="var(--green)" /> Recently resolved
+          <IconResolved size={16} /> Recently resolved
         </div>
         <div className={styles.listBody}>
           {recentlyResolved.length > 0 ? (
             recentlyResolved.map((post) => (
               <div key={post.id} className={styles.resolvedItem}>
-                <CheckCircle size={14} weight="fill" color="var(--green)" className={styles.resolvedIcon} />
+                <IconResolved size={16} className={styles.resolvedIcon} />
                 <div>
                   <div className={styles.resolvedId}>{post.feedbackNo}</div>
                   <div className={styles.resolvedText}>{trimText(post.content)}</div>

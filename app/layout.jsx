@@ -1,6 +1,6 @@
 import '../src/styles/index.css';
 import { Suspense } from 'react';
-import { Public_Sans } from 'next/font/google';
+import localFont from 'next/font/local';
 import Script from 'next/script';
 import AppProviders from '../src/components/providers/AppProviders.jsx';
 import ErrorBoundary from '../src/components/ErrorBoundary.jsx';
@@ -8,11 +8,16 @@ import ToastContainer from '../src/components/Toast/Toast.jsx';
 
 import ScrollToTop from '../src/components/ScrollToTop/ScrollToTop.jsx';
 
-// Public Sans (built for public-service UIs). Only 400-700 are loaded, so any
-// leftover heavier weight in component CSS renders at 700 until it is migrated.
-const publicSans = Public_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+// Public Sans (built for public-service UIs), self-hosted so builds never depend
+// on downloading fonts. Only 400-700 are loaded, so any leftover heavier weight
+// in component CSS renders at 700 until it is migrated.
+const publicSans = localFont({
+  src: [
+    { path: '../node_modules/@fontsource/public-sans/files/public-sans-latin-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: '../node_modules/@fontsource/public-sans/files/public-sans-latin-500-normal.woff2', weight: '500', style: 'normal' },
+    { path: '../node_modules/@fontsource/public-sans/files/public-sans-latin-600-normal.woff2', weight: '600', style: 'normal' },
+    { path: '../node_modules/@fontsource/public-sans/files/public-sans-latin-700-normal.woff2', weight: '700', style: 'normal' },
+  ],
   variable: '--font-public-sans',
   display: 'swap',
 });

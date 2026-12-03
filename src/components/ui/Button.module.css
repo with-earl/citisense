@@ -1,103 +1,19 @@
+/* Button (design-audit §11.1). One primary per view region; style, not size,
+   marks the preferred option. Touch screens get at least 44 px. */
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  border-radius: 8px;
+  gap: var(--space-2);
+  border-radius: var(--radius-md);
   border: 1px solid transparent;
   font-weight: 600;
+  white-space: nowrap;
   transition:
-    background-color 140ms var(--ease-out),
-    border-color 140ms var(--ease-out),
-    color 140ms var(--ease-out),
-    box-shadow 140ms var(--ease-out),
-    transform 140ms var(--ease-out);
-}
-
-.button:disabled {
-  box-shadow: none;
-}
-
-.sm {
-  min-height: 34px;
-  padding: 0 12px;
-  font-size: 13px;
-}
-
-.md {
-  min-height: 38px;
-  padding: 0 14px;
-  font-size: 14px;
-}
-
-.lg {
-  min-height: 42px;
-  padding: 0 18px;
-  font-size: 14px;
-}
-
-.primary {
-  background: var(--ui-accent);
-  border-color: var(--ui-accent);
-  color: var(--ui-accent-foreground);
-  box-shadow: none;
-}
-
-.primary:hover {
-  background: var(--ui-accent-strong);
-  border-color: var(--ui-accent-strong);
-}
-
-.secondary {
-  background: var(--ui-surface);
-  border-color: var(--ui-border);
-  color: var(--ui-text);
-}
-
-.secondary:hover {
-  background: var(--ui-surface-hover);
-  border-color: var(--ui-border-strong);
-}
-
-.duotone {
-  background: var(--brand-soft);
-  border-color: color-mix(in srgb, var(--ui-accent) 54%, white);
-  color: var(--ui-accent);
-  box-shadow: none;
-}
-
-.duotone:hover {
-  background: color-mix(in srgb, var(--ui-accent) 12%, white);
-  border-color: var(--ui-accent);
-  color: var(--ui-accent-strong);
-}
-
-.outline {
-  background: transparent;
-  border-color: color-mix(in srgb, var(--ui-accent) 34%, white);
-  color: var(--ui-accent);
-}
-
-.outline:hover {
-  background: color-mix(in srgb, var(--ui-accent) 6%, white);
-}
-
-.ghost {
-  background: transparent;
-  border-color: transparent;
-  color: var(--ui-text-muted);
-  box-shadow: none;
-}
-
-.ghost:hover {
-  background: var(--ui-surface-hover);
-  color: var(--ui-text);
-}
-
-.icon {
-  width: 40px;
-  min-width: 40px;
-  padding: 0;
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-press) var(--ease-out);
 }
 
 .button:active:not(:disabled) {
@@ -109,15 +25,117 @@
   opacity: 0.5;
 }
 
-.destructive {
-  background: var(--red);
-  border-color: var(--red);
-  color: #ffffff;
+.button[aria-busy='true'] {
+  cursor: progress;
 }
 
-.destructive:hover {
-  background: #b91c1c;
-  border-color: #b91c1c;
+.spinner {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sm {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  font-size: 13px;
+}
+
+.md {
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  font-size: 14px;
+}
+
+.lg {
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  font-size: 16px;
+}
+
+.icon {
+  width: 40px;
+  min-width: 40px;
+  padding: 0;
+}
+
+@media (pointer: coarse) {
+  .sm,
+  .md {
+    min-height: 44px;
+  }
+
+  .icon {
+    width: 44px;
+    min-width: 44px;
+  }
+}
+
+.primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--on-brand);
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--brand-strong);
+  border-color: var(--brand-strong);
+}
+
+.secondary {
+  background: var(--surface);
+  border-color: var(--line-control);
+  color: var(--ink-1);
+}
+
+.secondary:hover:not(:disabled) {
+  background: var(--surface-sunken);
+}
+
+/* Tonal: secondary emphasis in brand colour. */
+.duotone {
+  background: var(--brand-tint);
+  border-color: transparent;
+  color: var(--brand);
+}
+
+.duotone:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--brand) 14%, var(--surface));
+}
+
+.outline {
+  background: var(--surface);
+  border-color: color-mix(in srgb, var(--brand) 40%, var(--surface));
+  color: var(--brand);
+}
+
+.outline:hover:not(:disabled) {
+  background: var(--brand-tint);
+}
+
+.ghost {
+  background: transparent;
+  color: var(--ink-2);
+}
+
+.ghost:hover:not(:disabled) {
+  background: var(--surface-sunken);
+  color: var(--ink-1);
+}
+
+/* Only inside a confirmation for something irreversible. */
+.destructive {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--on-brand);
+}
+
+.destructive:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 85%, var(--ink-1));
 }
 
 .link {
@@ -125,11 +143,11 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--ui-accent);
+  color: var(--brand);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.link:hover {
-  color: var(--ui-accent-strong);
+.link:hover:not(:disabled) {
+  color: var(--brand-strong);
 }

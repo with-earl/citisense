@@ -1,15 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { 
-  MagnifyingGlass, 
-  MapPin, 
-  Clock, 
-  CheckCircle, 
-  WarningCircle, 
-  CaretDown,
-  CaretRight,
-  GpsFix,
-  CirclesThreePlus
-} from '@phosphor-icons/react';
+import { IconDisclosure, IconDropdown, IconDue, IconError, IconResolved, IconTrack } from '@/components/ui/icons.js';
 import { useAuth } from '@core/context/AuthContext.jsx';
 import { useProfile } from '@core/hooks/useProfile.js';
 import { useFeed } from '@core/hooks/useFeed.js';
@@ -19,18 +9,18 @@ import Button from '../../components/ui/Button.jsx';
 import styles from './TrackFeedbackPage.module.css';
 
 const STATUS_GROUPS = [
-  { id: 'under_review', label: 'Under Review', icon: Clock,        status: 'under_review' },
+  { id: 'under_review', label: 'Under Review', icon: IconDue,        status: 'under_review' },
   {
     id: 'verified',
     label: 'Verified',
-    icon: CheckCircle,
+    icon: IconResolved,
     subStatuses: [
       { id: 'in_progress', label: 'In Progress', status: 'in_progress' },
       { id: 'on_hold',     label: 'On Hold',     status: 'on_hold'     },
       { id: 'resolved',    label: 'Resolved',    status: 'resolved'    },
     ],
   },
-  { id: 'dismissed', label: 'Dismissed', icon: WarningCircle, status: 'dismissed' },
+  { id: 'dismissed', label: 'Dismissed', icon: IconError, status: 'dismissed' },
 ];
 
 // Human-readable label for empty state
@@ -97,7 +87,7 @@ export default function TrackFeedbackPage({ onReady }) {
           <div className={styles.asideIntro}>
             <div className={styles.asideHeader}>
               <div className={styles.iconWrap}>
-                <GpsFix size={20} weight="fill" />
+                <IconTrack size={20} />
               </div>
               <h1>Track</h1>
             </div>
@@ -134,7 +124,7 @@ export default function TrackFeedbackPage({ onReady }) {
                         <span>{group.label}</span>
                       </div>
                       {hasSub && (
-                        isExpanded ? <CaretDown size={14} weight="bold" /> : <CaretRight size={14} weight="bold" />
+                        isExpanded ? <IconDropdown size={16} /> : <IconDisclosure size={16} />
                       )}
                     </button>
 

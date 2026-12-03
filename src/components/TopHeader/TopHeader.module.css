@@ -30,6 +30,9 @@
 }
 
 .wordmark {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
   color: var(--ui-accent);
   font-size: 26px;
   font-weight: 800;

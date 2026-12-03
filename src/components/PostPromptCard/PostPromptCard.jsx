@@ -1,4 +1,4 @@
-import { Image, MapPin, Megaphone, NotePencil, UserCircle } from '@phosphor-icons/react';
+import { IconGallery, IconLocation, IconWrite, IconYou } from '@/components/ui/icons.js';
 import { useAuth } from '@core/context/AuthContext.jsx';
 import Avatar from '../ui/Avatar.jsx';
 import styles from './PostPromptCard.module.css';
@@ -35,7 +35,7 @@ export default function PostPromptCard({
         />
 
         <div className={styles.promptWrap}>
-          <NotePencil size={18} weight="bold" className={styles.promptIcon} />
+          <IconWrite size={20} className={styles.promptIcon} />
           <button className={styles.promptBtn} type="button" onClick={handlePrimary}>
             <span>{placeholder}</span>
           </button>
@@ -43,10 +43,10 @@ export default function PostPromptCard({
 
         <div className={styles.topActions}>
           <button className={[styles.iconBtn, styles.mediaBtn].join(' ')} type="button" onClick={() => onWrite?.('media')} title="Add media">
-            <Image size={20} weight="fill" aria-hidden="true" />
+            <IconGallery size={20} aria-hidden="true" />
           </button>
           <button className={[styles.iconBtn, styles.locationBtn].join(' ')} type="button" onClick={() => onWrite?.('location')} title="Add location">
-            <MapPin size={20} weight="fill" aria-hidden="true" />
+            <IconLocation size={20} aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -57,11 +57,11 @@ export default function PostPromptCard({
           </div>
           <div className={styles.actions}>
             <button className={styles.actionBtn} type="button" onClick={handlePrimary}>
-              <NotePencil size={16} weight="bold" />
+              <IconWrite size={16} />
               <span>{isAuthenticated ? 'Write feedback' : 'Login to post'}</span>
             </button>
             <button className={styles.secondaryBtn} type="button" onClick={handleSecondary}>
-              {isAuthenticated ? <Megaphone size={16} weight="bold" /> : <UserCircle size={16} weight="bold" />}
+              {isAuthenticated ? <IconWrite size={16} /> : <IconYou size={16} />}
               <span>{isAuthenticated ? 'Open composer' : 'Sign up'}</span>
             </button>
           </div>

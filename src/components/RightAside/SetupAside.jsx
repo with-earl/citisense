@@ -1,4 +1,4 @@
-import { ShieldCheck } from '@phosphor-icons/react';
+import { IconInfo } from '@/components/ui/icons.js';
 import { DEFAULT_SETUP_HINTS, safeList } from './shared.jsx';
 import styles from './RightAside.module.css';
 
@@ -10,7 +10,7 @@ export default function SetupAside({ setupDraft }) {
   return (
     <div className={styles.widget}>
       <div className={styles.widgetTitle}>
-        <ShieldCheck size={16} weight="fill" color="var(--brand)" /> Setup checks
+        <IconInfo size={16} /> Setup checks
       </div>
       <div className={styles.setupList}>
         {setupChecks.length === 0 && <div className={styles.setupHint}>Start typing to see validation.</div>}
@@ -26,7 +26,7 @@ export default function SetupAside({ setupDraft }) {
       </div>
       <div className={styles.setupHints}>
         <div className={styles.setupHintTitle}>
-          <ShieldCheck size={15} weight="fill" color="var(--text-3)" /> Reminder
+          <IconInfo size={16} /> Reminder
         </div>
         <ul className={styles.reminderList}>
           {setupHints.map((tip) => <li key={tip}>{tip}</li>)}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Archive, CaretRight, HandHeart, Info, MapPin, SmileyWink } from '@phosphor-icons/react';
+import { IconCategory, IconDisclosure, IconExplore, IconInfo, IconLocation, IconReact } from '@/components/ui/icons.js';
 import { useCityMood } from '@core/hooks/useCityMood.js';
 import { useTopicFeedboxes } from '@core/hooks/useTopicFeedboxes.js';
 import { getMoodLabel } from './shared.jsx';
@@ -14,14 +14,14 @@ function FeedboxPlaceholders() {
       {Array.from({ length: 5 }).map((_, index) => (
         <div key={index} className={styles.tPlaceholder}>
           <div className={styles.tPlaceholderCol1}>
-            <Archive size={16} weight="fill" />
+            <IconExplore size={16} />
           </div>
           <div className={styles.tPlaceholderCol2}>
             <div className={styles.tPlaceholderTitle} />
             <div className={styles.tPlaceholderSub} />
           </div>
           <div className={styles.tPlaceholderCol3}>
-            <CaretRight size={14} weight="bold" />
+            <IconDisclosure size={16} />
           </div>
         </div>
       ))}
@@ -119,7 +119,7 @@ export default function FeedAside({ setPage, setSearchQuery, onReady }) {
     <>
       <section className={styles.moodCard}>
         <div className={styles.widgetTitle}>
-          <SmileyWink size={18} weight="fill" color="var(--ui-accent)" /> City Mood
+          <IconReact size={20} /> City Mood
         </div>
         <div className={styles.moodTop}>
           <div className={styles.moodHeaderRow}>
@@ -138,7 +138,7 @@ export default function FeedAside({ setPage, setSearchQuery, onReady }) {
                 align="top"
                 trigger={
                   <button type="button" className={styles.moodInfoBtn} aria-label="Mood details">
-                    <Info size={16} weight="fill" />
+                    <IconInfo size={16} />
                   </button>
                 }
                 panelClassName={styles.moodPopover}
@@ -159,7 +159,7 @@ export default function FeedAside({ setPage, setSearchQuery, onReady }) {
 
       <div className={`${styles.widget} ${styles.listWidget}`}>
         <div className={styles.widgetTitle}>
-          <Archive size={18} weight="fill" color="var(--ui-accent)" /> Talk of the town
+          <IconExplore size={20} /> Talk of the town
         </div>
         <div className={styles.listBody}>
           {topTopics.length > 0 ? (
@@ -172,20 +172,20 @@ export default function FeedAside({ setPage, setSearchQuery, onReady }) {
                     <div className={styles.topicMetaChips}>
                       {topic.top_service && (
                         <span className={styles.topicMetaChip}>
-                          <HandHeart size={12} weight="fill" aria-hidden="true" />
+                          <IconCategory size={16} aria-hidden="true" />
                           <span className={styles.topicMetaChipText}>{topic.top_service}</span>
                         </span>
                       )}
                       {topic.top_location && (
                         <span className={styles.topicMetaChip}>
-                          <MapPin size={12} weight="fill" aria-hidden="true" />
+                          <IconLocation size={16} aria-hidden="true" />
                           <span className={styles.topicMetaChipText}>{topic.top_location}</span>
                         </span>
                       )}
                     </div>
                   )}
                 </div>
-                <CaretRight size={14} weight="bold" className={styles.topicChevron} />
+                <IconDisclosure size={16} className={styles.topicChevron} />
               </button>
             ))
           ) : topicsLoading ? (

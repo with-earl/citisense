@@ -992,7 +992,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  z-index: var(--z-modal);
   padding: 24px;
   animation: fadeIn 0.15s ease;
 }
@@ -1384,3 +1384,23 @@
   text-align: right;
 }
 
+
+/* Touch screens: every card action is at least 44 px (HIG). */
+@media (pointer: coarse) {
+  .raiseFlagSwitch,
+  .actionButton,
+  .shareButton {
+    min-height: 44px;
+  }
+
+  .raiseSwitchButton,
+  .flagSwitchButton,
+  .actionButton,
+  .shareButton,
+  .saveButtonTop,
+  .editButton,
+  .deleteButton {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

@@ -5,8 +5,10 @@ import {
   ArrowFatUp,
   ArrowSquareOut,
   ArrowsClockwise,
-  BookmarkSimple,
+  At,
   Bell,
+  BookmarkSimple,
+  Buildings,
   CalendarBlank,
   Camera,
   CaretDown,
@@ -16,9 +18,15 @@ import {
   ChatCircle,
   Check,
   CheckCircle,
+  ClipboardText,
   Clock,
+  ClockCounterClockwise,
   Compass,
   DotsThree,
+  EnvelopeSimple,
+  Eye,
+  EyeSlash,
+  FileDashed,
   Flag,
   FunnelSimple,
   GearSix,
@@ -29,6 +37,7 @@ import {
   Info,
   Lightbulb,
   ListChecks,
+  LockKey,
   MagnifyingGlass,
   MapPin,
   MapTrifold,
@@ -39,7 +48,10 @@ import {
   Paperclip,
   PauseCircle,
   PencilSimple,
+  Play,
+  Prohibit,
   Question,
+  Rows,
   SealCheck,
   ShareFat,
   ShieldCheck,
@@ -50,7 +62,12 @@ import {
   Star,
   Tag,
   Trash,
+  TrendUp,
   UserCircle,
+  UserCircleCheck,
+  UserCircleMinus,
+  UserCirclePlus,
+  Users,
   Warning,
   WarningOctagon,
   X,
@@ -108,31 +125,56 @@ export const IconGallery = ImageSquare;
 export const IconAttach = Paperclip;
 
 // Feedback type (neutral colour) and category
-export const TypeIcon = {
-  complaint: MegaphoneSimple,
-  suggestion: Lightbulb,
-  compliment: HandHeart,
-};
+export const IconComplaint = MegaphoneSimple;
+export const IconSuggestion = Lightbulb;
+export const IconCompliment = HandHeart;
+export const TypeIcon = { complaint: IconComplaint, suggestion: IconSuggestion, compliment: IconCompliment };
 export const IconCategory = Tag;
 
 // Status (coloured only inside a status badge or track)
+export const IconUnderReview = HourglassMedium;
+export const IconVerified = SealCheck;
+export const IconInProgress = ArrowsClockwise;
+export const IconOnHold = PauseCircle;
+export const IconResolved = CheckCircle;
+export const IconDismissed = XCircle;
 export const StatusIcon = {
-  under_review: HourglassMedium,
-  verified: SealCheck,
-  in_progress: ArrowsClockwise,
-  on_hold: PauseCircle,
-  resolved: CheckCircle,
-  dismissed: XCircle,
+  under_review: IconUnderReview,
+  verified: IconVerified,
+  in_progress: IconInProgress,
+  on_hold: IconOnHold,
+  resolved: IconResolved,
+  dismissed: IconDismissed,
 };
 
 // Feedback messages (toasts, inline notices)
-export const MessageIcon = {
-  success: Check,
-  info: Info,
-  warning: Warning,
-  error: WarningOctagon,
-};
+export const IconSuccess = Check;
+export const IconInfo = Info;
+export const IconWarning = Warning;
+export const IconError = WarningOctagon;
+export const MessageIcon = { success: IconSuccess, info: IconInfo, warning: IconWarning, error: IconError };
 
 // Trust and ratings
 export const IconOfficial = ShieldCheck;
 export const IconRating = Star;
+
+// Accounts and people
+export const IconEmail = EnvelopeSimple;
+export const IconUsername = At;
+export const IconPassword = LockKey;
+export const IconShowPassword = Eye;
+export const IconHidePassword = EyeSlash;
+export const IconPeople = Users;
+export const IconFollow = UserCirclePlus;
+export const IconFollowing = UserCircleCheck;
+export const IconUnfollow = UserCircleMinus;
+export const IconBlock = Prohibit;
+export const IconOffice = Buildings;
+
+// Content and history
+export const IconDrafts = FileDashed;
+export const IconTimeline = Rows;
+export const IconHistory = ClockCounterClockwise;
+export const IconGuide = ClipboardText;
+export const IconTrending = TrendUp;
+export const IconPlay = Play;

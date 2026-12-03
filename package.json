@@ -13,10 +13,11 @@
     "format": "prettier --write \"**/*.{js,jsx,css,md,json}\"",
     "format:check": "prettier --check \"**/*.{js,jsx,css,md,json}\"",
     "test:e2e": "playwright test --trace off",
-    "lint:css": "stylelint \"src/styles/**/*.css\" \"src/components/shell/**/*.css\" \"src/components/ui/ErrorState.module.css\" \"src/components/Toast/**/*.css\"",
+    "lint:css": "stylelint \"src/styles/**/*.css\" \"src/components/ui/**/*.css\" \"src/components/shell/**/*.css\" \"src/components/Toast/**/*.css\"",
     "lint:css:all": "stylelint \"src/**/*.css\" --formatter compact || true"
   },
   "dependencies": {
+    "@fontsource/public-sans": "^5.3.0",
     "@google/generative-ai": "^0.24.1",
     "@phosphor-icons/react": "^2.1.10",
     "@radix-ui/react-dialog": "^1.1.15",

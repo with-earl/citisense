@@ -78,11 +78,12 @@
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
 
   /* === Layers === */
-  --z-sticky: 100;
-  --z-dropdown: 200;
-  --z-overlay: 300;
-  --z-modal: 400;
+  --z-sticky: 100;      /* header, tab bar, rail */
+  --z-modal: 400;       /* dialogs and sheets; nested ones stack by DOM order */
+  --z-dropdown: 450;    /* menus, popovers, listboxes (also inside dialogs) */
   --z-toast: 500;
+  --z-tooltip: 600;
+  --z-splash: 700;      /* first-load splash only */
 
   /* === Layout === */
   --container-max: 1200px;

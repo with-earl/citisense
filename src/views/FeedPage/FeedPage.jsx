@@ -1,5 +1,5 @@
 import { useEffect, useRef, useCallback } from 'react';
-import { ChatCenteredText, WarningCircle } from '@phosphor-icons/react';
+import { IconDiscuss, IconError } from '@/components/ui/icons.js';
 import PostPromptCard from '../../components/PostPromptCard/PostPromptCard.jsx';
 import PostPromptCardSkeleton from '../../components/PostPromptCard/PostPromptCardSkeleton.jsx';
 import FeedCard from '../../components/FeedCard/FeedCard.jsx';
@@ -81,7 +81,7 @@ export default function FeedPage({ feedTab = 'forYou', onReady }) {
 
           {!error && posts.length === 0 && (
             <div className={styles.empty}>
-              <ChatCenteredText size={44} weight="duotone" color="var(--text-3)" />
+              <IconDiscuss size={32} />
               <p>No feedback yet.</p>
               <span>Be the first to share what's happening in Urdaneta.</span>
             </div>
@@ -89,7 +89,7 @@ export default function FeedPage({ feedTab = 'forYou', onReady }) {
 
           {error && (
             <div className={styles.empty}>
-              <WarningCircle size={44} weight="duotone" color="var(--amber)" />
+              <IconError size={32} />
               <p>Couldn't load the feed.</p>
               <span>Check your connection and try again.</span>
               <Button variant="primary" onClick={refresh}>Try again</Button>

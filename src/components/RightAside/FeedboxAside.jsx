@@ -1,4 +1,4 @@
-import { Archive, MapPinArea, TrendUp } from '@phosphor-icons/react';
+import { IconExplore, IconLocation, IconTrending } from '@/components/ui/icons.js';
 import { useTopicFeedboxes } from '@core/hooks/useTopicFeedboxes.js';
 import { EmptyState } from './shared.jsx';
 import styles from './RightAside.module.css';
@@ -14,7 +14,7 @@ export default function FeedboxAside() {
     <>
       <div className={styles.widget}>
         <div className={styles.widgetTitle}>
-          <Archive size={16} weight="fill" color="var(--brand)" /> Feedbox overview
+          <IconExplore size={16} /> Feedbox overview
         </div>
         <div className={styles.charterSummaryGrid}>
           <div className={styles.charterSummaryItem}>
@@ -34,7 +34,7 @@ export default function FeedboxAside() {
 
       <div className={styles.widget}>
         <div className={styles.widgetTitle}>
-          <MapPinArea size={16} weight="fill" color="var(--brand)" /> How to read feedboxes
+          <IconLocation size={16} /> How to read feedboxes
         </div>
         <ul className={styles.reminderList}>
           <li>Start with repeated raw issue phrases, then compare the feedback inside each topic.</li>
@@ -45,7 +45,7 @@ export default function FeedboxAside() {
 
       <div className={`${styles.widget} ${styles.listWidget}`}>
         <div className={styles.widgetTitle}>
-          <TrendUp size={16} weight="fill" color="var(--brand)" /> Strong signals
+          <IconTrending size={16} /> Strong signals
         </div>
         <div className={`${styles.asideList} ${styles.listBody}`}>
           {topBoxes.length > 0 ? (

@@ -1,4 +1,4 @@
-import { ClipboardText, Info, Warning } from '@phosphor-icons/react';
+import { IconFlag, IconGuide, IconInfo } from '@/components/ui/icons.js';
 import styles from './RightAside.module.css';
 
 export default function HelpAside({ setPage, setSearchQuery }) {
@@ -12,14 +12,14 @@ export default function HelpAside({ setPage, setSearchQuery }) {
   return (
     <div className={styles.widget}>
       <div className={styles.widgetTitle}>
-        <Info size={16} weight="fill" color="var(--brand)" /> Quick support
+        <IconInfo size={16} /> Quick support
       </div>
       <div className={styles.quickList}>
         <button onClick={() => runSearch('how to track feedback')} type="button">
-          <ClipboardText size={15} /> How tracking works
+          <IconGuide size={16} /> How tracking works
         </button>
         <button onClick={() => runSearch('what feedback is allowed')} type="button">
-          <Warning size={15} /> What can be reported
+          <IconFlag size={16} /> What can be reported
         </button>
       </div>
     </div>

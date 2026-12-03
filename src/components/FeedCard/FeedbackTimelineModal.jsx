@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ClockCountdown, Star, X } from '@phosphor-icons/react';
+import { IconClose, IconDue, IconRating } from '@/components/ui/icons.js';
 import { showToast } from '../Toast/Toast.jsx';
 import Dialog, { DialogTitle } from '../ui/Dialog.jsx';
 import styles from './FeedbackTimelineModal.module.css';
@@ -26,7 +26,7 @@ function StarRating({ rating, onRate, isSaving }) {
             disabled={isSaving}
             aria-label={`Rate ${star} star${star > 1 ? 's' : ''}`}
           >
-            <Star
+            <IconRating
               size={22}
               weight={star <= displayRating ? 'fill' : 'regular'}
               className={star <= displayRating ? styles.starFilled : styles.starEmpty}
@@ -156,14 +156,14 @@ export default function FeedbackTimelineModal({
         {/* Header */}
         <div className={styles.header}>
           <div className={styles.headerLeft}>
-            <ClockCountdown size={18} weight="duotone" className={styles.headerIcon} />
+            <IconDue size={20} className={styles.headerIcon} />
             <div>
               <DialogTitle asChild><h2 className={styles.headerTitle}>Status Timeline</h2></DialogTitle>
               <p className={styles.headerSub}>Track the movement of this feedback.</p>
             </div>
           </div>
           <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Close">
-            <X size={18} weight="bold" />
+            <IconClose size={20} />
           </button>
         </div>
 

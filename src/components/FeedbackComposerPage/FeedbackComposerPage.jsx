@@ -1,21 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import {
-  ArrowBendUpRight,
-  CheckCircle,
-  HandGrabbing,
-  HandHeart,
-  ImageSquare,
-  Lightbulb,
-  MapPin,
-  Paperclip,
-  PencilSimpleLine,
-  Star,
-  Target,
-  Trash,
-  Warning,
-  WarningCircle,
-} from '@phosphor-icons/react';
+import { IconAttach, IconCategory, IconComplaint, IconCompliment, IconEdit, IconError, IconGallery, IconLocation, IconSuccess, IconSuggestion } from '@/components/ui/icons.js';
 import PageSectionHeader from '../ui/PageSectionHeader.jsx';
 import { useAuth } from '@core/context/AuthContext.jsx';
 import { routes } from '@core/lib/navigation/routes.js';
@@ -39,9 +24,9 @@ import styles from '../../views/WriteFeedbackPage/WriteFeedbackPage.module.css';
 const INCIDENT_LOCATION_OPTIONS = URDANETA_BARANGAYS.map((b) => ({ value: b, label: b }));
 
 const TYPES = [
-  { value: 'complaint', label: 'Report an issue', helper: 'A problem that needs review or action.', Icon: Warning },
-  { value: 'suggestion', label: 'Suggest improvement', helper: 'A practical idea for better service.', Icon: Lightbulb },
-  { value: 'compliment', label: 'Recognize good service', helper: 'Positive feedback worth noting.', Icon: Star },
+  { value: 'complaint', label: 'Report an issue', helper: 'A problem that needs review or action.', Icon: IconComplaint },
+  { value: 'suggestion', label: 'Suggest improvement', helper: 'A practical idea for better service.', Icon: IconSuggestion },
+  { value: 'compliment', label: 'Recognize good service', helper: 'Positive feedback worth noting.', Icon: IconCompliment },
 ];
 
 const MAX_MEDIA_ITEMS = 10;
@@ -107,7 +92,7 @@ function CheckRow({ label, done, statusLabel }) {
   return (
     <div className={`${styles.inlineCheckRow} ${done ? styles.inlineCheckDone : ''}`}>
       <span className={done ? styles.inlineCheckIconDone : styles.inlineCheckIconLoading}>
-        {done ? <CheckCircle size={18} weight="duotone" /> : ''}
+        {done ? <IconSuccess size={20} /> : ''}
       </span>
       <strong>{label}</strong>
     </div>
@@ -688,7 +673,7 @@ export default function FeedbackComposerPage({ setPage }) {
         <div className={styles.introInner}>
           <PageSectionHeader
             className={styles.tightHeader}
-            icon={PencilSimpleLine}
+            icon={IconEdit}
             title={(
               <div className={styles.inlineHeader}>
                 <span>{searchParams.get('edit') ? 'Edit Feedback' : 'Write Feedback'}</span>
@@ -711,9 +696,9 @@ export default function FeedbackComposerPage({ setPage }) {
                 aria-live="polite"
               >
                 {(validationNotice === 'Feedback posted' || validationNotice === 'Feedback updated') ? (
-                  <CheckCircle size={17} weight="fill" aria-hidden="true" />
+                  <IconSuccess size={16} aria-hidden="true" />
                 ) : (
-                  <WarningCircle size={17} weight="fill" aria-hidden="true" />
+                  <IconError size={16} aria-hidden="true" />
                 )}
                 <span>{validationNotice}</span>
               </div>
@@ -750,7 +735,7 @@ export default function FeedbackComposerPage({ setPage }) {
                             onClick={() => toggleType(type.value)}
                             aria-pressed={isSelected}
                           >
-                            <type.Icon size={15} weight="duotone" aria-hidden="true" />
+                            <type.Icon size={16} aria-hidden="true" />
                             <span>{type.value === 'complaint' ? 'Complaint' : type.value === 'suggestion' ? 'Suggestion' : 'Compliment'}</span>
                           </button>
                         );
@@ -782,7 +767,7 @@ export default function FeedbackComposerPage({ setPage }) {
                       onChange={(value) => updateField('service', value)}
                       options={SERVICE_CATEGORY_OPTIONS}
                       placeholder="Select service category"
-                      icon={HandHeart}
+                      icon={IconCategory}
                       emptyValue=""
                       fill
                       direction="up"
@@ -794,7 +779,7 @@ export default function FeedbackComposerPage({ setPage }) {
                       onChange={(value) => updateField('barangay', value)}
                       options={INCIDENT_LOCATION_OPTIONS}
                       placeholder="Select incident location"
-                      icon={MapPin}
+                      icon={IconLocation}
                       emptyValue=""
                       fill
                       direction="up"
@@ -807,9 +792,9 @@ export default function FeedbackComposerPage({ setPage }) {
                       className={`${styles.markLocationBtn} ${markedLocation ? styles.markLocationBtnActive : ''}`}
                       onClick={() => setIsMarkLocationModalOpen(true)}
                     >
-                      <Target size={16} weight="fill" />
+                      <IconLocation size={16} />
                       <span>{markedLocation ? 'Update location' : 'Mark location'}</span>
-                      {markedLocation && <span className={styles.markLocationCheck}><CheckCircle size={14} weight="fill" /></span>}
+                      {markedLocation && <span className={styles.markLocationCheck}><IconSuccess size={16} /></span>}
                     </button>
 
                   </div>
@@ -846,7 +831,7 @@ export default function FeedbackComposerPage({ setPage }) {
                     />
                   ) : (
                     <div className={styles.mediaCarouselPlaceholder}>
-                      <HandGrabbing size={28} weight="duotone" />
+                      <IconGallery size={32} />
                       <strong>Drag and drop</strong>
                       <span>or use the attach button</span>
                     </div>
@@ -855,7 +840,7 @@ export default function FeedbackComposerPage({ setPage }) {
 
                 <div className={styles.mediaInputWrap}>
                   <label className={styles.mediaInputBtn}>
-                    <Paperclip size={18} weight="bold" />
+                    <IconAttach size={20} />
                     <span>Attach</span>
                     <span className={styles.mediaButtonDivider} aria-hidden="true" />
                     <span>{mediaItems.length}/{MAX_MEDIA_ITEMS}</span>

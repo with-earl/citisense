@@ -1,11 +1,11 @@
-import { Bell } from '@phosphor-icons/react';
+import { IconAlerts } from '@/components/ui/icons.js';
 import styles from './RightAside.module.css';
 
 export default function NotificationsAside() {
   return (
     <div className={styles.widget}>
       <div className={styles.widgetTitle}>
-        <Bell size={16} weight="fill" color="var(--brand)" /> Tip
+        <IconAlerts size={16} /> Tip
       </div>
       <ul className={styles.reminderList}>
         <li>Watch for status updates on your submitted feedback.</li>

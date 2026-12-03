@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { X, Play } from '@phosphor-icons/react';
+import { IconClose, IconPlay } from '@/components/ui/icons.js';
 import { inferMediaType, normalizeMediaItems } from '@core/utils/mediaGrid.js';
 import Dialog from '../ui/Dialog.jsx';
 import styles from './MediaLightbox.module.css';
@@ -108,7 +108,7 @@ export default function MediaLightbox({
   return (
     <Dialog onClose={handleClose} overlayClassName={styles.overlay} className={styles.content} label="Media preview">
       <button type="button" className={styles.closeBtn} onClick={handleClose} aria-label="Close preview">
-        <X size={22} weight="bold" />
+        <IconClose size={24} />
       </button>
 
       <div className={styles.stage} onMouseDown={(event) => event.stopPropagation()}>
@@ -130,7 +130,7 @@ export default function MediaLightbox({
             {!isPlaying && (
               <div className={styles.playOverlay} onClick={() => setIsPlaying(true)}>
                 <div className={styles.playButton}>
-                  <Play size={44} weight="fill" />
+                  <IconPlay size={32} />
                 </div>
               </div>
             )}
@@ -172,7 +172,7 @@ export default function MediaLightbox({
               {item.type === 'video' ? (
                 <div className={styles.thumbnailVideoWrap}>
                   <video className={styles.thumbnailMedia} src={`${item.src}#t=0.001`} muted preload="metadata" crossOrigin="anonymous" />
-                  <div className={styles.thumbnailPlayIcon}><Play size={12} weight="fill" /></div>
+                  <div className={styles.thumbnailPlayIcon}><IconPlay size={16} /></div>
                 </div>
               ) : (
                 <img className={styles.thumbnailMedia} src={item.src} alt={`Thumbnail ${thumbIndex + 1}`} />

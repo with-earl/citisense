@@ -1,15 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  ArrowFatUp,
-  Bell,
-  CaretDown,
-  ChatCircle,
-  Heart,
-  Megaphone,
-  RadioButton,
-  SquaresFour,
-} from '@phosphor-icons/react';
+import { IconAlerts, IconDiscuss, IconDropdown, IconFilter, IconInfo, IconRaise, IconReact } from '@/components/ui/icons.js';
 import styles from './NotificationsPage.module.css';
 import Popover from '../../components/ui/Popover.jsx';
 import { useAuth } from '@core/context/AuthContext.jsx';
@@ -18,10 +9,10 @@ import ErrorState from '../../components/ui/ErrorState.jsx';
 import shellStyles from '../CitizenDataPage.module.css';
 
 const TYPE_META = {
-  Raises: { Icon: ArrowFatUp, color: 'var(--green)', bg: 'rgba(22,163,74,0.10)' },
-  Replies: { Icon: ChatCircle, color: 'var(--brand)', bg: 'rgba(37,99,235,0.10)' },
-  React: { Icon: Heart, color: 'var(--red)', bg: 'rgba(244,63,94,0.10)' },
-  System: { Icon: Megaphone, color: 'var(--yellow)', bg: 'rgba(217,119,6,0.10)' },
+  Raises: { Icon: IconRaise, color: 'var(--green)', bg: 'rgba(22,163,74,0.10)' },
+  Replies: { Icon: IconDiscuss, color: 'var(--brand)', bg: 'rgba(37,99,235,0.10)' },
+  React: { Icon: IconReact, color: 'var(--red)', bg: 'rgba(244,63,94,0.10)' },
+  System: { Icon: IconInfo, color: 'var(--yellow)', bg: 'rgba(217,119,6,0.10)' },
 };
 
 const READ_FILTERS = [
@@ -56,11 +47,11 @@ function FilterSelect({ icon: Icon, label, valueLabel, options, value, onChange,
           <span className={styles.navItemContent}>
             <span className={styles.filterLeading}>
               <span className={styles.filterIconWrap}>
-                <Icon size={18} weight={active || open ? 'fill' : 'regular'} />
+                <Icon size={20} weight={active || open ? 'fill' : 'regular'} />
               </span>
               <span className={styles.filterTitle}>{triggerLabel}</span>
             </span>
-            <CaretDown size={16} weight="bold" className={styles.filterCaret} />
+            <IconDropdown size={16} className={styles.filterCaret} />
           </span>
         </button>
       )}
@@ -94,7 +85,7 @@ function NotificationRow({ item, onClick }) {
       onClick={onClick}
     >
       <span className={styles.rowIcon} style={{ background: meta.bg, color: meta.color }}>
-        <meta.Icon size={18} weight="fill" />
+        <meta.Icon size={20} />
       </span>
       <div className={styles.rowBody}>
         <div className={styles.rowMessage}>
@@ -230,7 +221,7 @@ export default function NotificationsPage() {
           <div className={styles.asideSection}>
             <div className={styles.sidebarTitleRow}>
               <div className={styles.iconWrap}>
-                <Bell size={20} weight="fill" />
+                <IconAlerts size={20} />
               </div>
               <h1 className={styles.sidebarTitle}>Notifications</h1>
             </div>
@@ -240,7 +231,7 @@ export default function NotificationsPage() {
           <div className={styles.asideSection}>
             <div className={styles.filterStack}>
               <FilterSelect
-                icon={RadioButton}
+                icon={IconFilter}
                 label="Status"
                 valueLabel={selectedStatus}
                 options={READ_FILTERS}
@@ -249,7 +240,7 @@ export default function NotificationsPage() {
                 active={readFilter !== 'all'}
               />
               <FilterSelect
-                icon={SquaresFour}
+                icon={IconFilter}
                 label="Activity"
                 valueLabel={selectedActivity}
                 options={TYPE_FILTERS}

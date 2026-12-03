@@ -6,7 +6,6 @@
 
 .categorySelectDisabled {
   opacity: 0.6;
-  cursor: not-allowed;
   pointer-events: none;
 }
 
@@ -15,125 +14,135 @@
 }
 
 .categoryInputWrap {
+  width: 100%;
   min-height: 40px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 12px 0 14px;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
   border-radius: var(--radius-md);
-  border: 1px solid var(--input);
-  background: var(--ui-surface);
+  border: 1px solid var(--line-control);
+  background: var(--surface);
+  color: var(--ink-3);
+  text-align: left;
   cursor: pointer;
-  transition: all 140ms var(--ease-out);
+  transition: border-color var(--dur-fast) var(--ease-out);
 }
 
 .categoryInputWrap:hover {
-  border-color: var(--ui-accent);
+  border-color: var(--brand);
+}
+
+.categoryInputWrap:focus-within:has(input) {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.selectInput:focus-visible {
+  outline: none; /* stylelint-disable-line declaration-property-value-disallowed-list -- the wrapper shows the ring */
 }
 
 .selectInput {
   flex: 1;
   width: 100%;
   min-width: 0;
+  min-height: 38px;
   border: 0;
-  outline: 0;
   background: transparent;
-  color: var(--text);
+  color: var(--ink-1);
   font-size: 14px;
   font-weight: 500;
 }
 
 .selectInput::placeholder {
-  color: var(--text-3);
+  color: var(--ink-4);
 }
 
-/* FLAT VARIANT */
+/* Select-only form: reads as a row, not a field. */
 .variantFlat .categoryInputWrap {
+  border-color: transparent;
   background: transparent;
-  border: 1px solid transparent;
-  padding: 8px 0;
-  min-height: auto;
-  min-width: 0;
-  box-shadow: none;
+  padding: 0 var(--space-2);
+  margin-inline: calc(-1 * var(--space-2));
+  width: calc(100% + var(--space-4));
 }
 
 .variantFlat .categoryInputWrap:hover {
-  background: var(--ui-surface-hover);
-  border-radius: var(--radius-md);
-  padding-inline: 12px;
-  margin-inline: -12px;
+  background: var(--surface-sunken);
 }
 
 .flatLabel {
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--ink-2);
   font-size: 14px;
-  font-weight: 700;
-  color: var(--text-2);
+  font-weight: 600;
 }
 
 .flatArrow {
-  color: var(--brand);
-  display: flex;
-  align-items: center;
-  margin-left: 8px;
+  display: inline-flex;
+  color: var(--ink-3);
 }
 
-/* DROPDOWN */
 .categoryDropdown {
   position: absolute;
-  top: calc(100% + 8px);
+  top: calc(100% + var(--space-2));
   left: 0;
   width: 100%;
-  max-height: 260px;
+  max-height: 280px;
   overflow-y: auto;
-  padding: 8px;
+  margin: 0;
+  padding: var(--space-1);
+  list-style: none;
   border-radius: var(--radius-lg);
-  border: 1px solid rgba(204, 216, 230, 0.96);
-  background: #ffffff;
-  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.12);
-  z-index: 100;
-  scrollbar-width: none;
-}
-
-.categoryDropdown::-webkit-scrollbar {
-  display: none;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--elevation-2);
+  z-index: var(--z-dropdown);
 }
 
 .categoryDropdownUp {
   top: auto;
-  bottom: calc(100% + 8px);
+  bottom: calc(100% + var(--space-2));
 }
 
 .categoryOption {
-  width: 100%;
-  padding: 10px 12px;
-  text-align: left;
-  border: none;
-  background: transparent;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-3);
   border-radius: var(--radius-md);
+  color: var(--ink-2);
   font-size: 14px;
-  font-weight: 600;
-  color: var(--text-2);
+  font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s;
 }
 
-.categoryOption:hover {
-  background: var(--ui-surface-hover);
-  color: var(--ui-text);
+.categoryOptionHighlighted {
+  background: var(--surface-sunken);
+  color: var(--ink-1);
 }
 
 .categoryOptionActive {
-  background: color-mix(in srgb, var(--brand) 8%, transparent);
+  background: var(--brand-tint);
   color: var(--brand);
+  font-weight: 600;
 }
 
 .categoryEmpty {
-  padding: 12px;
-  font-size: 13px;
-  color: var(--text-4);
+  padding: var(--space-3);
+  color: var(--ink-3);
+  font-size: 14px;
   text-align: center;
+}
+
+@media (pointer: coarse) {
+  .categoryInputWrap,
+  .categoryOption {
+    min-height: 44px;
+  }
 }

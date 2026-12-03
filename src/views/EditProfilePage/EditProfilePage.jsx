@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { UserCircle, WarningCircle, MapPin, At } from '@phosphor-icons/react';
+import { IconError, IconLocation, IconUsername, IconYou } from '@/components/ui/icons.js';
 import { supabase } from '@core/lib/supabase.js';
 import { useAuth } from '@core/context/AuthContext.jsx';
 import { URDANETA_BARANGAYS } from '../../constants/index.js';
@@ -143,7 +143,7 @@ export default function EditProfilePage({ embedded = false }) {
           <div className={styles.introInner}>
             <PageSectionHeader
               className={styles.tightHeader}
-              icon={UserCircle}
+              icon={IconYou}
               title={(
                 <div className={styles.inlineHeader}>
                   <span>Edit profile</span>
@@ -193,7 +193,7 @@ export default function EditProfilePage({ embedded = false }) {
                     </div>
                     <div className={styles.inputRow}>
                       <div className={styles.inputWrap}>
-                        <At size={16} weight="bold" color="var(--text-3)" />
+                        <IconUsername size={16} />
                         <input
                           type="text"
                           placeholder="Enter your preferred username"
@@ -204,7 +204,7 @@ export default function EditProfilePage({ embedded = false }) {
                       </div>
                       {inlineUsernameError && (
                         <div className={styles.inlineAlert}>
-                          <WarningCircle size={14} weight="fill" />
+                          <IconError size={16} />
                           <span>{inlineUsernameError}</span>
                         </div>
                       )}
@@ -228,7 +228,7 @@ export default function EditProfilePage({ embedded = false }) {
                           }}
                           options={BARANGAY_OPTIONS}
                           placeholder="Select a barangay"
-                          icon={MapPin}
+                          icon={IconLocation}
                           emptyValue=""
                           fill
                           disabled={true}
@@ -237,7 +237,7 @@ export default function EditProfilePage({ embedded = false }) {
                       </div>
                       {inlineBarangayError && (
                         <div className={styles.inlineAlert}>
-                          <WarningCircle size={14} weight="fill" />
+                          <IconError size={16} />
                           <span>{inlineBarangayError}</span>
                         </div>
                       )}
@@ -253,7 +253,7 @@ export default function EditProfilePage({ embedded = false }) {
             <div className={styles.actions}>
               {error && (
                 <div className={styles.error}>
-                  <WarningCircle size={16} weight="fill" />
+                  <IconError size={16} />
                   <span>{error}</span>
                 </div>
               )}

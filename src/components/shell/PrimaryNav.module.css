@@ -8,7 +8,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 150;
+    z-index: var(--z-sticky);
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     height: calc(var(--mobile-tabbar-h) + env(safe-area-inset-bottom));
@@ -55,7 +55,7 @@
     top: var(--header-h);
     bottom: 0;
     left: 0;
-    z-index: 150;
+    z-index: var(--z-sticky);
     width: var(--rail-w);
     display: flex;
     flex-direction: column;

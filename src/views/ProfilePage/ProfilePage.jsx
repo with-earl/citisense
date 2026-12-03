@@ -1,18 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams, useParams } from 'next/navigation';
-import {
-  PencilSimpleLine,
-  FileDashed,
-  BookmarkSimple,
-  ClockCountdown,
-  RowsPlusTop,
-  GearSix,
-  SignOut,
-  WarningCircle,
-  UserPlus,
-  Prohibit,
-  CheckCircle,
-} from '@phosphor-icons/react';
+import { IconBlock, IconDrafts, IconDue, IconEdit, IconError, IconFollow, IconLogOut, IconSave, IconSettings, IconTimeline } from '@/components/ui/icons.js';
 import FeedCard from '../../components/FeedCard/FeedCard.jsx';
 import FeedCardSkeleton from '../../components/FeedCard/FeedCardSkeleton.jsx';
 import PostPromptCard from '../../components/PostPromptCard/PostPromptCard.jsx';
@@ -33,11 +21,11 @@ import { followUser, unfollowUser } from '@core/services/posts.js';
 import styles from './ProfilePage.module.css';
 
 const PROFILE_TABS = [
-  { key: 'timeline', label: 'Timeline', icon: RowsPlusTop },
-  { key: 'activity-log', label: 'Activity history', icon: ClockCountdown },
-  { key: 'drafts', label: 'Drafts', icon: FileDashed },
-  { key: 'saved', label: 'Saved', icon: BookmarkSimple },
-  { key: 'settings', label: 'Settings and support', icon: GearSix },
+  { key: 'timeline', label: 'Timeline', icon: IconTimeline },
+  { key: 'activity-log', label: 'Activity history', icon: IconDue },
+  { key: 'drafts', label: 'Drafts', icon: IconDrafts },
+  { key: 'saved', label: 'Saved', icon: IconSave },
+  { key: 'settings', label: 'Settings and support', icon: IconSettings },
 ];
 
 export default function ProfilePage({ setPage, tab: propTab }) {
@@ -165,7 +153,7 @@ export default function ProfilePage({ setPage, tab: propTab }) {
                       className={styles.profileActionBtn}
                       onClick={() => switchTab('edit')}
                     >
-                      <PencilSimpleLine size={18} weight="bold" />
+                      <IconEdit size={20} />
                       <span>Edit Profile</span>
                     </Button>
                     <Button 
@@ -174,7 +162,7 @@ export default function ProfilePage({ setPage, tab: propTab }) {
                       className={styles.profileActionBtn}
                       onClick={() => switchTab('activity-log')}
                     >
-                      <ClockCountdown size={18} weight="bold" />
+                      <IconDue size={20} />
                       <span>Activity Log</span>
                     </Button>
                   </>
@@ -193,7 +181,7 @@ export default function ProfilePage({ setPage, tab: propTab }) {
                     >
                       {following ? (isHoveringFollowing ? 'Unfollow' : 'Following') : (
                         <>
-                          <UserPlus size={18} weight="bold" />
+                          <IconFollow size={20} />
                           <span>Follow</span>
                         </>
                       )}
@@ -205,7 +193,7 @@ export default function ProfilePage({ setPage, tab: propTab }) {
                       size="md"
                       onClick={toggleBlock}
                     >
-                      <Prohibit size={18} weight="bold" />
+                      <IconBlock size={20} />
                       <span>{isBlocked ? 'Unblock' : 'Block'}</span>
                     </Button>
                   </>
@@ -253,7 +241,7 @@ export default function ProfilePage({ setPage, tab: propTab }) {
                 })}
               {isOwnProfile && (
                 <button className={`${styles.navItem} ${styles.logoutBtn}`} onClick={handleSignOut}>
-                  <SignOut size={20} weight="regular" />
+                  <IconLogOut size={20} />
                   <span>Logout</span>
                 </button>
               )}
@@ -301,7 +289,7 @@ export default function ProfilePage({ setPage, tab: propTab }) {
 
                 {profileError && (
                   <div className={styles.emptyState}>
-                    <WarningCircle size={42} weight="duotone" color="var(--amber)" />
+                    <IconError size={32} />
                     <p>Profile details could not load.</p>
                     <span>Try refreshing the page in a moment.</span>
                   </div>
@@ -309,7 +297,7 @@ export default function ProfilePage({ setPage, tab: propTab }) {
 
                 {!postsLoading && postsError && (
                   <div className={styles.emptyState}>
-                    <WarningCircle size={42} weight="duotone" color="var(--amber)" />
+                    <IconError size={32} />
                     <p>Couldn't load activity.</p>
                     <span>Check your connection and try again.</span>
                     <Button variant="primary" onClick={refresh}>Try again</Button>

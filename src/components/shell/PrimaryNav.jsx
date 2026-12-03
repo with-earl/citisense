@@ -1,16 +1,16 @@
 'use client';
 
-import { ChartBar, Compass, House, ListChecks, NotePencil, UserCircle } from '@phosphor-icons/react';
+import { IconCityPerformance, IconExplore, IconFeed, IconTrack, IconWrite, IconYou } from '@/components/ui/icons.js';
 import styles from './PrimaryNav.module.css';
 
 // Primary destinations: bottom tab bar on phones, side rail on tablets (design-audit §10).
 // Write, search and notifications live in the top bar on phones.
 const TABS = [
-  { key: 'feed', label: 'Feed', Icon: House, pages: ['feed'] },
-  { key: 'feedbox', label: 'Feedbox', Icon: Compass, pages: ['feedbox'] },
-  { key: 'lgu', label: 'LGU', Icon: ChartBar, pages: ['lgu'] },
-  { key: 'track', label: 'Track', Icon: ListChecks, pages: ['track'] },
-  { key: 'profile', label: 'You', Icon: UserCircle, pages: ['profile', 'settings'] },
+  { key: 'feed', label: 'Feed', Icon: IconFeed, pages: ['feed'] },
+  { key: 'feedbox', label: 'Feedbox', Icon: IconExplore, pages: ['feedbox'] },
+  { key: 'lgu', label: 'LGU', Icon: IconCityPerformance, pages: ['lgu'] },
+  { key: 'track', label: 'Track', Icon: IconTrack, pages: ['track'] },
+  { key: 'profile', label: 'You', Icon: IconYou, pages: ['profile', 'settings'] },
 ];
 
 export default function MobileTabBar({ page, setPage }) {
@@ -40,7 +40,7 @@ export function NavRail({ page, setPage }) {
   return (
     <nav className={styles.rail} aria-label="Primary">
       <button type="button" className={styles.railWrite} onClick={() => setPage('writefb')}>
-        <NotePencil size={24} aria-hidden="true" />
+        <IconWrite size={24} aria-hidden="true" />
         <span>Write</span>
       </button>
       {TABS.map(({ key, label, Icon, pages }) => {

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChatCircle, CheckCircle, Warning } from '@phosphor-icons/react';
+import { IconDiscuss, IconFlag, IconSuccess } from '@/components/ui/icons.js';
 import { useAuth } from '@core/context/AuthContext.jsx';
 import { blockUser, reportEntity } from '@core/services/moderation.js';
 import { EmptyState } from './shared.jsx';
@@ -20,7 +20,7 @@ export default function DiscussAside({ discussPost }) {
     <>
       <div className={styles.widget}>
         <div className={styles.widgetTitle}>
-          <ChatCircle size={16} weight="fill" color="var(--brand)" /> Discussion guide
+          <IconDiscuss size={16} /> Discussion guide
         </div>
         <ul className={styles.reminderList}>
           <li>Start with facts, timelines, and locations.</li>
@@ -32,7 +32,7 @@ export default function DiscussAside({ discussPost }) {
 
       <div className={styles.widget}>
         <div className={styles.widgetTitle}>
-          <Warning size={16} weight="fill" color="var(--amber)" /> Reporting guide
+          <IconFlag size={16} /> Reporting guide
         </div>
         <ul className={styles.reminderList}>
           <li>Report a citizen for harassment, spam, private information, or off-topic content.</li>
@@ -52,7 +52,7 @@ export default function DiscussAside({ discussPost }) {
               setReportOpen(true);
             }}
           >
-            <Warning size={16} weight="fill" /> Report citizen
+            <IconFlag size={16} /> Report citizen
           </button>
         ) : (
           <EmptyState>Open a citizen discussion to report or block a user.</EmptyState>
@@ -73,7 +73,7 @@ export default function DiscussAside({ discussPost }) {
 
             {reportDone ? (
               <div className={styles.modalSuccess}>
-                <CheckCircle size={18} weight="fill" color="var(--green)" />
+                <IconSuccess size={20} />
                 Report submitted. Thanks for helping keep CitiSense useful.
               </div>
             ) : (

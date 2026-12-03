@@ -1,22 +1,5 @@
 import { useMemo, useState } from 'react';
-import {
-  ArrowSquareOut,
-  Check,
-  EnvelopeSimple,
-  Eye,
-  EyeSlash,
-  GearSix,
-  LockKey,
-  PencilSimple,
-  Info,
-  MagnifyingGlass,
-  RocketLaunch,
-  ClipboardText,
-  ShieldCheck,
-  Warning,
-  CaretDown,
-  ChatCircle,
-} from '@phosphor-icons/react';
+import { IconDropdown, IconEmail, IconExternal, IconGuide, IconHelp, IconInfo, IconPassword, IconSettings, IconSuccess, IconWarning } from '@/components/ui/icons.js';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@core/context/AuthContext.jsx';
 import Button from '../../components/ui/Button.jsx';
@@ -28,7 +11,7 @@ const TOPICS = [
   {
     key: 'getting-started',
     title: 'Getting Started',
-    icon: RocketLaunch,
+    icon: IconHelp,
     description: 'Learn how CitiSense works before you post or track feedback.',
     faqs: [
       ['What is CitiSense?', 'CitiSense is a civic feedback platform where citizens can report issues, discuss service concerns, and follow the progress of public feedback.'],
@@ -38,7 +21,7 @@ const TOPICS = [
   {
     key: 'writing-feedback',
     title: 'Writing Feedback',
-    icon: ClipboardText,
+    icon: IconGuide,
     description: 'Write clearer, stronger reports that are easier to verify.',
     faqs: [
       ['What makes a useful feedback post?', 'The strongest posts explain what happened, where it happened, when it happened, and what public service is involved.'],
@@ -48,7 +31,7 @@ const TOPICS = [
   {
     key: 'feedbox-verification',
     title: 'Feedbox & Verification',
-    icon: ShieldCheck,
+    icon: IconPassword,
     description: 'Understand clustering, review flow, and status updates.',
     faqs: [
       ['What is a feedbox?', 'A feedbox groups similar civic concerns so related feedback can be reviewed together and understood in one context.'],
@@ -58,7 +41,7 @@ const TOPICS = [
   {
     key: 'account-privacy',
     title: 'Account & Privacy',
-    icon: LockKey,
+    icon: IconPassword,
     description: 'Manage identity, visibility, and security options.',
     faqs: [
       ['Can I control who sees my profile?', 'Yes. The Settings & Privacy page lets you choose profile visibility and notification preferences.'],
@@ -68,7 +51,7 @@ const TOPICS = [
   {
     key: 'reporting-blocking',
     title: 'Reporting & Blocking',
-    icon: Warning,
+    icon: IconWarning,
     description: 'Keep discussions useful, factual, and safe.',
     faqs: [
       ['When should I report someone?', 'Use report tools for harassment, spam, off-topic abuse, private information, or unsafe behavior.'],
@@ -146,7 +129,7 @@ export default function SettingsPage({ setPage, embedded = false }) {
     if (savedKey !== key) return null;
     return (
       <span className={styles.savedInline}>
-        <Check size={13} weight="bold" />
+        <IconSuccess size={16} />
         Saved
       </span>
     );
@@ -157,7 +140,7 @@ export default function SettingsPage({ setPage, embedded = false }) {
       <div className={[styles.headerBlock, embedded ? styles.embeddedHeaderBlock : ''].filter(Boolean).join(' ')}>
         <div className={styles.titleRow}>
           <div className={styles.iconWrap}>
-            <GearSix size={20} weight="fill" />
+            <IconSettings size={20} />
           </div>
           <h1 className={styles.pageTitle}>Settings</h1>
         </div>
@@ -167,7 +150,7 @@ export default function SettingsPage({ setPage, embedded = false }) {
         <div className={styles.group}>
           <div className={styles.row}>
             <div className={styles.rowMain}>
-              <EnvelopeSimple size={18} weight="fill" />
+              <IconEmail size={20} />
               {!editingEmail ? (
                 <div className={styles.rowValue}>{maskEmail(session?.user?.email)}</div>
               ) : (
@@ -190,7 +173,7 @@ export default function SettingsPage({ setPage, embedded = false }) {
 
           <div className={styles.row}>
             <div className={styles.rowMain}>
-              <LockKey size={18} weight="fill" />
+              <IconPassword size={20} />
               <div className={styles.passwordWrap}>
                 <span className={styles.rowValue}>••••••••</span>
               </div>
@@ -210,7 +193,7 @@ export default function SettingsPage({ setPage, embedded = false }) {
       >
         <div className={styles.titleRow}>
           <div className={styles.iconWrap}>
-            <Info size={20} weight="fill" />
+            <IconInfo size={20} />
           </div>
           <h1 className={styles.pageTitle}>Support</h1>
         </div>
@@ -226,7 +209,7 @@ export default function SettingsPage({ setPage, embedded = false }) {
                 <div key={question} className={styles.accordionItem}>
                   <button type="button" className={styles.accordionBtn} onClick={() => toggleAccordion(question)}>
                     <span>{question}</span>
-                    <CaretDown size={16} weight="bold" className={open ? styles.openCaret : ''} />
+                    <IconDropdown size={16} className={open ? styles.openCaret : ''} />
                   </button>
                   {open && <div className={styles.accordionBody}>{answer}</div>}
                 </div>
@@ -242,7 +225,7 @@ export default function SettingsPage({ setPage, embedded = false }) {
             </div>
             <Button variant="outline" size="md" onClick={() => router.push('/agreement')}>
               View
-              <ArrowSquareOut size={16} />
+              <IconExternal size={16} />
             </Button>
           </div>
 
@@ -252,7 +235,7 @@ export default function SettingsPage({ setPage, embedded = false }) {
             </div>
             <Button variant="outline" size="md" onClick={() => router.push('/agreement?tab=privacy')}>
               View
-              <ArrowSquareOut size={16} />
+              <IconExternal size={16} />
             </Button>
           </div>
         </div>
