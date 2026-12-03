@@ -55,6 +55,7 @@ export default function Popover({
           onMouseLeave={handleMouseLeave}
           className={[styles.panel, panelClassName].filter(Boolean).join(' ')}
           collisionPadding={8}
+          data-ring="wrapper"
         >
           {children}
         </PopoverContent>

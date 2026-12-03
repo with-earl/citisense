@@ -4,6 +4,7 @@
 import {
   ArrowFatUp,
   ArrowSquareOut,
+  LinkSimple,
   ArrowsClockwise,
   At,
   Bell,
@@ -109,6 +110,7 @@ export const IconSearch = MagnifyingGlass;
 export const IconFilter = FunnelSimple;
 export const IconSort = SortAscending;
 export const IconExternal = ArrowSquareOut;
+export const IconLink = LinkSimple;
 export const IconLogOut = SignOut;
 export const IconLoading = SpinnerGap;
 

@@ -281,9 +281,7 @@ export default function ProfilePage({ setPage, tab: propTab }) {
                     avatarBg={avatarBg}
                     avatarInitials={avatarInitials}
                     avatarIsImage={avatarIsImage}
-                    placeholder="Share your experience with us"
                     onWrite={openWrite ?? (() => setPage?.('writefb'))}
-                    hideActions
                   />
                 )}
 

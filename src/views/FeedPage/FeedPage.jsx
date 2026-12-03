@@ -71,11 +71,7 @@ export default function FeedPage({ feedTab = 'forYou', onReady }) {
               avatarBg={avatarBg}
               avatarInitials={avatarInitials}
               avatarIsImage={avatarIsImage}
-              title="What civic concern do you want to raise?"
-              subtitle="Start with the issue, exact location, and service involved so people can understand it quickly."
-              placeholder="Share your experience with us"
               onWrite={openWrite}
-              hideActions
             />
           )}
 

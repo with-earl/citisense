@@ -1604,3 +1604,22 @@
     border-left: 0;
   }
 }
+
+/* Non-blocking privacy hint under the post body (§12.15). */
+.privacyHint {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--status-hold-tint);
+  color: var(--ink-1);
+  font: var(--text-meta);
+}
+
+.privacyHint svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: var(--status-hold);
+}

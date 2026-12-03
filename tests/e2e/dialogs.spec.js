@@ -5,10 +5,11 @@ test.use({ viewport: DESKTOP });
 
 // Opening a dialog moves focus in, Tab stays inside, Escape closes only that
 // dialog, and focus goes back to the button that opened it.
-async function expectAccessibleDialog(page, trigger) {
+// `open` covers dialogs reached through a menu: focus returns to the menu button (`trigger`).
+async function expectAccessibleDialog(page, trigger, open = () => trigger.click()) {
   const before = await dialogs(page).count();
   const triggerHandle = await trigger.elementHandle();
-  await trigger.click();
+  await open();
   await expect(dialogs(page)).toHaveCount(before + 1);
 
   const name = await page.evaluate(() => {
@@ -25,6 +26,9 @@ async function expectAccessibleDialog(page, trigger) {
     expect(await focusIsInsideDialog(page), `focus escaped after ${i + 1} Tab presses`).toBe(true);
   }
 
+  // If Tab landed on a control with a tooltip, the first Escape dismisses the
+  // tooltip (WCAG 1.4.13) and the second closes the dialog.
+  if (await page.locator('[role=tooltip]').count()) await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   await expect(dialogs(page)).toHaveCount(before);
   await expect.poll(() => triggerHandle.evaluate((el) => el === document.activeElement || el.contains(document.activeElement))).toBe(true);
@@ -35,16 +39,24 @@ test.describe('signed in', () => {
 
   test('report, status timeline and discussion dialogs', async ({ page }) => {
     await open(page, '/feed/for-you');
-    await expectAccessibleDialog(page, page.getByRole('button', { name: 'Report feedback' }).first());
-    await expectAccessibleDialog(page, page.getByRole('button', { name: /Under Review/ }).first());
-    await expectAccessibleDialog(page, page.getByRole('button', { name: /Discuss feedback/ }).first());
+    const more = page.getByRole('button', { name: 'More actions' }).first();
+    await expectAccessibleDialog(page, more, async () => {
+      await more.click();
+      await page.getByRole('menuitem', { name: 'Report feedback' }).click();
+    });
+    await expectAccessibleDialog(page, page.getByRole('button', { name: /View status timeline/ }).first());
+    await expectAccessibleDialog(page, page.locator('article').first().getByRole('button', { name: /^Discuss/ }));
   });
 
   test('nested dialogs close one at a time', async ({ page }) => {
     await open(page, '/feed/for-you');
-    await page.getByRole('button', { name: /Discuss feedback/ }).first().click();
+    await page.locator('article').first().getByRole('button', { name: /^Discuss/ }).click();
     await expect(dialogs(page)).toHaveCount(1);
-    await expectAccessibleDialog(page, dialogs(page).getByRole('button', { name: 'Report feedback' }));
+    const more = dialogs(page).getByRole('button', { name: 'More actions' });
+    await expectAccessibleDialog(page, more, async () => {
+      await more.click();
+      await page.getByRole('menuitem', { name: 'Report feedback' }).click();
+    });
     await expect(dialogs(page)).toHaveCount(1);
   });
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { IconAttach, IconCategory, IconComplaint, IconCompliment, IconEdit, IconError, IconGallery, IconLocation, IconSuccess, IconSuggestion } from '@/components/ui/icons.js';
+import { IconAttach, IconCategory, IconComplaint, IconCompliment, IconEdit, IconError, IconGallery, IconInfo, IconLocation, IconSuccess, IconSuggestion } from '@/components/ui/icons.js';
 import PageSectionHeader from '../ui/PageSectionHeader.jsx';
 import { useAuth } from '@core/context/AuthContext.jsx';
 import { routes } from '@core/lib/navigation/routes.js';
@@ -17,6 +17,7 @@ import { showToast } from '../Toast/Toast.jsx';
 import Dialog, { DialogTitle } from '../ui/Dialog.jsx';
 import { supabase } from '@core/lib/supabase.js';
 import { normalizeIncidentLocationLabel } from '@core/utils/location.js';
+import { describePersonalInfo, findPersonalInfo } from '@core/utils/personalInfo.js';
 import MarkLocationModal from '../MarkLocationModal/MarkLocationModal.jsx';
 
 import styles from '../../views/WriteFeedbackPage/WriteFeedbackPage.module.css';
@@ -122,6 +123,7 @@ function FeedbackComposerModal({
 export default function FeedbackComposerPage({ setPage }) {
   const { session, requireAuth } = useAuth();
   const [form, setForm] = useState(INITIAL_FORM);
+  const personalInfoHint = useMemo(() => describePersonalInfo(findPersonalInfo(form.content)), [form.content]);
   const [draftName, setDraftName] = useState('');
   const [currentDraftId, setCurrentDraftId] = useState(null);
   const [isDraftModalOpen, setIsDraftModalOpen] = useState(false);
@@ -746,14 +748,22 @@ export default function FeedbackComposerPage({ setPage }) {
 
                 <section className={styles.composerSection}>
                   <div className={styles.sectionIntro}>
-                    <h2>What exactly did happen?</h2>
+                    <h2 id="composer-content-label">What happened?</h2>
                   </div>
                   <textarea
                     className={styles.reportTextarea}
                     value={form.content}
                     onChange={(e) => updateField('content', e.target.value)}
-                    placeholder="Share your experience with us"
+                    placeholder="Describe what you saw, where, and since when."
+                    aria-labelledby="composer-content-label"
+                    aria-describedby={personalInfoHint ? 'composer-privacy-hint' : undefined}
                   />
+                  {personalInfoHint ? (
+                    <p id="composer-privacy-hint" className={styles.privacyHint} role="status">
+                      <IconInfo size={16} aria-hidden="true" />
+                      <span>{personalInfoHint}</span>
+                    </p>
+                  ) : null}
                 </section>
 
                 <section className={styles.composerSection}>

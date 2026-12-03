@@ -17,6 +17,7 @@ export default function Dialog({
   overlayClassName,
   className,
   label,
+  returnFocusRef,
   children,
   ...contentProps
 }) {
@@ -26,7 +27,8 @@ export default function Dialog({
 
   function restoreFocus(event) {
     event.preventDefault();
-    const target = returnFocusTo;
+    // returnFocusRef: for dialogs opened from a menu item, which is gone by the time the dialog closes.
+    const target = returnFocusRef?.current ?? returnFocusTo;
     if (target && target !== document.body && document.contains(target)) target.focus();
   }
 

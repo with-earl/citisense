@@ -21,6 +21,7 @@ export default function Menu({ trigger, items, align = 'right', alignOffset = 0,
           sideOffset={4}
           className={[styles.menu, className].filter(Boolean).join(' ')}
           collisionPadding={8}
+          data-ring="wrapper"
         >
           {items.map((item) => {
             if (item.type === 'divider') {
@@ -30,7 +31,7 @@ export default function Menu({ trigger, items, align = 'right', alignOffset = 0,
             return (
               <DropdownMenuItem
                 key={item.key}
-                className={[styles.item, item.active ? styles.itemActive : ''].filter(Boolean).join(' ')}
+                className={[styles.item, item.active ? styles.itemActive : '', item.tone === 'danger' ? styles.itemDanger : ''].filter(Boolean).join(' ')}
                 onSelect={item.onClick}
               >
                 {Icon ? <Icon size={20} aria-hidden="true" /> : null}

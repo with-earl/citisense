@@ -47,6 +47,7 @@ export function mapPost(row) {
     bg: profile.avatar || DEFAULT_AVATAR,
     user: username,
     handle: username.startsWith('@') ? username : `@${username}`,
+    barangay: row.barangay ?? profile.barangay ?? null,
     location: normalizeIncidentLocationLabel(row.location ?? row.incident_location),
     time: formatTime(row.created_at),
     content: row.content ?? row.caption ?? '',

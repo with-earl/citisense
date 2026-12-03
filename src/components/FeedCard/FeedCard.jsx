@@ -1,15 +1,28 @@
 import { useEffect, useRef, useState, forwardRef } from 'react';
-import { IconClose, IconComplaint, IconCompliment, IconDelete, IconDiscuss, IconDue, IconEdit, IconFlag, IconRaise, IconReact, IconSave, IconShare, IconSuggestion } from '@/components/ui/icons.js';
+import {
+  IconCategory,
+  IconClose,
+  IconDelete,
+  IconDiscuss,
+  IconEdit,
+  IconLink,
+  IconFlag,
+  IconLocation,
+  IconMore,
+  IconRaise,
+  IconReact,
+  IconSave,
+  IconShare,
+  TypeIcon,
+} from '@/components/ui/icons.js';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@core/context/AuthContext.jsx';
 import { useApp } from '@core/context/AppContext.jsx';
 import {
   bookmarkPost,
-  followUser,
   reactPost,
   raisePost,
   unbookmarkPost,
-  unfollowUser,
   unraisePost,
   flagPost,
 } from '@core/services/posts.js';
@@ -17,11 +30,13 @@ import { isBookmarkedPost, setBookmarkedPost } from '@core/services/localState.j
 import { formatCount } from '@core/utils/format.js';
 import { normalizeIncidentLocationLabel } from '@core/utils/location.js';
 import { resolveFeedbackMood } from '@core/utils/mood.js';
-import { dedupeMediaItems, getMediaGridModel, inferMediaType } from '@core/utils/mediaGrid.js';
+import { dedupeMediaItems } from '@core/utils/mediaGrid.js';
 import { FEEDBACK_REPORT_FLAGS } from '@core/constants/reportFlags.js';
 import Avatar from '../ui/Avatar.jsx';
+import Menu from '../ui/Menu.jsx';
 import Popover from '../ui/Popover.jsx';
 import Tooltip from '../ui/Tooltip.jsx';
+import StatusTrack, { StatusBadge } from '../ui/StatusTrack.jsx';
 import Dialog, { DialogTitle } from '../ui/Dialog.jsx';
 import { showToast } from '../Toast/Toast.jsx';
 import MediaCarousel from '../MediaGrid/MediaCarousel.jsx';
@@ -29,10 +44,10 @@ import MediaCarousel from '../MediaGrid/MediaCarousel.jsx';
 import styles from './FeedCard.module.css';
 import FeedbackTimelineModal from './FeedbackTimelineModal.jsx';
 
-const TYPE_META = {
-  complaint: { label: 'Complaint', Icon: IconComplaint, toneClass: styles.typeComplaint },
-  suggestion: { label: 'Suggestion', Icon: IconSuggestion, toneClass: styles.typeSuggestion },
-  compliment: { label: 'Compliment', Icon: IconCompliment, toneClass: styles.typeCompliment },
+const TYPE_LABEL = {
+  complaint: 'Complaint',
+  suggestion: 'Suggestion',
+  compliment: 'Compliment',
 };
 
 const REACTIONS = [
@@ -42,7 +57,8 @@ const REACTIONS = [
   { emoji: '\u{1F621}', label: 'Angry' },
 ];
 
-const REPORT_FLAGS = FEEDBACK_REPORT_FLAGS;
+// The LGU commits to a first reply on complaints within three days.
+const REPLY_WINDOW_MS = 3 * 86_400_000;
 
 function formatRelativeTime(value) {
   if (!value) return '';
@@ -66,18 +82,32 @@ function formatExactDate(value) {
   if (!value) return '';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
-
-  const weekday = date.toLocaleString('en-US', { weekday: 'long' });
-  const month = date.toLocaleString('en-US', { month: 'short' });
-  const day = date.toLocaleString('en-US', { day: '2-digit' });
-  const year = date.toLocaleString('en-US', { year: 'numeric' });
-  const time = date.toLocaleString('en-US', {
+  return date.toLocaleString('en-PH', {
+    weekday: 'long',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
     hour: 'numeric',
     minute: '2-digit',
-    hour12: true,
   });
+}
 
-  return `${weekday}, ${month} ${day}, ${year} ${time}`;
+function formatSpan(ms) {
+  const hours = Math.max(1, Math.ceil(ms / 3_600_000));
+  if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'}`;
+  const days = Math.ceil(hours / 24);
+  return `${days} day${days === 1 ? '' : 's'}`;
+}
+
+/** "Reply due in 1 day" while a complaint waits for review; "Reply overdue by 2 days" once late. */
+function getReplySla(post) {
+  if (post?.type !== 'complaint' || post?.status !== 'Under Review') return null;
+  const createdAt = Date.parse(post?.raw?.created_at ?? post?.created_at ?? '');
+  if (!Number.isFinite(createdAt)) return null;
+  const remaining = createdAt + REPLY_WINDOW_MS - Date.now();
+  return remaining >= 0
+    ? { text: `Reply due in ${formatSpan(remaining)}`, late: false }
+    : { text: `Reply overdue by ${formatSpan(-remaining)}`, late: true };
 }
 
 function getDisplayUsername(post) {
@@ -86,8 +116,11 @@ function getDisplayUsername(post) {
     .trim() || 'Citizen';
 }
 
-
-
+function formatBarangay(value) {
+  const name = String(value ?? '').trim();
+  if (!name) return '';
+  return /^(barangay|brgy)/i.test(name) ? name : `Brgy. ${name}`;
+}
 
 function Caption({ content, onOpenDiscuss, isFullView }) {
   const [expanded, setExpanded] = useState(isFullView);
@@ -101,269 +134,136 @@ function Caption({ content, onOpenDiscuss, isFullView }) {
     }
   }, [content]);
 
-  // Simple regex for [text](url)
+  // Inline links written as [text](url).
   const parts = content.split(/(\[.*?\]\(.*?\))/g);
-  
+
   const renderedContent = parts.map((part, i) => {
     const match = part.match(/\[(.*?)\]\((.*?)\)/);
-    if (match) {
-      const [_, text, url] = match;
-      const isPostLink = url.includes('/post/');
-      
-      const handleClick = (e) => {
-        if (isPostLink) {
-          e.preventDefault();
-          e.stopPropagation();
-          const postId = url.split('/post/')[1];
-          onOpenDiscuss?.({ id: postId }); // Assuming onOpenDiscuss takes a post object or ID
-        }
-      };
+    if (!match) return part;
+    const [, text, url] = match;
+    const isPostLink = url.includes('/post/');
 
-      return (
-        <a 
-          key={i} 
-          href={url} 
-          className={styles.mentionLink} 
-          onClick={handleClick}
-          target={isPostLink ? undefined : '_blank'}
-          rel={isPostLink ? undefined : 'noopener noreferrer'}
-        >
-          {text}
-        </a>
-      );
-    }
-    return part;
+    const handleClick = (e) => {
+      if (!isPostLink) return;
+      e.preventDefault();
+      e.stopPropagation();
+      onOpenDiscuss?.({ id: url.split('/post/')[1] });
+    };
+
+    return (
+      <a
+        key={i}
+        href={url}
+        className={styles.mentionLink}
+        onClick={handleClick}
+        target={isPostLink ? undefined : '_blank'}
+        rel={isPostLink ? undefined : 'noopener noreferrer'}
+      >
+        {text}
+      </a>
+    );
   });
 
   return (
     <div className={styles.captionWrap}>
-      <div 
-        ref={captionRef} 
-        className={[
-          styles.caption, 
-          !expanded ? styles.captionClamped : '',
-          isFullView ? styles.captionFull : ''
-        ].filter(Boolean).join(' ')}
+      <div
+        ref={captionRef}
+        className={[styles.caption, !expanded ? styles.captionClamped : ''].filter(Boolean).join(' ')}
       >
         {renderedContent}
       </div>
-      {!isFullView && isClamped && !expanded && (
+      {!isFullView && (isClamped || expanded) ? (
         <button
           type="button"
           className={styles.captionToggle}
+          aria-expanded={expanded}
           onClick={(e) => {
             e.stopPropagation();
-            setExpanded(true);
+            setExpanded((value) => !value);
           }}
         >
-          Show more
+          {expanded ? 'Show less' : 'Read more'}
         </button>
-      )}
-      {!isFullView && expanded && (
-        <button
-          type="button"
-          className={styles.captionToggle}
-          onClick={(e) => {
-            e.stopPropagation();
-            setExpanded(false);
-          }}
-        >
-          Show less
-        </button>
-      )}
+      ) : null}
     </div>
   );
 }
 
-function formatDetailsLocation(post) {
-  const barangay = String(post?.raw?.barangay ?? post?.barangay ?? '').trim();
-  const locationWithoutCoords = normalizeIncidentLocationLabel(post?.location);
-
-  if (locationWithoutCoords) return locationWithoutCoords;
-  if (barangay) return `Barangay ${barangay}`;
-  return '';
-}
-
-function formatCompactReviewDuration(ms) {
-  const totalHours = Math.max(1, Math.ceil(Math.abs(ms) / 36e5));
-  if (totalHours < 24) return `${totalHours}hr`;
-
-  const totalDays = Math.ceil(totalHours / 24);
-  if (totalDays < 14) return `${totalDays}d`;
-
-  return `${Math.ceil(totalDays / 7)}w`;
-}
-
-function formatStatusForDetails(post) {
-  if (!post.status) return 'Status N/A (Only for complaints)';
-  
-  const status = post.status;
-  const createdAt = new Date(post?.raw?.created_at ?? post?.created_at ?? Date.now());
-  if (Number.isNaN(createdAt.getTime())) return status;
-
-  const reviewDeadline = createdAt.getTime() + (3 * 24 * 60 * 60 * 1000);
-
-  if (status === 'Under Review') {
-    const remainingMs = reviewDeadline - Date.now();
-    if (remainingMs >= 0) return `Under review - ${formatCompactReviewDuration(remainingMs)} left`;
-    return `Under review - ${formatCompactReviewDuration(remainingMs)} overdue`;
-  }
-
-  const reviewedAt = new Date(post?.raw?.updated_at ?? post?.updated_at ?? Date.now());
-  const reviewedAtMs = Number.isNaN(reviewedAt.getTime()) ? Date.now() : reviewedAt.getTime();
-  const reviewDeltaMs = reviewedAtMs - reviewDeadline;
-  const reviewTiming = reviewDeltaMs <= 0 ? 'On time' : `${formatCompactReviewDuration(reviewDeltaMs)} late`;
-  
-  const verifiedList = ['In Progress', 'On Hold', 'Resolved'];
-  if (verifiedList.includes(status)) {
-    return `Verified - ${reviewTiming} / ${status}`;
-  }
-
-  return `Dismissed - ${reviewTiming}`;
-}
-
-function formatInlineComplaintStatus(post) {
-  if (!post?.status) return '';
-
-  const status = String(post.status).trim();
-  const createdAt = new Date(post?.raw?.created_at ?? post?.created_at ?? Date.now());
-  if (Number.isNaN(createdAt.getTime())) return status;
-
-  if (status === 'Under Review') {
-    if (post.type !== 'complaint') return 'Under Review';
-    const reviewDeadline = createdAt.getTime() + (3 * 24 * 60 * 60 * 1000);
-    const remainingMs = reviewDeadline - Date.now();
-    return remainingMs >= 0
-      ? `Under Review - ${formatCompactReviewDuration(remainingMs)} left`
-      : `Under Review - ${formatCompactReviewDuration(remainingMs)} overdue`;
-  }
-
-  return status;
-}
-
-function FeedbackDetailsPopover({ post, typeLabel, relativeTime, exactTime, onFilterByType, onFilterByCategory, onFilterByLocation, onViewStatusTimeline }) {
-  const displayLocation = formatDetailsLocation(post);
-  const moodSummary = resolveFeedbackMood(post);
-
+/** One fact on the card (type, category, location); a filter button when the page supports it. */
+function Fact({ onClick, children, label }) {
+  if (!onClick) return <span className={styles.fact}>{children}</span>;
   return (
-    <div className={styles.feedbackDetails}>
-      <div className={styles.detailsHeader}>Feedback details</div>
-
-      <div className={styles.detailsTwoCol}>
-        <div className={styles.detailsCol}>
-          <div className={styles.detailsRow}>
-            <span>Feedback No.</span>
-            <strong>{post.feedbackNo || '—'}</strong>
-          </div>
-          <div className={styles.detailsRow}>
-            <span>Citizen</span>
-            <strong>{getDisplayUsername(post)}</strong>
-          </div>
-          <div className={styles.detailsRow}>
-            <span>Posted</span>
-            <Tooltip content={exactTime} align="left">
-              <strong className={styles.postedTime}>{relativeTime}</strong>
-            </Tooltip>
-          </div>
-        </div>
-        <div className={styles.detailsCol}>
-          <div className={styles.detailsRow}>
-            <span>Feedback Type</span>
-            <button className={styles.detailsLink} onClick={() => onFilterByType?.(post.type)}>
-              {typeLabel}
-            </button>
-          </div>
-          <div className={styles.detailsRow}>
-            <span>Service Category</span>
-            {post.service ? (
-              <button className={styles.detailsLink} onClick={() => onFilterByCategory?.(post.service)}>
-                {post.service}
-              </button>
-            ) : <span className={styles.detailsEmpty}>—</span>}
-          </div>
-          <div className={styles.detailsRow}>
-            <span>Location of Incident</span>
-            {displayLocation ? (
-              <button className={styles.detailsLink} onClick={() => onFilterByLocation?.(displayLocation)}>
-                {displayLocation}
-              </button>
-            ) : <span className={styles.detailsEmpty}>—</span>}
-          </div>
-        </div>
-      </div>
-
-      {moodSummary && (
-        <div className={styles.moodSection}>
-          <div className={styles.moodRow}>
-            <span className={styles.moodEmoji}>{moodSummary.emoji}</span>
-            <span className={styles.moodLabel}>The mood of this feedback is most likely <strong>{moodSummary.label.toLowerCase()}</strong></span>
-          </div>
-        </div>
-      )}
-    </div>
+    <button type="button" className={`${styles.fact} ${styles.factButton}`} onClick={onClick} aria-label={label}>
+      {children}
+    </button>
   );
 }
 
 function ReportModal({
-  postId,
   reportSubmitting,
   reported,
   selectedReportFlags,
   onClose,
   onToggleFlag,
   onSubmit,
+  returnFocusRef,
 }) {
   return (
-    <Dialog onClose={onClose} overlayClassName={styles.modalOverlay} className={styles.reportModal}>
-        <div className={styles.modalHeader}>
-          <DialogTitle asChild><h2>Report feedback</h2></DialogTitle>
-          <button
-            type="button"
-            className={styles.modalClose}
-            onClick={onClose}
-            aria-label="Close report modal"
-            disabled={reportSubmitting}
-          >
-            <IconClose size={20} />
-          </button>
+    <Dialog
+      onClose={onClose}
+      overlayClassName={styles.modalOverlay}
+      className={styles.reportModal}
+      returnFocusRef={returnFocusRef}
+    >
+      <div className={styles.modalHeader}>
+        <DialogTitle asChild><h2>Report feedback</h2></DialogTitle>
+        <button
+          type="button"
+          className={styles.modalClose}
+          onClick={onClose}
+          aria-label="Close report modal"
+          disabled={reportSubmitting}
+        >
+          <IconClose size={20} />
+        </button>
+      </div>
+      <div className={styles.reportModalBody}>
+        <div className={styles.reportFlagList} role="group" aria-label="Report reasons">
+          {FEEDBACK_REPORT_FLAGS.map((flag) => {
+            const checked = selectedReportFlags.includes(flag);
+            return (
+              <label
+                key={flag}
+                className={`${styles.reportFlagOption} ${checked ? styles.reportFlagOptionActive : ''}`}
+              >
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={() => onToggleFlag(flag)}
+                  disabled={reportSubmitting || reported}
+                />
+                <span className={styles.reportFlagMarker} aria-hidden="true">
+                  {checked ? <IconFlag size={16} weight="fill" /> : null}
+                </span>
+                <span className={styles.reportFlagLabel}>{flag}</span>
+              </label>
+            );
+          })}
         </div>
-        <div className={styles.reportModalBody}>
-          <div className={styles.reportFlagList} role="group" aria-label="Report reasons">
-            {REPORT_FLAGS.map((flag) => {
-              const checked = selectedReportFlags.includes(flag);
-              return (
-                <label
-                  key={flag}
-                  className={`${styles.reportFlagOption} ${checked ? styles.reportFlagOptionActive : ''}`}
-                >
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={() => onToggleFlag(flag)}
-                    disabled={reportSubmitting || reported}
-                  />
-                  <span className={styles.reportFlagMarker} aria-hidden="true">
-                    {checked ? <IconFlag size={20} /> : null}
-                  </span>
-                  <span className={styles.reportFlagLabel}>{flag}</span>
-                </label>
-              );
-            })}
-          </div>
-        </div>
-        <div className={styles.reportModalActions}>
-          <button type="button" className={styles.reportCancelButton} onClick={onClose} disabled={reportSubmitting}>
-            Cancel
-          </button>
-          <button
-            type="button"
-            className={styles.reportSubmitButton}
-            onClick={onSubmit}
-            disabled={reportSubmitting || reported || selectedReportFlags.length === 0}
-          >
-            {reportSubmitting ? 'Reporting...' : (reported ? 'Reported' : 'Submit report')}
-          </button>
-        </div>
+      </div>
+      <div className={styles.reportModalActions}>
+        <button type="button" className={styles.reportCancelButton} onClick={onClose} disabled={reportSubmitting}>
+          Cancel
+        </button>
+        <button
+          type="button"
+          className={styles.reportSubmitButton}
+          onClick={onSubmit}
+          disabled={reportSubmitting || reported || selectedReportFlags.length === 0}
+        >
+          {reportSubmitting ? 'Reporting…' : (reported ? 'Reported' : 'Submit report')}
+        </button>
+      </div>
     </Dialog>
   );
 }
@@ -373,72 +273,64 @@ const FeedCard = forwardRef(({
   onFilterByType,
   onFilterByCategory,
   onFilterByLocation,
-  onViewStatusTimeline,
   onViewProfile,
+  onDeleted,
   isFullView = false,
   isDiscussMode = false,
   className = '',
 }, ref) => {
-  const { requireAuth, isAuthenticated, session } = useAuth() ?? {};
+  const { requireAuth, session } = useAuth() ?? {};
   const router = useRouter();
   const currentUserId = session?.user?.id;
   const isCurrentUser = currentUserId === post.userId;
 
   const { openDiscuss } = useApp() ?? {};
   const mediaItems = dedupeMediaItems([post.imageUrl, ...(Array.isArray(post.images) ? post.images : [])]).slice(0, 10);
-  const mediaModel = getMediaGridModel(mediaItems);
 
   const [raised, setRaised] = useState(!!post.raisedByMe);
   const [raiseCount, setRaiseCount] = useState(post.raises ?? 0);
-  const [following, setFollowing] = useState(!!post.followedByMe);
   const [bookmarked, setBookmarked] = useState(() => isBookmarkedPost(post.id));
   const [reaction, setReaction] = useState(post.myReaction || null);
   const [reactCount, setReactCount] = useState(post.reacts ?? 0);
   const [reported, setReported] = useState(!!post.reportedByMe);
+  const [removed, setRemoved] = useState(false);
 
-  // Sync state with props when post data changes (important for reloads/filtering)
+  // Sync state with props when post data changes (reloads, filtering).
   useEffect(() => {
     setRaised(!!post.raisedByMe);
     setRaiseCount(post.raises ?? 0);
-    setFollowing(!!post.followedByMe);
     setReactCount(post.reacts ?? 0);
     setReaction(post.myReaction || null);
     setReported(!!post.reportedByMe);
-  }, [post.id, post.raisedByMe, post.followedByMe, post.raises, post.reacts, post.myReaction, post.reportedByMe]);
+  }, [post.id, post.raisedByMe, post.raises, post.reacts, post.myReaction, post.reportedByMe]);
 
   const [reportOpen, setReportOpen] = useState(false);
   const [reportSubmitting, setReportSubmitting] = useState(false);
   const [selectedReportFlags, setSelectedReportFlags] = useState([]);
-  const [detailsOpen, setDetailsOpen] = useState(false);
   const [reactsOpen, setReactsOpen] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [timelineOpen, setTimelineOpen] = useState(false);
-  const [hoveredReaction, setHoveredReaction] = useState(null);
-  const [hoveredAction, setHoveredAction] = useState(null);
   const [localRating, setLocalRating] = useState(post?.rating ?? 0);
-  const [ratingHover, setRatingHover] = useState(0);
   const [ratingSaving, setRatingSaving] = useState(false);
   const pressTimer = useRef(null);
+  const menuButtonRef = useRef(null);
 
-  const handleTouchStart = () => {
-    pressTimer.current = setTimeout(() => {
-      setReactsOpen(true);
-    }, 500);
-  };
-
-  const handleTouchEnd = () => {
-    if (pressTimer.current) clearTimeout(pressTimer.current);
-  };
-
-  const typeMeta = TYPE_META[post.type] ?? TYPE_META.complaint;
-  const relativeTime = formatRelativeTime(post.raw?.created_at ?? post.created_at ?? post.time);
+  const typeLabel = TYPE_LABEL[post.type] ?? TYPE_LABEL.complaint;
+  const TypeGlyph = TypeIcon[post.type] ?? TypeIcon.complaint;
+  const createdAt = post.raw?.created_at ?? post.created_at ?? post.time;
+  const relativeTime = formatRelativeTime(createdAt);
   const exactTime = formatExactDate(post.raw?.created_at ?? post.created_at);
-  const inlineStatus = formatInlineComplaintStatus(post);
-  const moodSummary = resolveFeedbackMood(post);
+  const barangay = formatBarangay(post.barangay ?? post.raw?.barangay);
+  const location = normalizeIncidentLocationLabel(post.location);
+  const sla = getReplySla(post);
+  const moodSummary = isFullView ? resolveFeedbackMood(post) : null;
+  const canEdit = isCurrentUser && post.status === 'Under Review';
+  const activeReaction = REACTIONS.find((item) => item.emoji === reaction) ?? null;
 
-  const isResolved = post?.status === 'Resolved';
-  const showRating = isResolved && isCurrentUser;
-  const displayRating = ratingHover || localRating;
+  function gate(action, message) {
+    if (requireAuth) requireAuth(action, message);
+    else action();
+  }
 
   async function handleRate(value) {
     if (ratingSaving) return;
@@ -446,91 +338,46 @@ const FeedCard = forwardRef(({
     setLocalRating(value);
 
     try {
-      if (post.id.startsWith('demo-')) {
-        // Demo handling
-      } else {
+      if (!post.id.startsWith('demo-')) {
         const { supabase } = await import('@core/lib/supabase.js');
         if (supabase) {
-          const { error } = await supabase
-            .from('feedbacks')
-            .update({ rating: value })
-            .eq('id', post.id);
-
-          if (error) {
-            setLocalRating(post?.rating ?? 0);
-            showToast('Unable to save your rating.', 'error');
-            return;
-          }
+          const { error } = await supabase.from('feedbacks').update({ rating: value }).eq('id', post.id);
+          if (error) throw error;
         }
       }
-      showToast('Rating saved!', 'success');
+      showToast('Rating saved.', 'success');
     } catch {
       setLocalRating(post?.rating ?? 0);
-      showToast('Unable to save your rating.', 'error');
+      showToast('Couldn’t save your rating. Try again.', 'error');
     } finally {
       setRatingSaving(false);
     }
   }
 
-
-
-  useEffect(() => {
-    if (!detailsOpen) return undefined;
-
-    function closeDetailsOnScroll() {
-      setDetailsOpen(false);
-    }
-
-    window.addEventListener('scroll', closeDetailsOnScroll, true);
-
-    return () => {
-      window.removeEventListener('scroll', closeDetailsOnScroll, true);
-    };
-  }, [detailsOpen]);
-
-  function gate(action, message) {
-    if (requireAuth) requireAuth(action, message);
-    else action();
-  }
-
-  async function toggleRaise() {
+  // Every toggle below updates the screen first and rolls back if the server says no.
+  function toggleRaise() {
     gate(async () => {
       const next = !raised;
       const before = raiseCount;
-      const after = next ? before + 1 : Math.max(0, before - 1);
-      
       setRaised(next);
-      setRaiseCount(after);
-      
-      const result = next 
-        ? await raisePost(post.id, currentUserId) 
+      setRaiseCount(next ? before + 1 : Math.max(0, before - 1));
+
+      const result = next
+        ? await raisePost(post.id, currentUserId)
         : await unraisePost(post.id, currentUserId);
       if (result?.error) {
         setRaised(!next);
         setRaiseCount(before);
+        showToast(next ? 'Couldn’t raise this post. Try again.' : 'Couldn’t remove your raise. Try again.', 'error');
         return;
       }
 
       const exactCount = result?.data?.raises_count;
-      if (typeof exactCount === 'number') {
-        setRaiseCount(exactCount);
-      }
+      if (typeof exactCount === 'number') setRaiseCount(exactCount);
     }, 'Sign in to raise this feedback.');
   }
 
-  async function toggleFollow() {
-    gate(async () => {
-      const next = !following;
-      setFollowing(next);
-
-      const result = next ? await followUser(post.userId) : await unfollowUser(post.userId);
-      if (result?.error) {
-        setFollowing(!next);
-      }
-    }, 'Sign in to follow this citizen.');
-  }
-
-  async function toggleBookmark() {
+  function toggleBookmark() {
     gate(async () => {
       const next = !bookmarked;
       setBookmarked(next);
@@ -539,51 +386,45 @@ const FeedCard = forwardRef(({
       if (result?.error) {
         setBookmarked(!next);
         setBookmarkedPost(post.id, !next);
+        showToast('Couldn’t update your saved posts. Try again.', 'error');
         return;
       }
-
-      showToast(next ? 'Feedback saved.' : 'Feedback unsaved.', 'success');
+      showToast(next ? 'Saved for later.' : 'Removed from saved.', 'success');
     }, 'Sign in to save feedback for later.');
   }
 
-  async function pickReaction(emoji) {
+  function pickReaction(emoji) {
     gate(async () => {
-      // Toggle off if same emoji, otherwise set new
-      const isUnreact = (reaction === emoji);
+      const isUnreact = reaction === emoji;
       const nextEmoji = isUnreact ? null : emoji;
       const previous = reaction;
       const beforeCount = reactCount;
-      
+
       setReaction(nextEmoji);
-      
-      // Update count logic
-      let afterCount = beforeCount;
-      if (isUnreact) {
-        afterCount = Math.max(0, beforeCount - 1);
-      } else if (!previous) {
-        afterCount = beforeCount + 1;
-      }
-      // If just changing emoji, count stays the same (handled by !previous check)
-      
-      setReactCount(afterCount);
+      if (isUnreact) setReactCount(Math.max(0, beforeCount - 1));
+      else if (!previous) setReactCount(beforeCount + 1);
 
       const result = await reactPost(post.id, nextEmoji);
       if (result?.error) {
         setReaction(previous);
         setReactCount(beforeCount);
+        showToast('Couldn’t save your reaction. Try again.', 'error');
       }
     }, 'Sign in to react to this feedback.');
   }
 
+  // Tap reacts with the first reaction (or removes yours); press and hold opens the picker.
   function handleMainReactClick(e) {
     e.stopPropagation();
-    // Default to Grateful (same as the first feed reaction) if no reaction, otherwise remove current
-    const defaultEmoji = '\u{1F970}';
-    if (reaction) {
-      pickReaction(reaction);
-    } else {
-      pickReaction(defaultEmoji);
-    }
+    pickReaction(reaction ?? REACTIONS[0].emoji);
+  }
+
+  function handlePressStart() {
+    pressTimer.current = setTimeout(() => setReactsOpen(true), 500);
+  }
+
+  function handlePressEnd() {
+    if (pressTimer.current) clearTimeout(pressTimer.current);
   }
 
   function openReportModal() {
@@ -601,9 +442,7 @@ const FeedCard = forwardRef(({
 
   function toggleReportFlag(label) {
     setSelectedReportFlags((current) => (
-      current.includes(label)
-        ? current.filter((item) => item !== label)
-        : [...current, label]
+      current.includes(label) ? current.filter((item) => item !== label) : [...current, label]
     ));
   }
 
@@ -612,415 +451,272 @@ const FeedCard = forwardRef(({
       closeReportModal();
       return;
     }
-
-    if (selectedReportFlags.length === 0) {
-      showToast('Select at least one reason before submitting.', { type: 'warning' });
-      return;
-    }
+    if (selectedReportFlags.length === 0) return;
 
     setReportSubmitting(true);
-    const previousReported = reported;
     setReported(true);
-
     const result = await flagPost(post.id, selectedReportFlags);
     setReportSubmitting(false);
 
     if (result?.error) {
-      setReported(previousReported);
-      const message = String(result.error?.message ?? 'Unable to submit your flag right now.');
-      showToast(message, { type: 'error' });
+      setReported(false);
+      showToast(String(result.error?.message ?? 'Couldn’t send your report. Try again.'), 'error');
       return;
     }
 
     setReportOpen(false);
-    showToast('Feedback flagged for review.', { type: 'success' });
+    showToast('Thanks. Moderators will review this post.', 'success');
   }
 
-  function handleShare() {
-    gate(async () => {
-      const shareUrl = `${window.location.origin}/post/${post.id}`;
-      const shareText = `Check out this feedback on Citisense: "${post.content.substring(0, 100)}..."`;
-      
-      if (navigator.share) {
-        try {
-          await navigator.share({ 
-            title: 'Citisense Feedback',
-            text: shareText,
-            url: shareUrl 
-          });
-        } catch {
-          return;
-        }
-      } else {
-        handleCopy();
-      }
-    }, 'Sign in to share this feedback.');
+  const shareUrl = () => `${window.location.origin}/post/${post.id}`;
+
+  async function handleCopy() {
+    try {
+      await navigator.clipboard.writeText(shareUrl());
+      showToast('Link copied.', 'success');
+    } catch {
+      showToast('Couldn’t copy the link.', 'error');
+    }
   }
 
-  function handleCopy() {
-    gate(async () => {
-      const shareUrl = `${window.location.origin}/post/${post.id}`;
-      await navigator.clipboard?.writeText(shareUrl);
-      showToast('Link copied!', { type: 'success' });
-    }, 'Sign in to copy and share this feedback.');
+  async function handleShare() {
+    if (!navigator.share) {
+      handleCopy();
+      return;
+    }
+    try {
+      await navigator.share({
+        title: 'CitiSense feedback',
+        text: post.content.length > 100 ? `${post.content.slice(0, 100)}…` : post.content,
+        url: shareUrl(),
+      });
+    } catch {
+      // The person closed the share sheet.
+    }
   }
 
-
-
-  function handleAvatarClick() {
+  function openProfile() {
     if (onViewProfile) onViewProfile(post.userId);
     else if (post.user) router.push(`/profile/${post.user.replace('@', '')}`);
   }
 
-  function handleUsernameClick() {
-    if (onViewProfile) onViewProfile(post.userId);
-    else if (post.user) router.push(`/profile/${post.user.replace('@', '')}`);
-  }
-
-  const handleEdit = (e) => {
-    e.stopPropagation();
-    router.push(`/write?edit=${post.id}`);
-  };
-
-  const handleDelete = (e) => {
-    e.stopPropagation();
-    setDeleteConfirmOpen(true);
-  };
-
-  const confirmDelete = async () => {
+  async function confirmDelete() {
     setDeleteConfirmOpen(false);
+    setRemoved(true);
     try {
       if (post.id.startsWith('demo-')) {
         const { deleteDemoPost } = await import('@core/services/demoPosts.js');
         deleteDemoPost(post.id);
       } else {
         const { supabase } = await import('@core/lib/supabase.js');
-        if (supabase) {
-          const { error } = await supabase
-            .from('feedbacks')
-            .delete()
-            .eq('id', post.id);
-
-          if (error) {
-            showToast(error.message || 'Unable to delete feedback.', 'error');
-            return;
-          }
-        }
+        if (!supabase) throw new Error('offline');
+        const { error } = await supabase.from('feedbacks').delete().eq('id', post.id);
+        if (error) throw error;
       }
       showToast('Feedback deleted.', 'success');
-      window.location.reload();
-    } catch (err) {
-      console.error(err);
-      showToast('An error occurred while deleting feedback.', 'error');
+      if (onDeleted) onDeleted(post.id);
+      else if (isFullView) router.replace('/');
+    } catch {
+      setRemoved(false);
+      showToast('Couldn’t delete this feedback. Try again.', 'error');
     }
-  };
+  }
+
+  const menuItems = [
+    { key: 'save', label: bookmarked ? 'Remove from saved' : 'Save for later', Icon: IconSave, onClick: toggleBookmark },
+    { key: 'copy', label: 'Copy link', Icon: IconLink, onClick: handleCopy },
+    ...(!isCurrentUser && !reported
+      ? [{ key: 'report', label: 'Report feedback', Icon: IconFlag, onClick: openReportModal }]
+      : []),
+    ...(canEdit
+      ? [
+        { type: 'divider', key: 'owner-divider' },
+        { key: 'edit', label: 'Edit', Icon: IconEdit, onClick: () => router.push(`/write?edit=${post.id}`) },
+        { key: 'delete', label: 'Delete', Icon: IconDelete, onClick: () => setDeleteConfirmOpen(true), tone: 'danger' },
+      ]
+      : []),
+  ];
+
+  if (removed) return null;
 
   return (
-    <article 
+    <article
       ref={ref}
-      className={[styles.card, className].filter(Boolean).join(' ')} 
-      aria-labelledby={`post-username-${post.id}`} 
-      role="article"
+      className={[styles.card, className].filter(Boolean).join(' ')}
+      aria-labelledby={`post-username-${post.id}`}
     >
-      <div className={styles.topRow}>
-        <div className={styles.identity}>
-          <button className={styles.avatarButton} onClick={handleAvatarClick} aria-label="View profile">
-            <Avatar
-              size="lg"
-              name={post.user}
-              initials={post.initials}
-              src={typeof post.bg === 'string' && post.bg.startsWith('/avatars/') ? post.bg : null}
-              bg={post.bg}
-              aria-hidden="true"
-            />
-          </button>
-          <div className={styles.identityCopy}>
-            <div className={styles.usernameRow}>
-              <button className={styles.usernameButton} onClick={handleUsernameClick} id={`post-username-${post.id}`}>
-                {getDisplayUsername(post)}
-              </button>
-              {!isCurrentUser && !following ? (
-                <button
-                  type="button"
-                  className={styles.inlineFollowButton}
-                  onClick={toggleFollow}
-                >
-                  Follow
-                </button>
-              ) : null}
-            </div>
-            <div className={styles.metadataRow}>
-              <Tooltip content={exactTime} align="left">
-                <button type="button" className={styles.timeButton} aria-label={`${relativeTime}, posted ${exactTime}`}>
+      <header className={styles.header}>
+        <button type="button" className={styles.author} onClick={openProfile}>
+          <Avatar
+            size="lg"
+            name={post.user}
+            initials={post.initials}
+            src={typeof post.bg === 'string' && post.bg.startsWith('/avatars/') ? post.bg : null}
+            bg={post.bg}
+            decorative
+          />
+          <span className={styles.byline}>
+            <span className={styles.username} id={`post-username-${post.id}`}>{getDisplayUsername(post)}</span>
+            <span className={styles.meta}>
+              {barangay ? <span className={styles.metaBarangay}>{barangay}</span> : null}
+              {barangay && relativeTime ? <span aria-hidden="true">·</span> : null}
+              {relativeTime ? (
+                <time className={styles.time} dateTime={createdAt ? new Date(createdAt).toISOString() : undefined} title={exactTime}>
                   {relativeTime}
-                </button>
-              </Tooltip>
-              <span className={styles.metadataSeparator}>·</span>
-              <button 
-                type="button" 
-                className={[styles.typeButton, typeMeta.toneClass].join(' ')} 
-                onClick={() => onFilterByType?.(post.type)}
-              >
-                <typeMeta.Icon size={16} aria-hidden="true" />
-                <span>{typeMeta.label}</span>
-              </button>
-              {inlineStatus ? (
-                <>
-                  <span className={styles.metadataSeparator}>·</span>
-                  <Tooltip content="View status timeline" align="top" delayDuration={0}>
-                    <button
-                      type="button"
-                      className={styles.statusButton}
-                      onClick={(e) => { e.stopPropagation(); setTimelineOpen(true); }}
-                    >
-                      <IconDue size={16} aria-hidden="true" />
-                      <span>{inlineStatus}</span>
-                    </button>
-                  </Tooltip>
-                </>
+                </time>
               ) : null}
-              {moodSummary ? (
-                <>
-                  <span className={styles.metadataSeparator}>·</span>
-                  <span className={styles.moodInline}>
-                    {moodSummary.emoji} {moodSummary.label}
-                  </span>
-                </>
-              ) : null}
-              <span className={styles.metadataSeparator}>·</span>
-              <Popover
-                open={detailsOpen}
-                align="start"
-                onOpenChange={setDetailsOpen}
-                trigger={<button type="button" className={styles.moreButton}>{detailsOpen ? 'less' : 'more'}</button>}
-                panelClassName={styles.detailsPopover}
-              >
-                <FeedbackDetailsPopover
-                  post={post}
-                  typeLabel={typeMeta.label}
-                  relativeTime={relativeTime}
-                  exactTime={exactTime}
-                  onFilterByType={onFilterByType}
-                  onFilterByCategory={onFilterByCategory}
-                  onFilterByLocation={onFilterByLocation}
-                  onViewStatusTimeline={onViewStatusTimeline}
-                />
-              </Popover>
-            </div>
-          </div>
-        </div>
-
-        <div className={styles.topActions}>
-          {!isCurrentUser && (
-            <Tooltip content={bookmarked ? 'Saved' : 'Save'} align="right">
-              <button 
-                type="button" 
-                className={styles.saveButtonTop} 
-                onClick={toggleBookmark} 
-                aria-label={bookmarked ? 'Remove from saved' : 'Save for later'} 
-                aria-pressed={bookmarked}
-                onMouseEnter={() => setHoveredAction('save')}
-                onMouseLeave={() => setHoveredAction(null)}
-              >
-                <IconSave size={20} weight={bookmarked ? 'fill' : 'regular'} aria-hidden="true" />
-              </button>
-            </Tooltip>
+            </span>
+          </span>
+        </button>
+        <Menu
+          align="end"
+          items={menuItems}
+          trigger={(
+            <button ref={menuButtonRef} type="button" className={styles.iconButton} aria-label="More actions">
+              <IconMore size={20} aria-hidden="true" />
+            </button>
           )}
-          {isCurrentUser && post.status === 'Under Review' && (
-            <>
-              <Tooltip content="Edit" align="top">
-                <button 
-                  type="button" 
-                  className={styles.editButton} 
-                  onClick={handleEdit} 
-                  aria-label="Edit feedback"
-                >
-                  <IconEdit size={20} aria-hidden="true" />
-                </button>
-              </Tooltip>
-              <Tooltip content="Delete" align="top">
-                <button 
-                  type="button" 
-                  className={styles.deleteButton} 
-                  onClick={handleDelete} 
-                  aria-label="Delete feedback"
-                >
-                  <IconDelete size={20} aria-hidden="true" />
-                </button>
-              </Tooltip>
-            </>
-          )}
-        </div>
-      </div>
-      <div className={styles.captionRow}>
-        <Caption 
-          content={post.content} 
-          onOpenDiscuss={() => openDiscuss?.(post)} 
-          isFullView={isFullView}
         />
+      </header>
+
+      <div className={styles.statusRow}>
+        {post.type === 'complaint' ? (
+          <StatusTrack
+            status={post.status}
+            sla={sla?.text}
+            slaLate={sla?.late}
+            onClick={() => setTimelineOpen(true)}
+          />
+        ) : (
+          <button type="button" className={styles.badgeButton} onClick={() => setTimelineOpen(true)}>
+            <span className="visually-hidden">Status: </span>
+            <StatusBadge status={post.status} />
+            <span className="visually-hidden">. View status timeline</span>
+          </button>
+        )}
       </div>
 
-      {mediaModel.total > 0 ? (
-        <MediaCarousel 
-          items={mediaItems} 
-          className={styles.mediaBlock} 
+      <div className={styles.facts}>
+        <Fact onClick={onFilterByType ? () => onFilterByType(post.type) : null} label={`Show ${typeLabel.toLowerCase()}s`}>
+          <TypeGlyph size={16} aria-hidden="true" />
+          <span>{typeLabel}</span>
+        </Fact>
+        {post.service ? (
+          <Fact onClick={onFilterByCategory ? () => onFilterByCategory(post.service) : null} label={`Show ${post.service} posts`}>
+            <IconCategory size={16} aria-hidden="true" />
+            <span>{post.service}</span>
+          </Fact>
+        ) : null}
+        {location ? (
+          <Fact onClick={onFilterByLocation ? () => onFilterByLocation(location) : null} label={`Show posts at ${location}`}>
+            <IconLocation size={16} aria-hidden="true" />
+            <span>{location}</span>
+          </Fact>
+        ) : null}
+      </div>
+
+      <Caption content={post.content} onOpenDiscuss={() => openDiscuss?.(post)} isFullView={isFullView} />
+
+      {isFullView && (post.feedbackNo || moodSummary) ? (
+        <p className={styles.fullMeta}>
+          {post.feedbackNo ? <span>Post {post.feedbackNo}</span> : null}
+          {post.feedbackNo && moodSummary ? <span aria-hidden="true"> · </span> : null}
+          {moodSummary ? <span>Mood: {moodSummary.emoji} {moodSummary.label}</span> : null}
+        </p>
+      ) : null}
+
+      {mediaItems.length > 0 ? (
+        <MediaCarousel
+          items={mediaItems}
+          className={styles.mediaBlock}
+          alt={`Photo attached to ${post.service ?? typeLabel.toLowerCase()} post${location ? ` at ${location}` : ''}`}
         />
       ) : null}
 
-      <div className={styles.actionRow} role="toolbar" aria-label="Feedback actions">
-        <div className={styles.actionCluster}>
-          <div
-            className={[
-              styles.raiseFlagSwitch,
-              raised ? styles.raiseFlagSwitchActive : '',
-              reported ? styles.raiseFlagSwitchReported : '',
-              hoveredAction === 'raiseSwitch' ? styles.raiseFlagSwitchRaiseHover : '',
-              hoveredAction === 'flagSwitch' && !reported ? styles.raiseFlagSwitchFlagHover : '',
-            ].filter(Boolean).join(' ')}
-          >
-            <Tooltip content={raised ? 'Unraise' : 'Raise'} align="top" delayDuration={0}>
-              <button
-                type="button"
-                className={styles.raiseSwitchButton}
-                onClick={toggleRaise}
-                aria-pressed={raised}
-                aria-label={`${raised ? 'Remove your raise' : 'Raise this feedback'}, ${formatCount(raiseCount)} raises`}
-                onMouseEnter={() => setHoveredAction('raiseSwitch')}
-                onMouseLeave={() => setHoveredAction(null)}
-              >
-                <IconRaise
-                  size={20}
-                  weight={raised ? 'fill' : 'regular'}
-                  className={styles.raiseSwitchIcon}
-                  aria-hidden="true"
-                />
-                <strong className={styles.raiseSwitchCount}>{formatCount(raiseCount)}</strong>
-              </button>
-            </Tooltip>
+      <div className={styles.actions} role="toolbar" aria-label="Feedback actions">
+        <button
+          type="button"
+          className={`${styles.action} ${styles.raise}`}
+          onClick={toggleRaise}
+          aria-pressed={raised}
+        >
+          <IconRaise size={20} weight={raised ? 'fill' : 'regular'} aria-hidden="true" />
+          <span className={styles.label}>{raised ? 'Raised' : 'Raise'}</span>
+          {raiseCount > 0 ? <span className={styles.count}>{formatCount(raiseCount)}</span> : null}
+        </button>
 
-            <span className={styles.raiseFlagDivider} aria-hidden="true" />
+        <button
+          type="button"
+          className={`${styles.action} ${isDiscussMode ? styles.actionCurrent : ''}`}
+          onClick={() => openDiscuss?.(post)}
+          aria-current={isDiscussMode ? 'true' : undefined}
+        >
+          <IconDiscuss size={20} aria-hidden="true" />
+          <span className={`${styles.label} ${styles.labelOptional}`}>Discuss</span>
+          {post.discuss > 0 ? <span className={styles.count}>{formatCount(post.discuss)}</span> : null}
+        </button>
 
-            <Tooltip content={reported ? 'Reported' : 'Report'} align="top" delayDuration={0}>
-              <button
-                type="button"
-                className={styles.flagSwitchButton}
-                onClick={reported ? undefined : openReportModal}
-                aria-label={reported ? 'Feedback already reported' : 'Report feedback'}
-                aria-pressed={reported}
-                aria-disabled={reported}
-                disabled={reported}
-                onMouseEnter={() => !reported && setHoveredAction('flagSwitch')}
-                onMouseLeave={() => setHoveredAction(null)}
-              >
-                <IconFlag
-                  size={20}
-                  weight={reported ? 'fill' : 'regular'}
-                  className={styles.flagSwitchIcon}
-                  aria-hidden="true"
-                />
-              </button>
-            </Tooltip>
-          </div>
-
-          <Popover
-            hoverable
-            align="start"
-            open={reactsOpen}
-            onOpenChange={setReactsOpen}
-            trigger={(
-              <button 
-                type="button" 
-                className={[styles.actionButton, reaction ? styles.reactActive : ''].filter(Boolean).join(' ')} 
-                aria-label={`React to feedback, ${formatCount(reactCount)} reactions`} 
-                aria-expanded={reactsOpen}
-                onClick={handleMainReactClick}
-                onTouchStart={handleTouchStart}
-                onTouchEnd={handleTouchEnd}
-                onMouseDown={handleTouchStart}
-                onMouseUp={handleTouchEnd}
-                onMouseEnter={() => setHoveredAction('react')}
-                onMouseLeave={() => setHoveredAction(null)}
-              >
-                {reaction ? (
-                  <span className={styles.activeReaction}>{reaction}</span>
-                ) : (
-                  <IconReact size={20} aria-hidden="true" />
-                )}
-                <strong style={reaction ? { marginLeft: '4px' } : {}}>{formatCount(reactCount)}</strong>
-              </button>
-            )}
-            panelClassName={styles.reactPopover}
-          >
-            <div className={styles.reactPanelInner}>
-              <div className={styles.reactQuestion}>What do you feel about this service?</div>
-              <div className={styles.reactList} role="radiogroup" aria-label="Select reaction">
-                {REACTIONS.map((item) => (
-                  <button 
-                    key={item.label} 
-                    type="button" 
-                    className={[styles.reactItem, hoveredReaction === item.label ? styles.reactItemHovered : ''].join(' ')} 
-                    onClick={() => {
-                      pickReaction(item.emoji);
-                      setReactsOpen(false);
-                    }} 
-                    onMouseEnter={() => setHoveredReaction(item.label)}
-                    onMouseLeave={() => setHoveredReaction(null)}
-                    aria-label={`React as ${item.label}`} 
-                    aria-checked={reaction === item.emoji}
-                  >
-                    <span className={styles.reactEmoji} aria-hidden="true">{item.emoji}</span>
-                    {hoveredReaction === item.label && (
-                      <span className={styles.reactLabel}>{item.label}</span>
-                    )}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </Popover>
-
-          <Tooltip content="Discuss" align="top">
-            <button 
-              type="button" 
-              className={[styles.actionButton, isDiscussMode ? styles.actionButtonActiveDiscuss : ''].join(' ')} 
-              onClick={() => openDiscuss?.(post)} 
-              aria-label={`Discuss feedback, ${formatCount(post.discuss ?? 0)} discussions`}
-              onMouseEnter={() => setHoveredAction('discuss')}
-              onMouseLeave={() => setHoveredAction(null)}
-            >
-              <IconDiscuss 
-                size={20} 
-                weight={isDiscussMode ? 'regular' : (hoveredAction === 'discuss' ? 'regular' : 'regular')}
-                aria-hidden="true" 
-              />
-              <strong style={isDiscussMode ? { color: 'var(--ui-text-muted)' } : {}}>{formatCount(post.discuss ?? 0)}</strong>
-            </button>
-          </Tooltip>
-
-          <Tooltip content="Share" align="top">
+        <Popover
+          hoverable
+          align="start"
+          open={reactsOpen}
+          onOpenChange={setReactsOpen}
+          panelClassName={styles.reactPopover}
+          trigger={(
             <button
               type="button"
-              className={styles.shareButton}
-              aria-label="Share feedback"
-              onClick={handleShare}
-              onMouseEnter={() => setHoveredAction('share')}
-              onMouseLeave={() => setHoveredAction(null)}
+              className={`${styles.action} ${reaction ? styles.reacted : ''}`}
+              onClick={handleMainReactClick}
+              onPointerDown={handlePressStart}
+              onPointerUp={handlePressEnd}
+              onPointerLeave={handlePressEnd}
+              onContextMenu={(e) => e.preventDefault()}
             >
-              <IconShare size={20} aria-hidden="true" />
+              {activeReaction
+                ? <span className={styles.reactionGlyph} aria-hidden="true">{activeReaction.emoji}</span>
+                : <IconReact size={20} aria-hidden="true" />}
+              <span className={`${styles.label} ${styles.labelOptional}`}>{activeReaction ? activeReaction.label : 'React'}</span>
+              {reactCount > 0 ? <span className={styles.count}>{formatCount(reactCount)}</span> : null}
             </button>
-          </Tooltip>
-        </div>
+          )}
+        >
+          <p className={styles.reactQuestion}>How do you feel about this?</p>
+          <div className={styles.reactList} role="radiogroup" aria-label="Reaction">
+            {REACTIONS.map((item) => (
+              <button
+                key={item.label}
+                type="button"
+                role="radio"
+                aria-checked={reaction === item.emoji}
+                className={styles.reactItem}
+                onClick={() => {
+                  pickReaction(item.emoji);
+                  setReactsOpen(false);
+                }}
+              >
+                <span className={styles.reactEmoji} aria-hidden="true">{item.emoji}</span>
+                <span className={styles.reactLabel}>{item.label}</span>
+              </button>
+            ))}
+          </div>
+        </Popover>
 
+        <Tooltip content="Share">
+          <button type="button" className={`${styles.action} ${styles.share}`} aria-label="Share" onClick={handleShare}>
+            <IconShare size={20} aria-hidden="true" />
+          </button>
+        </Tooltip>
       </div>
 
       {reportOpen ? (
         <ReportModal
-          postId={post.id}
           reportSubmitting={reportSubmitting}
           reported={reported}
           selectedReportFlags={selectedReportFlags}
           onClose={closeReportModal}
           onToggleFlag={toggleReportFlag}
           onSubmit={submitReport}
+          returnFocusRef={menuButtonRef}
         />
       ) : null}
 
@@ -1028,38 +724,26 @@ const FeedCard = forwardRef(({
         <Dialog
           onClose={() => setDeleteConfirmOpen(false)}
           overlayClassName={styles.modalOverlay}
-          className={styles.reportModal}
+          className={`${styles.reportModal} ${styles.confirmModal}`}
           role="alertdialog"
+          returnFocusRef={menuButtonRef}
         >
-            <div className={styles.modalHeader}>
-              <DialogTitle asChild>
-                <h2 className={styles.deleteModalTitle}>
-                  <IconDelete size={20} className={styles.deleteModalIcon} />
-                  Delete feedback
-                </h2>
-              </DialogTitle>
-              <button
-                type="button"
-                className={styles.modalClose}
-                onClick={() => setDeleteConfirmOpen(false)}
-                aria-label="Close delete modal"
-              >
-                <IconClose size={20} />
-              </button>
-            </div>
-            <div className={styles.reportModalBody}>
-              <p className={styles.deleteConfirmText}>
-                Are you sure you want to delete this feedback? This action cannot be undone.
-              </p>
-            </div>
-            <div className={styles.reportModalActions}>
-              <button type="button" className={styles.reportCancelButton} onClick={() => setDeleteConfirmOpen(false)}>
-                Cancel
-              </button>
-              <button type="button" className={styles.deleteConfirmButton} onClick={confirmDelete}>
-                <IconDelete size={16} /> Delete
-              </button>
-            </div>
+          <div className={styles.confirmBody}>
+            <DialogTitle asChild>
+              <h2 className={styles.confirmTitle}>Delete this feedback?</h2>
+            </DialogTitle>
+            <p className={styles.deleteConfirmText}>
+              It will be removed for everyone, along with its raises and discussion. This can’t be undone.
+            </p>
+          </div>
+          <div className={styles.reportModalActions}>
+            <button type="button" className={styles.reportCancelButton} onClick={() => setDeleteConfirmOpen(false)}>
+              Cancel
+            </button>
+            <button type="button" className={styles.deleteConfirmButton} onClick={confirmDelete}>
+              Delete
+            </button>
+          </div>
         </Dialog>
       ) : null}
 
@@ -1072,9 +756,10 @@ const FeedCard = forwardRef(({
         onRate={handleRate}
         ratingSaving={ratingSaving}
       />
-
     </article>
   );
 });
+
+FeedCard.displayName = 'FeedCard';
 
 export default FeedCard;

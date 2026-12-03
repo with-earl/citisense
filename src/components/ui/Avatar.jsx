@@ -16,6 +16,7 @@ export default function Avatar({
   bg,
   size = 'md',
   className = '',
+  decorative = false,
 }) {
   const display = initials || getInitials(name);
   const image = typeof src === 'string' && src.length > 0;
@@ -30,8 +31,10 @@ export default function Avatar({
         className,
       ].filter(Boolean).join(' ')}
       style={image ? { backgroundImage: `url(${src})` } : (bg ? { background: bg } : undefined)}
-      aria-label={altText}
-      role="img"
+      // Decorative when the name is already written next to it.
+      aria-label={decorative ? undefined : altText}
+      role={decorative ? undefined : 'img'}
+      aria-hidden={decorative || undefined}
     >
       {image ? null : display}
     </span>

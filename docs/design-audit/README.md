@@ -542,7 +542,7 @@ Components import **concepts, not glyphs**, from one registry file (`src/compone
 |---|---|
 | **Navigation** | Feed → `House` · Explore → `Compass` · Track → `ListChecks` · Alerts → `Bell` · You → `UserCircle` · City performance → `ChartBar` · Settings → `GearSix` · Help → `Question` |
 | **Core actions** | Write a post → `NotePencil` · Edit existing → `PencilSimple` · Raise → `ArrowFatUp` · Discuss → `ChatCircle` · React → `Smiley` · Share → `ShareFat` · Save → `BookmarkSimple` · Flag → `Flag` · Delete → `Trash` · Send → `PaperPlaneTilt` · More → `DotsThree` |
-| **System** | Close → `X` · Back → `CaretLeft` · Disclosure → `CaretRight` · Dropdown → `CaretDown` · Search → `MagnifyingGlass` · Filter → `FunnelSimple` · Sort → `SortAscending` · External link → `ArrowSquareOut` · Log out → `SignOut` · Loading → `SpinnerGap` |
+| **System** | Close → `X` · Back → `CaretLeft` · Disclosure → `CaretRight` · Dropdown → `CaretDown` · Search → `MagnifyingGlass` · Filter → `FunnelSimple` · Sort → `SortAscending` · External link → `ArrowSquareOut` · Copy link → `LinkSimple` · Log out → `SignOut` · Loading → `SpinnerGap` |
 | **Place and time** | Location (everywhere) → `MapPin` · Use my location → `NavigationArrow` · Map view → `MapTrifold` · Date → `CalendarBlank` · Reply due (SLA) → `Clock` |
 | **Media** | Take photo → `Camera` · Add from gallery → `ImageSquare` · Attach file → `Paperclip` |
 | **Feedback type** (neutral) | Complaint → `MegaphoneSimple` · Suggestion → `Lightbulb` · Compliment → `HandHeart` · Service category → `Tag` |
@@ -1221,6 +1221,34 @@ Deviations:
 
 - Per §11.2; optimistic Raise, React, Save and Delete; Flag in the overflow menu; StatusTrack compact; category and location visible.
 - **Acceptance:** at 390 px the card has no wrapped meta row and all actions are at least 44 px; Raise responds in under 100 ms (optimistic); no `window.location.reload()` remains in `src/`.
+
+**Status: done, with deviations.** All three acceptance checks are automated in `tests/e2e/feedcard.spec.js` (at 360 and 390 px), and ESLint now fails any `location.reload()` in `src/`. 60 e2e tests pass.
+
+What changed:
+- *StatusBadge and StatusTrack* (`ui/StatusTrack.jsx`): a status pill with icon and label in the status colour, plus four steps (Under review → Verified → In progress → Resolved) with On hold and Dismissed shown as a ring on the step they branched from. The SLA reads "Reply due in 1 day", or "Reply overdue by 2 days" in `--danger` (§12.20). The whole track is one button that opens the status timeline. Its name is built from the visible text, so it passes axe's label-in-name check.
+- *FeedCard per §11.2:*
+  - The header is a single profile button: avatar, name, and barangay · time on one line that never wraps.
+  - The ⋯ menu holds Save, Copy link, Report, and for your own posts under review, Edit and Delete. The fused raise/flag switch is gone.
+  - Type, category and location are always visible, each with its own icon.
+  - The body is 16/24 with a 5-line clamp and "Read more".
+  - Raise is a labelled toggle: outlined when off, brand-filled when on. Discuss and React are labelled, and zero counts are hidden.
+  - Raise, React, Save and Report update at once and roll back with an error toast if the server refuses.
+  - Delete uses an AlertDialog, removes the card on the spot, and restores it with a toast on failure. No reload. On the post page it goes back to the feed.
+  - Removed: the details popover, Follow, the hover-state code, and the dead CSS (1,406 lines down to about 600, all on tokens and in the strict `lint:css` scope). The post number and mood now show on the post page.
+- *Media (§12.3):* a single photo keeps its own shape, clamped between 4:5 and 16:9. Video no longer autoplays and loads metadata only. Opening a photo and the carousel controls are now real, labelled buttons. Default alt text is "Photo attached to {category} post at {location}".
+- *PostPromptCard:* "What do you want to raise?", neutral icons with labels, one entry point instead of three. The location shortcut hides on narrow cards so the prompt fits.
+- *Discussion composer:* 16 px text, a labelled field, a visible "Send" button (Ctrl/⌘+Enter also sends), 44 px attach button, and the focus ring on the whole box.
+- *Personal information hint (§12.15):* the Write form warns, without blocking, when the text contains a phone number, email address or plate number.
+
+Deviations:
+- *Two-line byline:* §11.2 draws name · barangay · time on one line. That cannot fit at 360–390 px without cutting off the name, so the name sits above "barangay · time". It is still one tap target, and the meta line never wraps.
+- *Narrow-card labels:* §11.2 collapses all labels below 360 px card width. The labelled bar needs about 336 px of content width, and a 390 px phone gives 321 px, so the rule is now: Discuss and React become icon + count below 336 px, and Raise keeps its label (it is the primary action) down to 260 px. Hidden labels stay as screen-reader text.
+- *Carousel, not a grid:* 2–4 items still use the existing carousel instead of the fixed grid in §12.3. `next/image` stays in Phase 6.
+- *Not built, needs backend work:*
+  - the official LGU response block and badge (§12.20): there is no response, office or role data in the schema yet;
+  - "Hide my name publicly" (§12.15): this needs a column and a policy so the LGU still sees the author;
+  - hiding a flagged post for the flagger, with Undo: this needs an unflag endpoint. The confirmation copy is in place.
+- *Plate pattern:* the plate check (three capitals, then 3–4 digits) can also match all-caps text such as "THE 100". That is acceptable for a hint that never blocks.
 
 #### Phase 5: pages (6–8 days)
 

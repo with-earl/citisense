@@ -1,0 +1,121 @@
+/* Status colour comes from one custom property per status (tokens.css §9.1). */
+.badge[data-status='under_review'],
+.track[data-status='under_review'] { --st: var(--status-review); --st-tint: var(--status-review-tint); }
+.badge[data-status='verified'],
+.track[data-status='verified'] { --st: var(--status-verified); --st-tint: var(--status-verified-tint); }
+.badge[data-status='in_progress'],
+.track[data-status='in_progress'] { --st: var(--status-progress); --st-tint: var(--status-progress-tint); }
+.badge[data-status='on_hold'],
+.track[data-status='on_hold'] { --st: var(--status-hold); --st-tint: var(--status-hold-tint); }
+.badge[data-status='resolved'],
+.track[data-status='resolved'] { --st: var(--status-resolved); --st-tint: var(--status-resolved-tint); }
+.badge[data-status='dismissed'],
+.track[data-status='dismissed'] { --st: var(--status-dismissed); --st-tint: var(--status-dismissed-tint); }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: 0 0 auto;
+  min-height: 22px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--st-tint);
+  color: var(--st);
+  font: var(--text-caption);
+  white-space: nowrap;
+}
+
+.badgeMd {
+  min-height: 28px;
+  padding: 0 var(--space-3);
+  font: var(--text-label);
+  font-weight: 600;
+}
+
+.track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.trackButton {
+  min-height: 32px;
+  margin-inline: calc(-1 * var(--space-1));
+  padding: 0 var(--space-1);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.trackButton:hover {
+  background: var(--surface-sunken);
+}
+
+/* Four dots joined by a line; the line under done dots takes the status colour. */
+.line {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+}
+
+.dot + .dot {
+  margin-left: 12px;
+}
+
+.dot + .dot::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 1.5px);
+  width: 12px;
+  height: 1.5px;
+  background: var(--line-strong);
+  transform: translateY(-50%);
+}
+
+.dotDone {
+  border-color: var(--st);
+  background: var(--st);
+}
+
+.dotDone + .dotDone::before {
+  background: var(--st);
+}
+
+/* On hold / Dismissed: the step it branched at shows a hollow ring in the status colour. */
+.dotBranch {
+  border-color: var(--st);
+  border-width: 2px;
+}
+
+.sla {
+  color: var(--ink-3);
+  font: var(--text-meta);
+  white-space: nowrap;
+}
+
+.slaLate {
+  color: var(--danger);
+  font-weight: 500;
+}
+
+@media (pointer: coarse) {
+  .trackButton {
+    min-height: 44px;
+  }
+}

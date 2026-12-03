@@ -12,44 +12,24 @@ export default function MediaCarousel({
   onOpen,
   onRemove,
   paused = false,
+  alt = 'Attachment',
 }) {
   const mediaItems = useMemo(() => normalizeMediaItems(items, maxItems), [items, maxItems]);
   const [activeIndex, setActiveIndex] = useState(initialState?.index ?? 0);
   const [lightboxIndex, setLightboxIndex] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [isIntersecting, setIsIntersecting] = useState(false);
+  // A single photo keeps its own shape, clamped between 4:5 and 16:9.
+  const [ratio, setRatio] = useState(null);
   const videoRef = useRef(null);
   const imageRef = useRef(null);
-  const containerRef = useRef(null);
   
   const total = mediaItems.length;
   const activeItem = mediaItems[Math.min(activeIndex, Math.max(total - 1, 0))];
 
-  // Intersection Observer for autoplay
+  // Video never autoplays (§12.3); it only pauses when the parent asks.
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsIntersecting(entry.isIntersecting);
-      },
-      { threshold: 0.6 }
-    );
-
-    if (containerRef.current) {
-      observer.observe(containerRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (activeItem?.type === 'video' && videoRef.current) {
-      if (!paused && isIntersecting) {
-        videoRef.current.play().catch(() => setIsPlaying(false));
-      } else {
-        videoRef.current.pause();
-      }
-    }
-  }, [activeItem, paused, isIntersecting]);
+    if (paused && videoRef.current) videoRef.current.pause();
+  }, [activeItem, paused]);
 
   useEffect(() => {
     // Reset playing state when switching items
@@ -76,10 +56,10 @@ export default function MediaCarousel({
 
   return (
     <div
-      ref={containerRef}
       className={[styles.carousel, className].filter(Boolean).join(' ')}
+      style={total === 1 && ratio ? { aspectRatio: ratio } : undefined}
       role="group"
-      aria-label={`Attached media (${total} items)`}
+      aria-label={total === 1 ? 'Attached media' : `Attached media, ${activeIndex + 1} of ${total}`}
     >
       <div className={styles.carouselContent}>
         <div 
@@ -99,29 +79,33 @@ export default function MediaCarousel({
                 controls
                 playsInline
                 muted
-                preload="auto" 
+                preload="metadata"
                 crossOrigin="anonymous"
                 onPlay={() => setIsPlaying(true)}
                 onPause={() => setIsPlaying(false)}
                 aria-label="Video attachment" 
               />
               {!isPlaying && (
-                <div className={styles.playOverlay} onClick={() => videoRef.current?.play()}>
-                  <div className={styles.playButton}>
-                    <IconPlay size={32} />
-                  </div>
-                </div>
+                <button type="button" className={styles.playOverlay} onClick={() => videoRef.current?.play()} aria-label="Play video">
+                  <span className={styles.playButton}>
+                    <IconPlay size={32} aria-hidden="true" />
+                  </span>
+                </button>
               )}
             </div>
           ) : (
-            <div className={styles.imageWrapper} onClick={handleFullscreen}>
+            <button type="button" className={styles.imageWrapper} onClick={handleFullscreen} aria-label="View photo full screen">
               <img 
                 ref={imageRef}
                 className={[styles.media, styles.clickable].join(' ')} 
-                src={activeItem.src} 
-                alt={`Attachment ${activeIndex + 1}`} 
+                src={activeItem.src}
+                alt={total > 1 ? `${alt} (${activeIndex + 1} of ${total})` : alt}
+                onLoad={(event) => {
+                  const { naturalWidth: w, naturalHeight: h } = event.currentTarget;
+                  if (w && h) setRatio(String(Math.min(16 / 9, Math.max(4 / 5, w / h))));
+                }}
               />
-            </div>
+            </button>
           )}
         </div>
       </div>
@@ -143,11 +127,11 @@ export default function MediaCarousel({
 
       {total > 1 ? (
         <>
-          <button type="button" className={`${styles.carouselControl} ${styles.carouselPrevious}`} onClick={goPrevious}>
-            <span className={styles.carouselControlIcon}><IconBack size={20} /></span>
+          <button type="button" className={`${styles.carouselControl} ${styles.carouselPrevious}`} onClick={goPrevious} aria-label="Previous photo">
+            <span className={styles.carouselControlIcon}><IconBack size={20} aria-hidden="true" /></span>
           </button>
-          <button type="button" className={`${styles.carouselControl} ${styles.carouselNext}`} onClick={goNext}>
-            <span className={styles.carouselControlIcon}><IconDisclosure size={20} /></span>
+          <button type="button" className={`${styles.carouselControl} ${styles.carouselNext}`} onClick={goNext} aria-label="Next photo">
+            <span className={styles.carouselControlIcon}><IconDisclosure size={20} aria-hidden="true" /></span>
           </button>
           <div className={styles.carouselDots} aria-hidden="true">
             {mediaItems.map((item, index) => (
