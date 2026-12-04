@@ -30,6 +30,7 @@
 }
 
 .select {
+  max-width: 100%;
   min-height: 40px;
   padding: 0 var(--space-3);
   border: 1px solid var(--line-control);
@@ -47,6 +48,7 @@
 
 .group {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
 }
 
@@ -58,6 +60,7 @@
 
 .list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   margin: 0;
   padding: 0;
   overflow: hidden;
@@ -135,6 +138,6 @@
 @media (pointer: coarse) {
   .select {
     min-height: 44px;
-    font-size: 16px;
+    font-size: 1rem;
   }
 }

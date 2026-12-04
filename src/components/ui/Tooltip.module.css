@@ -6,8 +6,8 @@
   border-radius: var(--radius-sm);
   background: var(--ink-1);
   color: var(--on-brand);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 500;
-  line-height: 16px;
+  line-height: 1rem;
   box-shadow: var(--elevation-2);
 }

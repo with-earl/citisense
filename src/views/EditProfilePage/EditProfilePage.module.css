@@ -54,7 +54,7 @@
 
 .headerSub {
   color: var(--text-3);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
@@ -120,7 +120,7 @@
 .sectionTitle h2 {
   margin: 0;
   color: var(--text);
-  font-size: 22px;
+  font-size: 1.375rem;
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.03em;
@@ -193,7 +193,7 @@
   outline: 0;
   background: transparent;
   color: var(--text);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
 }
 
@@ -211,7 +211,7 @@
   border: 1px solid color-mix(in srgb, var(--status-hold) 20%, transparent);
   background: var(--yellow-light);
   color: var(--status-hold);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 800;
   white-space: nowrap;
   box-shadow: var(--shadow-xs);
@@ -224,7 +224,7 @@
 }
 
 .helperText {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--text-3);
   line-height: 1.45;
@@ -247,7 +247,7 @@
   border-radius: 8px;
   background: var(--brand-fill);
   color: var(--on-brand);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -263,7 +263,7 @@
   background: var(--surface);
   border: 1px solid var(--brand);
   color: var(--brand);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -290,7 +290,7 @@
   background: var(--red-light);
   border: 1px solid color-mix(in srgb, var(--danger) 10%, transparent);
   color: var(--red);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 800;
 }
 

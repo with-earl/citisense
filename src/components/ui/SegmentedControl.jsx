@@ -8,7 +8,7 @@ import styles from './SegmentedControl.module.css';
  */
 export default function SegmentedControl({ items, value, onChange, label, className = '' }) {
   return (
-    <TabsPrimitive.Root value={value} onValueChange={onChange} className={className}>
+    <TabsPrimitive.Root value={value} onValueChange={onChange} className={`${styles.root} ${className}`.trim()}>
       <TabsPrimitive.List className={styles.list} aria-label={label}>
         {items.map((item) => (
           // Views swap the content below or change the route; there are no tab panels to point at.

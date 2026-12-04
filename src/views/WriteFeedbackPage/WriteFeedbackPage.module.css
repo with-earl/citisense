@@ -6,6 +6,8 @@
 
 .form {
   display: grid;
+  /* Shrinkable column, so long words or large text never widen the page. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
   max-width: 600px;
   margin: 0 auto;
@@ -25,6 +27,7 @@
 
 .field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   min-width: 0;
   margin: 0;
@@ -40,6 +43,7 @@
 
 .labelRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
@@ -220,6 +224,7 @@
 /* Actions: Discard (tertiary) · Save draft · Post */
 .footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-2);
@@ -304,4 +309,39 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-2);
+}
+
+/* Autosave (design-audit §12.6): the offer to continue, and a quiet saved line. */
+.autosaveOffer {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--brand);
+  border-radius: var(--radius-lg);
+  background: var(--brand-tint);
+}
+
+.autosaveOffer p {
+  margin: 0;
+  color: var(--ink-1);
+  font: var(--text-label);
+}
+
+.autosaveOffer span {
+  color: var(--ink-3);
+  font-weight: 400;
+}
+
+.autosaveActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.autosaveStatus {
+  flex: 1 1 100%;
+  order: -1;
+  margin: 0;
+  color: var(--ink-3);
+  font: var(--text-meta);
 }

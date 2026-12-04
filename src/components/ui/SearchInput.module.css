@@ -15,6 +15,6 @@
 .input {
   padding-left: 38px;
   padding-right: 18px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-family: var(--font);
 }

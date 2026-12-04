@@ -239,7 +239,7 @@
   background: var(--brand-tint);
   border: 1px solid color-mix(in srgb, var(--brand) 14%, transparent);
   border-radius: 10px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--ui-text-muted);
 }
 
@@ -346,7 +346,7 @@
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 800;
 }
 
@@ -357,7 +357,7 @@
 
 .discussionTime {
   margin-top: 4px;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--ui-text-subtle);
 }
@@ -365,7 +365,7 @@
 .discussionBody,
 .replyBody {
   margin-top: 10px;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.5;
   color: var(--ui-text);
   white-space: pre-wrap;
@@ -381,7 +381,7 @@
 }
 
 .replyCountLabel {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   color: var(--ui-text-muted);
 }
@@ -403,7 +403,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 800;
   cursor: pointer;
   transition:
@@ -469,7 +469,7 @@
 
 .replyAuthor,
 .replyTarget {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 800;
   color: var(--ui-text);
 }
@@ -479,13 +479,13 @@
 }
 
 .replyTime {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--ui-text-subtle);
 }
 
 .replyArrow {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 800;
   color: var(--ui-text-subtle);
 }
@@ -507,7 +507,7 @@
   border: none;
   background: none;
   padding: 0;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 800;
   color: var(--ui-accent);
   cursor: pointer;
@@ -545,7 +545,7 @@
   border: 1px solid var(--ui-border);
   background: var(--ui-surface-subtle);
   color: var(--ui-text-muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   text-decoration: none;
 }
@@ -584,18 +584,18 @@
 }
 
 .name {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   color: var(--ui-text);
 }
 
 .handle {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--ui-text-muted);
 }
 
 .time {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--ui-text-subtle);
 }
 
@@ -605,7 +605,7 @@
 }
 
 .bodyText {
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.5;
   color: var(--ui-text);
   white-space: pre-wrap;
@@ -619,7 +619,7 @@
 }
 
 .actionBtn {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   color: var(--ui-text-muted);
   background: none;
@@ -637,7 +637,7 @@
 }
 
 .likeMeta {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--ui-text-subtle);
 }
 
@@ -648,7 +648,7 @@
 .error {
   padding: 12px 20px;
   color: var(--ui-destructive);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 
@@ -673,7 +673,7 @@
   justify-content: center;
   gap: 12px;
   text-align: center;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 
@@ -827,7 +827,7 @@
 }
 
 .reportModalTitle {
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 900;
   letter-spacing: -0.02em;
   color: var(--ui-text);
@@ -835,7 +835,7 @@
 
 .reportModalSub {
   margin-top: 4px;
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.45;
   color: var(--ui-text-subtle);
 }
@@ -880,7 +880,7 @@
   border: 1px solid var(--ui-border);
   background: var(--ui-surface-subtle);
   color: var(--ui-text-muted);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   cursor: pointer;
   transition:
@@ -906,7 +906,7 @@
 }
 
 .reportField span {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--ui-text-muted);
 }
@@ -930,7 +930,7 @@
 }
 
 .reportModalError {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--danger);
 }
@@ -941,7 +941,7 @@
   align-items: center;
   gap: 10px;
   color: var(--status-resolved);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 
@@ -959,7 +959,7 @@
   min-height: 40px;
   padding: 0 16px;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 800;
   cursor: pointer;
 }

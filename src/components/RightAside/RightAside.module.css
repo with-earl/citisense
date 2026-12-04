@@ -19,13 +19,13 @@
   flex-wrap: wrap;
   line-height: 1.4;
   color: var(--text-3);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 500;
 }
 
 .footerWordmark {
   color: var(--ui-accent);
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1;
@@ -108,7 +108,7 @@
   background: var(--brand-tint);
   border: 1px solid color-mix(in srgb, var(--brand) 14%, transparent);
   color: var(--brand);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 950;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -131,7 +131,7 @@
 
 .cityProfileHeader h3 {
   margin: 0;
-  font-size: 26px;
+  font-size: 1.625rem;
   font-weight: 950;
   letter-spacing: -0.04em;
   line-height: 1.02;
@@ -141,7 +141,7 @@
 .cityProfileHeader p {
   margin: 9px 0 0;
   color: var(--text-2);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.6;
   font-weight: 700;
 }
@@ -167,7 +167,7 @@
 
 .cityFactLabel {
   display: block;
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 950;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -178,7 +178,7 @@
   display: block;
   margin-top: 6px;
   padding-right: 20px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 900;
   line-height: 1.35;
   color: var(--text);
@@ -201,7 +201,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 950;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -226,7 +226,7 @@
 }
 
 .cityLeaderRow span {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 850;
   color: var(--text-3);
   text-transform: uppercase;
@@ -235,7 +235,7 @@
 
 .cityLeaderRow strong {
   text-align: right;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 900;
   color: var(--text);
 }
@@ -256,7 +256,7 @@
   background: var(--brand-tint);
   border: 1px solid color-mix(in srgb, var(--brand) 14%, transparent);
   color: var(--brand);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 850;
 }
 
@@ -309,7 +309,7 @@
 }
 
 .heroEyebrow {
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 900;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -327,7 +327,7 @@
 
 .heroBody {
   margin-top: 10px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.55;
   font-weight: 650;
   color: var(--on-brand);
@@ -342,13 +342,13 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.16);
   color: var(--on-brand);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 900;
   box-shadow: inset 0 0 0 1px rgba(255,255,255,0.14);
 }
 
 .widgetTitle {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 800;
   margin-bottom: 14px;
   letter-spacing: -0.02em;
@@ -359,7 +359,7 @@
 
 .widgetSeeMore {
   margin-left: auto;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 800;
   color: var(--ui-accent);
   background: none;
@@ -387,7 +387,7 @@
   gap: 8px;
   padding: 14px;
   text-align: center;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 750;
   line-height: 1.4;
 }
@@ -410,7 +410,7 @@
 }
 
 .filterLabel {
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 850;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -427,7 +427,7 @@
 .filterPill {
   padding: 7px 12px;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 750;
   color: var(--text-2);
   background: var(--surface-2);
@@ -461,7 +461,7 @@
   border-radius: 999px;
   padding: 0 14px;
   height: 42px;
-  font-size: 14px;
+  font-size: 0.875rem;
   outline: none;
   background: var(--surface);
   color: var(--text);
@@ -483,7 +483,7 @@
   padding: 11px 14px;
   border-radius: 999px;
   font-weight: 850;
-  font-size: 13px;
+  font-size: 0.8125rem;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -506,7 +506,7 @@
 }
 
 .reminderList li {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 650;
   color: var(--text-2);
   line-height: 1.5;
@@ -543,7 +543,7 @@
 }
 
 .resolvedId {
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-family: var(--mono);
   color: var(--green);
   font-weight: 850;
@@ -551,7 +551,7 @@
 }
 
 .resolvedText {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 760;
   color: var(--text);
   line-height: 1.4;
@@ -559,7 +559,7 @@
 }
 
 .resolvedMeta {
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--text-3);
   font-weight: 650;
 }
@@ -603,7 +603,7 @@
   background: var(--brand-tint);
   border: 1px solid color-mix(in srgb, var(--brand) 14%, transparent);
   color: var(--brand);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 950;
   flex-shrink: 0;
   margin-top: 1px;
@@ -622,7 +622,7 @@
 }
 
 .topicTitle {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 800;
   letter-spacing: -0.01em;
   color: var(--text);
@@ -646,7 +646,7 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 600;
   color: var(--ui-text-subtle);
   background: var(--ui-surface-hover);
@@ -671,13 +671,13 @@
 }
 
 .tTopic {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
 
 .tMeta {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--ui-text-subtle);
   display: flex;
   align-items: center;
@@ -688,7 +688,7 @@
 
 .tDot {
   color: var(--border-strong);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .feedboxPlaceholderList {
@@ -756,7 +756,7 @@
   padding: 10px;
   margin: 0 -10px 2px;
   border-radius: var(--radius-md);
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--text-2);
   font-weight: 700;
   cursor: pointer;
@@ -792,7 +792,7 @@
   background: var(--surface-2);
   border: 1px solid var(--border);
   color: var(--text-2);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 850;
   transition: background 0.14s var(--ease-out), border-color 0.14s var(--ease-out), color 0.14s var(--ease-out), transform 0.14s var(--ease-out);
 }
@@ -820,7 +820,7 @@
 
 .asideCardTitle {
   color: var(--text);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 900;
   line-height: 1.35;
 }
@@ -828,14 +828,14 @@
 .asideCardMeta {
   margin-top: 5px;
   color: var(--text-2);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 800;
 }
 
 .asideCardSub {
   margin-top: 4px;
   color: var(--text-3);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 650;
 }
 .quickList {
@@ -853,7 +853,7 @@
   border-radius: var(--radius-md);
   background: var(--surface-2);
   color: var(--text-2);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 800;
   text-align: left;
   transition: background 0.14s var(--ease-out), color 0.14s var(--ease-out);
@@ -866,7 +866,7 @@
 
 .infoCopy {
   color: var(--text-2);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   line-height: 1.65;
 }
@@ -899,7 +899,7 @@
   min-height: 24px;
   padding: 0 9px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 950;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -917,7 +917,7 @@
 
 .explainerHeading {
   color: var(--text);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 900;
   letter-spacing: -0.15px;
 }
@@ -937,7 +937,7 @@
 .charterSummaryItem strong {
   display: block;
   color: var(--text);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 950;
 }
 
@@ -945,7 +945,7 @@
   display: block;
   margin-top: 5px;
   color: var(--text-2);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.55;
 }
@@ -965,7 +965,7 @@
   background: var(--brand-tint);
   border: 1px solid color-mix(in srgb, var(--brand) 14%, transparent);
   color: var(--brand);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 850;
 }
 
@@ -986,7 +986,7 @@
 }
 
 .moodEyebrow {
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -999,13 +999,13 @@
   justify-content: space-between;
   gap: 8px;
   margin-top: 4px;
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: -0.03em;
 }
 
 .moodTitleEmpty {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--ui-text-subtle);
   letter-spacing: 0;
@@ -1046,7 +1046,7 @@
 }
 
 .moodPopoverContent {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 600;
   color: var(--ui-text);
   line-height: 1.5;
@@ -1056,13 +1056,13 @@
 }
 
 .moodPopoverSub {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--ui-text-subtle);
   font-weight: 500;
 }
 
 .moodEmoji {
-  font-size: 34px;
+  font-size: 2.125rem;
   line-height: 1;
   flex-shrink: 0;
 }
@@ -1073,7 +1073,7 @@
   height: 40px;
   border-radius: 12px;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--ui-accent);
   background: color-mix(in srgb, var(--ui-accent) 6%, var(--surface));
   border: 1px solid color-mix(in srgb, var(--ui-accent) 14%, var(--surface));
@@ -1119,21 +1119,21 @@
 }
 
 .setupLabel {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 900;
   color: var(--text);
 }
 
 .setupDetail {
   margin-top: 2px;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 650;
   color: var(--text-3);
   line-height: 1.35;
 }
 
 .setupHint {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--text-3);
   font-weight: 700;
 }
@@ -1149,7 +1149,7 @@
   align-items: center;
   gap: 8px;
   font-weight: 900;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--text);
   margin-bottom: 10px;
 }
@@ -1207,13 +1207,13 @@
 }
 
 .relatedMeta {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 900;
   color: var(--text-3);
 }
 
 .relatedTopic {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 900;
   letter-spacing: -0.15px;
   color: var(--text);
@@ -1233,7 +1233,7 @@
 }
 
 .detailLabel {
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 900;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -1241,7 +1241,7 @@
 }
 
 .detailValue {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 850;
   color: var(--text);
   text-align: right;
@@ -1279,7 +1279,7 @@
 }
 
 .modalTitle {
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 950;
   letter-spacing: -0.35px;
   color: var(--text);
@@ -1287,7 +1287,7 @@
 
 .modalSub {
   margin-top: 5px;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--text-3);
   font-weight: 650;
   line-height: 1.4;
@@ -1333,12 +1333,12 @@
 .reasonLabel {
   font-weight: 950;
   color: var(--text);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .reasonSample {
   margin-top: 4px;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--text-3);
   font-weight: 650;
   line-height: 1.35;
@@ -1352,7 +1352,7 @@
 }
 
 .modalField span {
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 900;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1364,7 +1364,7 @@
   border-radius: var(--radius-lg);
   border: 1px solid var(--border);
   padding: 12px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 650;
   outline: none;
   background: var(--surface);
@@ -1376,7 +1376,7 @@
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 850;
   color: var(--text);
 }
@@ -1395,7 +1395,7 @@
   background: var(--danger-tint);
   border: 1px solid color-mix(in srgb, var(--danger) 16%, transparent);
   color: var(--danger);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 850;
 }
 
@@ -1404,7 +1404,7 @@
   display: flex;
   gap: 10px;
   align-items: center;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 850;
   color: var(--text);
 }
@@ -1445,11 +1445,11 @@
 
 .areaName {
   font-weight: 850;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 .areaSub {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--text-3);
   font-weight: 650;
 }
@@ -1467,5 +1467,5 @@
   margin: 0;
   padding: 12px 4px;
   color: var(--ui-text-muted);
-  font-size: 14px;
+  font-size: 0.875rem;
 }

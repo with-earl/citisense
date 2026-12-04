@@ -15,7 +15,7 @@
 }
 
 .header h1 {
-  font-size: 24px;
+  font-size: 1.5rem;
   line-height: 1.1;
 }
 
@@ -69,7 +69,7 @@
 }
 
 .status {
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 800;
   color: var(--ui-text);
 }
@@ -78,7 +78,7 @@
 .by {
   margin-top: 4px;
   color: var(--ui-text-muted);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .note {
@@ -88,7 +88,7 @@
   border-radius: 12px;
   background: var(--surface);
   color: var(--ui-text);
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.45;
 }
 

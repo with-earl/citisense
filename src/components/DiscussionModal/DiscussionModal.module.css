@@ -50,7 +50,7 @@
 }
 
 .title {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 800;
   color: var(--ui-text);
   margin: 0;

@@ -20,7 +20,7 @@
   padding: 0 var(--space-3);
   border-radius: var(--radius-md);
   color: var(--ink-1);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   text-align: left;
   cursor: pointer;
@@ -60,4 +60,42 @@
   .item {
     min-height: 44px;
   }
+}
+
+/* Phones: long menus as a bottom sheet (see Menu.jsx and styles/sheet.css). */
+.sheetOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background: var(--scrim);
+}
+
+.sheet {
+  padding: var(--space-3) var(--space-3) var(--space-4);
+  background: var(--surface-raised);
+  color: var(--ink-1);
+}
+
+.sheetList {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.sheetItem {
+  min-height: 48px;
+  border: 0;
+  background: none;
+  font: var(--text-body);
+}
+
+.sheetItem:active {
+  background: color-mix(in srgb, var(--ink-1) 8%, var(--surface-raised));
+}
+
+.sheetCancel {
+  justify-content: center;
+  margin-top: var(--space-2);
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--ink-3);
 }

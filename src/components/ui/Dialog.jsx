@@ -10,6 +10,9 @@ import * as RadixDialog from '@radix-ui/react-dialog';
  *
  * Name the dialog either by wrapping its visible heading in <DialogTitle asChild>
  * or by passing `label` (rendered as a screen-reader-only title).
+ *
+ * `sheet`: on phones it rises from the bottom as a sheet (design-audit §10.1);
+ * on wider screens it stays a centred dialog. Styles live in styles/sheet.css.
  */
 export default function Dialog({
   open = true,
@@ -18,6 +21,7 @@ export default function Dialog({
   className,
   label,
   returnFocusRef,
+  sheet = false,
   children,
   ...contentProps
 }) {
@@ -35,9 +39,10 @@ export default function Dialog({
   return (
     <RadixDialog.Root open={open} onOpenChange={(next) => { if (!next) onClose?.(); }}>
       <RadixDialog.Portal>
-        <RadixDialog.Overlay className={overlayClassName}>
+        <RadixDialog.Overlay className={overlayClassName} data-sheet-overlay={sheet || undefined}>
           <RadixDialog.Content
             className={className}
+            data-sheet={sheet || undefined}
             aria-describedby={undefined}
             onCloseAutoFocus={restoreFocus}
             {...contentProps}

@@ -1325,7 +1325,13 @@ Still to do (needs people or real devices):
 - **Moderated usability tests:** 5 citizens and 2 LGU staff.
 - **Real devices and screen readers:** a mid-range Android phone, an iPhone, Samsung Internet, the real Facebook and Messenger apps, and VoiceOver, TalkBack and NVDA. The automated pass checks structure (landmarks, headings, names), not what a screen reader announces.
 - **Metrics:** need analytics in production.
-- **Text size:** type tokens are in px, so the browser's default font-size setting does not enlarge text. Page zoom works and 320 px reflow passes. Moving the scale to rem is a follow-up.
+- ~~**Text size:** type tokens are in px.~~ Done in the next pass (below).
+
+Follow-up pass (text size, sheets, autosave):
+- **Text size (§12.22):** every font size and line height is in rem, including the type tokens (`--text-*`) and about 290 component declarations, so text follows the reader's default text size. At the default of 16 px nothing changes. At 200%, Feed, Write, Explore, Notifications and City performance fit the phone width. Three more grids that sized to their widest child (Write form, Notifications list, the segmented-control wrapper) now shrink.
+- **Bottom sheets (§10.1):** `Dialog` takes a `sheet` prop. On phones the dialog rises from the bottom, full width, with a handle, and closes with Escape, the close button or a tap outside; on wider screens it stays centred (`styles/sheet.css`). Report, Report citizen, Report discussion and the status timeline use it. Menus with more than three choices open as a sheet of 48 px buttons on phones, and Search filters open in a sheet with a "Show N posts" button. Delete and log-out confirmations stay centred alerts.
+- **Write autosave (§12.6):** a new post's text, type, place and category save on the device about a second after typing stops, with a quiet "Draft saved on this device at 2:14 pm" status. Returning to Write offers "Continue your post from 2:14 pm?" with Continue and Start over. Posting, discarding or saving a named draft clears it. Photos are not autosaved (they need the named-draft storage); the offer says so.
+- **Tests:** `tests/e2e/phone.spec.js` covers all three.
 - **Keyboard shortcuts** (§12.22: `/`, `n`, `j`/`k`, `r`) are not built.
 
 ### 13.2 Guardrails (so it stays consistent)

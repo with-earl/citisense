@@ -23,25 +23,25 @@
 .sm {
   width: 28px;
   height: 28px;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .md {
   width: 36px;
   height: 36px;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .lg {
   width: 44px;
   height: 44px;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 .xl {
   width: 72px;
   height: 72px;
-  font-size: 24px;
+  font-size: 1.5rem;
 }
 
 .img {

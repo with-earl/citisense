@@ -110,3 +110,28 @@
     min-height: 44px;
   }
 }
+
+/* Phones: filters as a bottom sheet (styles/sheet.css does the placement). */
+.sheetOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background: var(--scrim);
+}
+
+.sheet {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  background: var(--surface);
+}
+
+.sheetTitle {
+  margin: 0;
+  color: var(--ink-1);
+  font: var(--text-title-3);
+}
+
+.sheetDone {
+  width: 100%;
+}

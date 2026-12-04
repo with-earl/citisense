@@ -23,7 +23,7 @@
   background: var(--surface-sunken);
   color: var(--ink-3);
   font: var(--text-body);
-  font-size: 15px;
+  font-size: 0.9375rem;
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
