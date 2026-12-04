@@ -276,8 +276,10 @@ export function useFeed({ status, userId, tab = 'forYou', currentUserId, current
 
       setHasMore(data.length === PAGE_SIZE);
       setError(null);
+      return true;
     } catch (err) {
       setError(err);
+      return false;
     } finally {
       setLoading(false);
       setLoadingMore(false);
@@ -294,9 +296,9 @@ export function useFeed({ status, userId, tab = 'forYou', currentUserId, current
 
   const loadMore = useCallback(() => {
     if (!loading && !loadingMore && hasMore) {
+      // Advance only on success, so retrying after a failure asks for the same page.
       const nextPage = page + 1;
-      setPage(nextPage);
-      fetchPosts(nextPage);
+      fetchPosts(nextPage).then((ok) => { if (ok) setPage(nextPage); });
     }
   }, [fetchPosts, hasMore, loading, loadingMore, page]);
 

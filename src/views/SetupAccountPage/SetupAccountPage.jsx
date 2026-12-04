@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { IconError, IconLocation, IconUsername, IconYou } from '@/components/ui/icons.js';
 import { supabase } from '@core/lib/supabase.js';
@@ -174,7 +175,7 @@ export default function SetupAccountPage() {
                         onClick={() => setAvatarId(av.id)}
                         aria-label={`Select ${av.label}`}
                       >
-                        <img src={av.src} alt={av.label} draggable="false" />
+                        <Image src={av.src} alt={av.label} width={64} height={64} draggable="false" />
                       </button>
                     ))}
                   </div>

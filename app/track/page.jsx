@@ -7,9 +7,8 @@ export default function TrackRoutePage() {
   return (
     <CitizenLayoutShell
       routeKey="track"
-      plainShell
       hideAside
-      topAlignContent
+      backgroundless
     >
       <TrackFeedbackPage />
     </CitizenLayoutShell>

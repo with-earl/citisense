@@ -1,65 +1,55 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { IconDisclosure, IconDropdown, IconDue, IconError, IconResolved, IconTrack } from '@/components/ui/icons.js';
+import { IconTrack } from '@/components/ui/icons.js';
 import { useAuth } from '@core/context/AuthContext.jsx';
 import { useProfile } from '@core/hooks/useProfile.js';
 import { useFeed } from '@core/hooks/useFeed.js';
+import { useApp } from '@core/context/AppContext.jsx';
 import FeedCard from '../../components/FeedCard/FeedCard.jsx';
 import FeedCardSkeleton from '../../components/FeedCard/FeedCardSkeleton.jsx';
 import Button from '../../components/ui/Button.jsx';
+import EmptyState from '../../components/ui/EmptyState.jsx';
+import ErrorState from '../../components/ui/ErrorState.jsx';
+import SegmentedControl from '../../components/ui/SegmentedControl.jsx';
+import { getStatusMeta } from '../../components/ui/StatusTrack.jsx';
 import styles from './TrackFeedbackPage.module.css';
 
-const STATUS_GROUPS = [
-  { id: 'under_review', label: 'Under Review', icon: IconDue,        status: 'under_review' },
-  {
-    id: 'verified',
-    label: 'Verified',
-    icon: IconResolved,
-    subStatuses: [
-      { id: 'in_progress', label: 'In Progress', status: 'in_progress' },
-      { id: 'on_hold',     label: 'On Hold',     status: 'on_hold'     },
-      { id: 'resolved',    label: 'Resolved',    status: 'resolved'    },
-    ],
-  },
-  { id: 'dismissed', label: 'Dismissed', icon: IconError, status: 'dismissed' },
+// Status filters in the order a post moves through them (design-audit §11.3).
+const FILTERS = [
+  { value: 'all', label: 'All' },
+  { value: 'under_review', label: 'Under review' },
+  { value: 'verified', label: 'Verified' },
+  { value: 'in_progress', label: 'In progress' },
+  { value: 'on_hold', label: 'On hold' },
+  { value: 'resolved', label: 'Resolved' },
+  { value: 'dismissed', label: 'Dismissed' },
 ];
-
-// Human-readable label for empty state
-const STATUS_LABEL = {
-  under_review: 'Under Review',
-  in_progress:  'In Progress',
-  on_hold:      'On Hold',
-  resolved:     'Resolved',
-  dismissed:    'Dismissed',
-};
 
 export default function TrackFeedbackPage({ onReady }) {
   const { session } = useAuth();
   const { profile } = useProfile(session?.user?.id);
-  const [activeStatus, setActiveStatus] = useState('under_review');
-  const [expandedGroups, setExpandedGroups] = useState(['verified']);
+  const { openWrite } = useApp() ?? {};
+  const [activeStatus, setActiveStatus] = useState('all');
 
-  // Fetch all the current user's posts (no status filter — avoids post_status enum mismatch)
-  // Uses the same pattern as ProfilePage so the guard fires correctly before session loads
+  // All of the user's posts, filtered here (avoids a status enum mismatch in the query).
   const { posts, loading, loadingMore, hasMore, loadMore, error, refresh } = useFeed({
     tab: 'activity',
     currentUserId: session?.user?.id,
     currentBarangay: profile?.barangay,
   });
 
-  // Client-side status filter
-  const filteredPosts = posts.filter(p => {
-    let statusKey = 'under_review';
-    if (p.status === 'In Progress') statusKey = 'in_progress';
-    else if (p.status === 'On Hold') statusKey = 'on_hold';
-    else if (p.status === 'Resolved') statusKey = 'resolved';
-    else if (p.status === 'Dismissed') statusKey = 'dismissed';
-    else if (p.status === 'Verified') statusKey = 'resolved';
-    return statusKey === activeStatus;
-  });
+  const counts = posts.reduce((acc, post) => {
+    const key = getStatusMeta(post.status).key;
+    acc[key] = (acc[key] ?? 0) + 1;
+    return acc;
+  }, { all: posts.length });
+  const filteredPosts = activeStatus === 'all'
+    ? posts
+    : posts.filter((post) => getStatusMeta(post.status).key === activeStatus);
+  const activeLabel = FILTERS.find((item) => item.value === activeStatus)?.label.toLowerCase();
 
   const observer = useRef();
   const triggerRef = useCallback(node => {
-    if (loading || loadingMore) return;
+    if (loading || loadingMore || error) return;
     if (observer.current) observer.current.disconnect();
     observer.current = new IntersectionObserver(entries => {
       if (entries[0].isIntersecting && hasMore) {
@@ -67,141 +57,72 @@ export default function TrackFeedbackPage({ onReady }) {
       }
     });
     if (node) observer.current.observe(node);
-  }, [loading, loadingMore, hasMore, loadMore]);
+  }, [loading, loadingMore, error, hasMore, loadMore]);
 
   useEffect(() => {
     if (!loading) onReady?.();
   }, [loading, onReady]);
 
-  const toggleGroup = (groupId) => {
-    setExpandedGroups(prev => 
-      prev.includes(groupId) ? prev.filter(id => id !== groupId) : [...prev, groupId]
-    );
-  };
-
   return (
-    <div className={styles.trackContainer}>
-      {/* LEFT ASIDE */}
-      <aside className={styles.leftAside}>
-        <div className={styles.leftAsideContent}>
-          <div className={styles.asideIntro}>
-            <div className={styles.asideHeader}>
-              <div className={styles.iconWrap}>
-                <IconTrack size={20} />
-              </div>
-              <h1>Track</h1>
-            </div>
-            <p className={styles.asideSubtitle}>
-              Your civic progress in real-time.
-            </p>
-          </div>
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <h1>Track</h1>
+        <p>Follow your posts from review to resolution.</p>
+      </header>
 
-          <nav className={styles.statusNav}>
-            <div className={styles.navList}>
-              {STATUS_GROUPS.map((group) => {
-                const isExpanded = expandedGroups.includes(group.id);
-                const hasSub = !!group.subStatuses;
-                const isActive = activeStatus === group.status || (hasSub && group.subStatuses.some(s => s.status === activeStatus));
+      <div className={styles.filterBar}>
+        <SegmentedControl
+          label="Status"
+          items={FILTERS.map((item) => ({ ...item, count: loading ? null : counts[item.value] ?? 0 }))}
+          value={activeStatus}
+          onChange={setActiveStatus}
+        />
+      </div>
 
-                return (
-                  <div key={group.id} className={styles.navGroup}>
-                    <button 
-                      className={`
-                        ${styles.navItem} 
-                        ${isActive ? styles.navItemActive : ''} 
-                        ${styles['status_' + group.id]}
-                      `}
-                      onClick={() => {
-                        if (hasSub) toggleGroup(group.id);
-                        else setActiveStatus(group.status);
-                      }}
-                    >
-                      <div className={styles.navItemContent}>
-                        <group.icon 
-                          size={20} 
-                          weight={isActive ? "duotone" : "regular"} 
-                        />
-                        <span>{group.label}</span>
-                      </div>
-                      {hasSub && (
-                        isExpanded ? <IconDropdown size={16} /> : <IconDisclosure size={16} />
-                      )}
-                    </button>
+      {loading && posts.length === 0 && (
+        <>
+          <FeedCardSkeleton />
+          <FeedCardSkeleton />
+        </>
+      )}
 
-                    {hasSub && isExpanded && (
-                      <div className={styles.subList}>
-                        {group.subStatuses.map(sub => {
-                          const isSubActive = activeStatus === sub.status;
-                          return (
-                            <button
-                              key={sub.id}
-                              className={`
-                                ${styles.subItem} 
-                                ${isSubActive ? styles.subItemActive : ''}
-                                ${styles['sub_' + sub.id]}
-                              `}
-                              onClick={() => setActiveStatus(sub.status)}
-                            >
-                              <div className={styles.dot} />
-                              <span>{sub.label}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
-          </nav>
+      {!loading && error && posts.length === 0 && (
+        <ErrorState title="Couldn't load your posts." onRetry={refresh} />
+      )}
+
+      {!loading && !error && filteredPosts.length === 0 && (
+        posts.length === 0 ? (
+          <EmptyState
+            icon={IconTrack}
+            title="Nothing to track yet"
+            message="Posts you write show up here, so you can follow each one to Resolved."
+            action={<Button variant="primary" onClick={() => openWrite?.()}>Write a post</Button>}
+          />
+        ) : (
+          <EmptyState
+            icon={IconTrack}
+            title={`No posts ${activeLabel}`}
+            message="Choose another status to see the rest."
+          />
+        )
+      )}
+
+      {filteredPosts.map((post, index) => (
+        <FeedCard
+          key={post.id}
+          post={post}
+          ref={index === filteredPosts.length - 5 ? triggerRef : undefined}
+        />
+      ))}
+
+      {loadingMore && <FeedCardSkeleton />}
+
+      {error && posts.length > 0 && !loadingMore && (
+        <div className={styles.loadMore} role="alert">
+          <p>Couldn't load more posts.</p>
+          <Button variant="secondary" onClick={loadMore}>Load more</Button>
         </div>
-      </aside>
-
-      {/* RIGHT CONTENT (FEED) */}
-      <main className={styles.feedContent}>
-          {loading && posts.length === 0 && (
-            <div className={styles.skeletons}>
-              <FeedCardSkeleton />
-              <FeedCardSkeleton />
-            </div>
-          )}
-
-          {!loading && error && (
-            <div className={styles.zeroState}>
-              <h3 className={styles.zeroTitle}>Couldn't load your posts</h3>
-              <p className={styles.zeroText}>Check your connection and try again.</p>
-              <Button variant="primary" onClick={refresh}>Try again</Button>
-            </div>
-          )}
-
-          {!loading && !error && filteredPosts.length === 0 && (
-            <div className={styles.zeroState}>
-              <h3 className={styles.zeroTitle}>
-                {activeStatus === 'under_review'
-                  ? 'No feedbacks under review'
-                  : `No ${STATUS_LABEL[activeStatus] ?? activeStatus} feedbacks`}
-              </h3>
-              <p className={styles.zeroText}>Try selecting another status or check back later.</p>
-            </div>
-          )}
-
-          {filteredPosts.map((post, index) => {
-            const isTrigger = index === posts.length - 5;
-            return (
-              <FeedCard 
-                key={post.id} 
-                post={post} 
-                ref={isTrigger ? triggerRef : undefined}
-              />
-            );
-          })}
-
-          {loadingMore && (
-            <div className={styles.loadingMore}>
-              <FeedCardSkeleton />
-            </div>
-          )}
-      </main>
+      )}
     </div>
   );
 }

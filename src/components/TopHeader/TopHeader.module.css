@@ -1,5 +1,5 @@
 .header {
-  background: #ffffff;
+  background: var(--surface);
   border-bottom: 1px solid var(--ui-border);
 }
 
@@ -78,12 +78,7 @@
 }
 
 .navItemActive::after {
-  background: var(--ui-accent);
-}
-
-.navMenu {
-  min-width: 160px;
-  width: 160px;
+  background: var(--brand-fill);
 }
 
 .right {
@@ -116,15 +111,15 @@
   height: 36px;
   padding: 0;
   border-radius: var(--radius-full);
-  background: #ffffff;
-  border: 1px solid color-mix(in srgb, var(--ui-accent) 34%, white);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--ui-accent) 34%, var(--surface));
   color: var(--ui-accent);
   box-shadow: none;
   transition: background 0.2s;
 }
 
 .notificationButton:hover {
-  background: color-mix(in srgb, var(--ui-accent) 8%, white);
+  background: color-mix(in srgb, var(--ui-accent) 8%, var(--surface));
 }
 
 .notificationDot {
@@ -138,7 +133,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--ui-accent);
+  background: var(--brand-fill);
   border: 2px solid var(--ui-surface);
   color: var(--ui-accent-foreground);
   font-size: 10px;
@@ -198,7 +193,7 @@
 }
 
 .notificationTabActive::after {
-  background: var(--ui-accent);
+  background: var(--brand-fill);
 }
 
 
@@ -265,7 +260,7 @@
   height: 8px;
   margin-top: 10px;
   border-radius: var(--radius-full);
-  background: var(--ui-accent);
+  background: var(--brand-fill);
 }
 
 .notificationEmpty {

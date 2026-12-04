@@ -5,7 +5,7 @@ import ProfilePage from '../../../src/views/ProfilePage/ProfilePage.jsx';
 
 export default function PublicProfileRoute() {
   return (
-    <CitizenLayoutShell routeKey="profile" hideAside backgroundless plainShell>
+    <CitizenLayoutShell routeKey="profile" hideAside backgroundless>
       {({ navigate }) => (
         <ProfilePage setPage={navigate} />
       )}

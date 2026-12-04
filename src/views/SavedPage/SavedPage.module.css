@@ -13,7 +13,7 @@
   padding: 0 12px;
   border-radius: 999px;
   border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--surface);
   color: var(--text-3);
 }
 
@@ -29,7 +29,7 @@
 .mobileAside {
   padding: 18px 24px 32px;
   border-top: 1px solid var(--border);
-  background: rgba(248, 251, 255, 0.65);
+  background: var(--surface-sunken);
 }
 
 @media (max-width: 760px) {

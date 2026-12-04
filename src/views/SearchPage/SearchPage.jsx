@@ -1,16 +1,21 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useSearchParams } from 'next/navigation';
-import { IconCategory, IconComplaint, IconDisclosure, IconDiscuss, IconDropdown, IconFilter, IconPeople, IconResolved, IconSearch, IconVerified, IconYou } from '@/components/ui/icons.js';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { IconCategory, IconClose, IconComplaint, IconFilter, IconResolved, IconSearch, IconVerified, IconYou } from '@/components/ui/icons.js';
 import FeedCard from '../../components/FeedCard/FeedCard.jsx';
 import FeedCardSkeleton from '../../components/FeedCard/FeedCardSkeleton.jsx';
-import { useSearch } from '@core/hooks/useSearch.js';
+import Avatar from '../../components/ui/Avatar.jsx';
+import Button from '../../components/ui/Button.jsx';
+import EmptyState from '../../components/ui/EmptyState.jsx';
 import ErrorState from '../../components/ui/ErrorState.jsx';
+import Popover from '../../components/ui/Popover.jsx';
+import SegmentedControl from '../../components/ui/SegmentedControl.jsx';
+import SearchFilterSelect from '../../components/ui/SearchFilterSelect.jsx';
+import { useSearch } from '@core/hooks/useSearch.js';
 import { useAuth } from '@core/context/AuthContext.jsx';
+import { useApp } from '@core/context/AppContext.jsx';
 import { supabase } from '@core/lib/supabase.js';
 import { mapPosts } from '@core/utils/postMapper.js';
 import { SERVICE_CATEGORIES } from '../../constants/index.js';
-import SearchFilterSelect from '../../components/ui/SearchFilterSelect.jsx';
 import DateRangePicker from './DateRangePicker.jsx';
 import styles from './SearchPage.module.css';
 
@@ -26,17 +31,30 @@ const TYPE_OPTIONS = [
 ];
 const VERIFICATION_OPTIONS = [
   { value: 'all', label: 'All verifications' },
-  { value: 'under_review', label: 'Under Review' },
+  { value: 'under_review', label: 'Under review' },
   { value: 'verified', label: 'Verified' },
   { value: 'dismissed', label: 'Dismissed' },
 ];
 const RESOLUTION_OPTIONS = [
   { value: 'all', label: 'All resolutions' },
-  { value: 'in_progress', label: 'In Progress' },
-  { value: 'on_hold', label: 'On Hold' },
+  { value: 'in_progress', label: 'In progress' },
+  { value: 'on_hold', label: 'On hold' },
   { value: 'resolved', label: 'Resolved' },
 ];
-const SERVICE_CATEGORY_OPTIONS = SERVICE_CATEGORIES.map(c => ({ value: c, label: c }));
+const CATEGORY_OPTIONS = [{ value: 'all', label: 'All categories' }, ...SERVICE_CATEGORIES.map((c) => ({ value: c, label: c }))];
+const SCOPES = [
+  { value: 'feedback', label: 'Posts' },
+  { value: 'citizen', label: 'People' },
+];
+
+const EMPTY_FILTERS = {
+  dateRange: { start: null, end: null },
+  from: 'anyone',
+  type: 'all',
+  verification: 'all',
+  resolution: 'all',
+  category: 'all',
+};
 
 // Format a Date as YYYY-MM-DD using local time (avoids UTC-shift off-by-one)
 function toLocalDateStr(date) {
@@ -61,386 +79,171 @@ function buildSearchUrl(query, filters, tab) {
   return `/search${qs ? `?${qs}` : ''}`;
 }
 
-/* ─── FEED CONTENT ─────────────────────────────────────────────────────────── */
-export function SearchResultsFeed({ committed, activeTab, filters, results, loading, error, onRetry }) {
-  const router = useRouter();
-  const { session } = useAuth();
-  const currentUserId = session?.user?.id ?? null;
+const labelOf = (options, value) => options.find((option) => option.value === value)?.label ?? value;
 
-  // Fetch followed user IDs for "People you follow" filter
-  const [followedIds, setFollowedIds] = useState(null); // null = not yet fetched
-  useEffect(() => {
-    if (!currentUserId || !supabase) { setFollowedIds(null); return; }
-    supabase
-      .from('follows')
-      .select('following_id')
-      .eq('follower_id', currentUserId)
-      .then(({ data }) => setFollowedIds(new Set((data ?? []).map(r => r.following_id))));
-  }, [currentUserId]);
-
-  const [citizens, setCitizens] = useState([]);
-  const [busyCitizens, setBusyCitizens] = useState(false);
-
-  const filteredResults = useMemo(() => {
-    let list = results ?? [];
-
-    // ── type
-    if (filters.type !== 'all') list = list.filter(p => p.raw?.type === filters.type);
-
-    // ── verification  (maps to raw.status on complaints)
-    // DB status enum: under_review | in_progress | on_hold | resolved | dismissed
-    // UI verification options: under_review | verified | dismissed
-    // "verified" means the complaint has been actioned (status is in_progress / on_hold / resolved)
-    if (filters.verification !== 'all') {
-      list = list.filter(p => {
-        const st = p.raw?.status ?? null;
-        if (filters.verification === 'under_review') return st === 'under_review' || st === null;
-        if (filters.verification === 'dismissed')    return st === 'dismissed';
-        if (filters.verification === 'verified')     return st === 'in_progress' || st === 'on_hold' || st === 'resolved';
-        return true;
-      });
-    }
-
-    // ── resolution  (only meaningful when verification === 'verified')
-    if (filters.verification === 'verified' && filters.resolution !== 'all') {
-      list = list.filter(p => p.raw?.status === filters.resolution);
-    }
-
-    // ── category
-    if (filters.category !== 'all') list = list.filter(p => p.raw?.service === filters.category);
-
-    // ── date range
-    const { start, end } = filters.dateRange ?? {};
-    if (start) {
-      const s = new Date(start).setHours(0, 0, 0, 0);
-      list = list.filter(p => new Date(p.raw?.created_at ?? p.created_at).getTime() >= s);
-    }
-    if (end) {
-      const e = new Date(end).setHours(23, 59, 59, 999);
-      list = list.filter(p => new Date(p.raw?.created_at ?? p.created_at).getTime() <= e);
-    }
-
-    // ── from ("People you follow")  — only applied when follows have been fetched
-    if (filters.from === 'following' && followedIds !== null) {
-      list = list.filter(p => followedIds.has(p.userId ?? p.raw?.user_id));
-    }
-
-    return list;
-  }, [results, filters, followedIds]);
-
-  useEffect(() => {
-    if (activeTab === 'citizen' && committed) {
-      setBusyCitizens(true);
-      supabase
-        .from('profiles')
-        .select('id, username, avatar, following_count, followers_count, raises_count, resolved_count')
-        .ilike('username', `%${committed}%`)
-        .limit(20)
-        .then(({ data }) => { setCitizens(data ?? []); setBusyCitizens(false); });
-    }
-  }, [activeTab, committed]);
-
-  function goToProfile(username) {
-    window.dispatchEvent(new CustomEvent('citicontrol:trigger-loader'));
-    router.push(`/profile/${username}`);
+/** Active filters as removable chips (design-audit §12.18). Each chip knows how to clear itself. */
+function getActiveFilters(filters) {
+  const chips = [];
+  const { start, end } = filters.dateRange ?? {};
+  if (start && end) {
+    const fmt = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    chips.push({ key: 'date', label: `${fmt(start)} – ${fmt(end)}`, clear: { dateRange: { start: null, end: null } } });
   }
-
-  return (
-    <>
-      {/* ── FEEDBACK TAB ── */}
-      {loading && activeTab === 'feedback' && (
-        <><FeedCardSkeleton /><FeedCardSkeleton /><FeedCardSkeleton /></>
-      )}
-      {!loading && error && activeTab === 'feedback' && committed && (
-        <ErrorState title="Search didn't finish." onRetry={onRetry} />
-      )}
-      {!loading && !error && activeTab === 'feedback' && filteredResults.length === 0 && committed && (
-        <div className={styles.empty}>
-          <IconSearch size={32} />
-          <h3>No feedbacks found for "{committed}"</h3>
-          <p>Try broadening your filters or using different keywords.</p>
-        </div>
-      )}
-      {!committed && (
-        <div className={styles.empty}>
-          <IconSearch size={32} />
-          <h3>Search CitiSense</h3>
-          <p>Type a keyword above to find feedbacks or citizens.</p>
-        </div>
-      )}
-      {activeTab === 'feedback' && !loading && filteredResults.map(post => (
-        <FeedCard key={post.id} post={post} />
-      ))}
-
-      {/* ── CITIZEN TAB ── */}
-      {activeTab === 'citizen' && !busyCitizens && citizens.length === 0 && committed && (
-        <div className={styles.empty}>
-          <IconSearch size={32} />
-          <h3>No citizens found for "{committed}"</h3>
-          <p>Try broadening your filters or using different keywords.</p>
-        </div>
-      )}
-      {activeTab === 'citizen' && (
-        <div className={styles.citizenList}>
-          {busyCitizens && [0, 1, 2].map(i => <div key={i} className={styles.citizenCardSkel} />)}
-          {!busyCitizens && citizens.map(c => (
-            <div key={c.id} className={styles.citizenCard}>
-              {/* Avatar */}
-              <div className={styles.citizenAvatarWrap}>
-                {c.avatar?.startsWith('/avatars/') ? (
-                  <img src={c.avatar} alt={c.username} className={styles.citizenAvatarImg} />
-                ) : (
-                  <div className={styles.citizenAvatarInit}>{(c.username || 'C')[0].toUpperCase()}</div>
-                )}
-              </div>
-
-              {/* Username */}
-              <button
-                type="button"
-                className={styles.citizenUsername}
-                onClick={() => goToProfile(c.username)}
-              >
-                {c.username}
-              </button>
-
-              {/* Vertical divider */}
-              <div className={styles.citizenVDivider} />
-
-              {/* Stats */}
-              <div className={styles.citizenStats}>
-                {[
-                  { num: c.following_count ?? 0, label: 'Following' },
-                  { num: c.followers_count ?? 0, label: 'Followers' },
-                  { num: c.raises_count    ?? 0, label: 'Raises' },
-                  { num: c.resolved_count  ?? 0, label: 'Resolved' },
-                ].map(({ num, label }) => (
-                  <div key={label} className={styles.citizenStat}>
-                    <strong className={styles.citizenStatNum}>{num}</strong>
-                    <span className={styles.citizenStatLabel}>{label}</span>
-                  </div>
-                ))}
-              </div>
-
-              {/* Actions */}
-              <div className={styles.citizenActions}>
-                <button type="button" className={styles.citizenFollowBtn}>Follow</button>
-                <button type="button" className={styles.citizenBlockBtn}>Block</button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </>
-  );
+  if (filters.from !== 'anyone') chips.push({ key: 'from', label: labelOf(FROM_OPTIONS, filters.from), clear: { from: 'anyone' } });
+  if (filters.type !== 'all') {
+    chips.push({ key: 'type', label: labelOf(TYPE_OPTIONS, filters.type), clear: { type: 'all', verification: 'all', resolution: 'all' } });
+  }
+  if (filters.verification !== 'all') {
+    chips.push({ key: 'verification', label: labelOf(VERIFICATION_OPTIONS, filters.verification), clear: { verification: 'all', resolution: 'all' } });
+  }
+  if (filters.resolution !== 'all') chips.push({ key: 'resolution', label: labelOf(RESOLUTION_OPTIONS, filters.resolution), clear: { resolution: 'all' } });
+  if (filters.category !== 'all') chips.push({ key: 'category', label: filters.category, clear: { category: 'all' } });
+  return chips;
 }
 
-/* ─── ASIDE FILTERS ─────────────────────────────────────────────────────────── */
-export function SearchAsideFilters({ activeTab, filters }) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const currentQuery = searchParams.get('q') ?? '';
+function filterPosts(results, filters, followedIds) {
+  let list = results ?? [];
 
-  // Local date range state so picker stays responsive while user is picking
+  if (filters.type !== 'all') list = list.filter(p => p.raw?.type === filters.type);
+
+  // Verification maps to raw.status (under_review | in_progress | on_hold | resolved | dismissed);
+  // "verified" means the post has been actioned.
+  if (filters.verification !== 'all') {
+    list = list.filter(p => {
+      const st = p.raw?.status ?? null;
+      if (filters.verification === 'under_review') return st === 'under_review' || st === null;
+      if (filters.verification === 'dismissed') return st === 'dismissed';
+      if (filters.verification === 'verified') return st === 'in_progress' || st === 'on_hold' || st === 'resolved';
+      return true;
+    });
+  }
+
+  if (filters.verification === 'verified' && filters.resolution !== 'all') {
+    list = list.filter(p => p.raw?.status === filters.resolution);
+  }
+
+  if (filters.category !== 'all') list = list.filter(p => p.raw?.service === filters.category);
+
+  const { start, end } = filters.dateRange ?? {};
+  if (start) {
+    const s = new Date(start).setHours(0, 0, 0, 0);
+    list = list.filter(p => new Date(p.raw?.created_at ?? p.created_at).getTime() >= s);
+  }
+  if (end) {
+    const e = new Date(end).setHours(23, 59, 59, 999);
+    list = list.filter(p => new Date(p.raw?.created_at ?? p.created_at).getTime() <= e);
+  }
+
+  // "People you follow" applies once follows have been fetched.
+  if (filters.from === 'following' && followedIds !== null) {
+    list = list.filter(p => followedIds.has(p.userId ?? p.raw?.user_id));
+  }
+
+  return list;
+}
+
+function SearchFilters({ filters, onChange }) {
+  // Local range so the picker stays responsive while choosing the second date.
   const [localDateRange, setLocalDateRange] = useState(filters.dateRange ?? { start: null, end: null });
 
-  // Sync local date when URL-driven filters change
   useEffect(() => {
     setLocalDateRange(filters.dateRange ?? { start: null, end: null });
   }, [filters.dateRange?.start, filters.dateRange?.end]);
 
-  const [expandedGroups, setExpandedGroups] = useState([activeTab]);
-
-  // Sync expanded group when tab changes externally
-  useEffect(() => { setExpandedGroups([activeTab]); }, [activeTab]);
-
-  function navigate(nextFilters, nextTab) {
-    window.dispatchEvent(new CustomEvent('citicontrol:trigger-loader'));
-    router.push(buildSearchUrl(currentQuery, nextFilters, nextTab ?? activeTab));
-  }
-
-  function toggleGroup(groupId) {
-    setExpandedGroups([groupId]);
-    const next = { ...filters };
-
-    if (groupId === activeTab) {
-      // Re-clicking the active group → reset ALL its filters to defaults
-      if (groupId === 'feedback') {
-        next.from         = 'anyone';
-        next.type         = 'all';
-        next.verification = 'all';
-        next.resolution   = 'all';
-        next.category     = 'all';
-        next.dateRange    = { start: null, end: null };
-      } else if (groupId === 'citizen') {
-        next.citizenFrom  = 'anyone';
-      }
-    } else {
-      // Switching to a different group → reset THAT other group's filters
-      if (groupId === 'citizen') {
-        next.from         = 'anyone';
-        next.type         = 'all';
-        next.verification = 'all';
-        next.resolution   = 'all';
-        next.category     = 'all';
-        next.dateRange    = { start: null, end: null };
-      } else if (groupId === 'feedback') {
-        next.citizenFrom  = 'anyone';
-      }
-    }
-
-    navigate(next, groupId);
-  }
-
-  function onFilterChange(key, val) {
-    const next = { ...filters, [key]: val };
+  function set(key, val) {
+    const next = { [key]: val };
     if (key === 'type' && val !== 'complaint') {
       next.verification = 'all';
-      next.resolution   = 'all';
+      next.resolution = 'all';
     }
-    navigate(next, activeTab);
+    onChange(next);
   }
 
   function onDateChange(val) {
     setLocalDateRange(val);
-    // Navigate only when range is complete or cleared
-    if ((val.start && val.end) || (!val.start && !val.end)) {
-      onFilterChange('dateRange', val);
-    }
+    if ((val.start && val.end) || (!val.start && !val.end)) set('dateRange', val);
   }
 
   return (
-    <div className={styles.asideSticky}>
-      <section className={styles.widget}>
-        <div className={styles.widgetTitle}>
-          <IconFilter size={20} />
-          <span>Filters</span>
-        </div>
-
-        {/* FEEDBACKS GROUP */}
-        <div className={styles.filterGroup}>
-          <button
-            className={`${styles.groupToggle} ${activeTab === 'feedback' ? styles.groupActive : ''}`}
-            onClick={() => toggleGroup('feedback')}
-          >
-            <div className={styles.groupLabel}>
-              <IconDiscuss size={20} weight={activeTab === 'feedback' ? 'regular' : 'regular'} />
-              <span>Feedbacks</span>
-            </div>
-            {expandedGroups.includes('feedback') ? <IconDropdown size={16} /> : <IconDisclosure size={16} />}
-          </button>
-
-          {expandedGroups.includes('feedback') && (
-            <div className={styles.groupContent}>
-              <DateRangePicker
-                value={localDateRange}
-                onChange={onDateChange}
-                placeholder="Date posted"
-              />
-              <SearchFilterSelect
-                value={filters.from}
-                onChange={val => onFilterChange('from', val)}
-                options={FROM_OPTIONS}
-                placeholder="Feedbacks from"
-                icon={IconYou}
-                fill variant="flat" emptyValue="anyone"
-              />
-              <SearchFilterSelect
-                value={filters.type}
-                onChange={val => onFilterChange('type', val)}
-                options={TYPE_OPTIONS}
-                placeholder="Feedback type"
-                icon={IconComplaint}
-                fill variant="flat"
-              />
-              {filters.type === 'complaint' && (
-                <SearchFilterSelect
-                  value={filters.verification}
-                  onChange={val => onFilterChange('verification', val)}
-                  options={VERIFICATION_OPTIONS}
-                  placeholder="Verification Status"
-                  icon={IconVerified}
-                  fill variant="flat"
-                />
-              )}
-              {filters.verification === 'verified' && (
-                <SearchFilterSelect
-                  value={filters.resolution}
-                  onChange={val => onFilterChange('resolution', val)}
-                  options={RESOLUTION_OPTIONS}
-                  placeholder="Resolution Status"
-                  icon={IconResolved}
-                  fill variant="flat"
-                />
-              )}
-              <SearchFilterSelect
-                value={filters.category}
-                onChange={val => onFilterChange('category', val)}
-                options={[{ value: 'all', label: 'All categories' }, ...SERVICE_CATEGORY_OPTIONS]}
-                placeholder="Service category"
-                icon={IconCategory}
-                fill variant="default"
-              />
-            </div>
-          )}
-        </div>
-
-        {/* CITIZENS GROUP */}
-        <div className={styles.filterGroup}>
-          <button
-            className={`${styles.groupToggle} ${activeTab === 'citizen' ? styles.groupActive : ''}`}
-            onClick={() => toggleGroup('citizen')}
-          >
-            <div className={styles.groupLabel}>
-              <IconPeople size={20} weight={activeTab === 'citizen' ? 'regular' : 'regular'} />
-              <span>Citizens</span>
-            </div>
-            {expandedGroups.includes('citizen') ? <IconDropdown size={16} /> : <IconDisclosure size={16} />}
-          </button>
-
-          {expandedGroups.includes('citizen') && (
-            <div className={styles.groupContent}>
-              <SearchFilterSelect
-                value={filters.citizenFrom}
-                onChange={val => onFilterChange('citizenFrom', val)}
-                options={FROM_OPTIONS}
-                placeholder="Search range"
-                icon={IconYou}
-                fill emptyValue="anyone" variant="flat"
-              />
-            </div>
-          )}
-        </div>
-      </section>
+    <div className={styles.filters}>
+      <DateRangePicker value={localDateRange} onChange={onDateChange} placeholder="Date posted" />
+      <SearchFilterSelect value={filters.from} onChange={val => set('from', val)} options={FROM_OPTIONS}
+        placeholder="Posts from" icon={IconYou} fill variant="flat" emptyValue="anyone" />
+      <SearchFilterSelect value={filters.type} onChange={val => set('type', val)} options={TYPE_OPTIONS}
+        placeholder="Type" icon={IconComplaint} fill variant="flat" />
+      {filters.type === 'complaint' && (
+        <SearchFilterSelect value={filters.verification} onChange={val => set('verification', val)} options={VERIFICATION_OPTIONS}
+          placeholder="Verification status" icon={IconVerified} fill variant="flat" />
+      )}
+      {filters.verification === 'verified' && (
+        <SearchFilterSelect value={filters.resolution} onChange={val => set('resolution', val)} options={RESOLUTION_OPTIONS}
+          placeholder="Resolution status" icon={IconResolved} fill variant="flat" />
+      )}
+      <SearchFilterSelect value={filters.category} onChange={val => set('category', val)} options={CATEGORY_OPTIONS}
+        placeholder="Service category" icon={IconCategory} fill />
     </div>
   );
 }
 
-/* ─── MAIN PAGE EXPORT ──────────────────────────────────────────────────────── */
-export default function SearchPage({ initialQuery = '', initialFilters, initialTab = 'feedback' }) {
-  const EMPTY_FILTERS = {
-    dateRange: { start: null, end: null },
-    from: 'anyone', type: 'all', verification: 'all',
-    resolution: 'all', category: 'all', citizenFrom: 'anyone',
-  };
+function PeopleResults({ query }) {
+  const router = useRouter();
+  const [people, setPeople] = useState([]);
+  const [busy, setBusy] = useState(false);
 
-  const [inputVal,  setInputVal] = useState(initialQuery);
-  const [committed, setCommit]   = useState(initialQuery);
-  const [activeTab, setActiveTab] = useState(initialTab);
-  const [filters,   setFilters]   = useState(initialFilters ?? EMPTY_FILTERS);
+  useEffect(() => {
+    if (!query || !supabase) { setPeople([]); return; }
+    setBusy(true);
+    supabase
+      .from('profiles')
+      .select('id, username, avatar, followers_count, raises_count, resolved_count')
+      .ilike('username', `%${query}%`)
+      .limit(20)
+      .then(({ data }) => { setPeople(data ?? []); setBusy(false); });
+  }, [query]);
+
+  if (busy) return <FeedCardSkeleton />;
+  if (people.length === 0) {
+    return <EmptyState icon={IconSearch} title={`No people found for “${query}”`} message="Check the spelling, or search for posts instead." />;
+  }
+
+  return (
+    <ul className={styles.people}>
+      {people.map((person) => (
+        <li key={person.id}>
+          <button
+            type="button"
+            className={styles.person}
+            onClick={() => {
+              window.dispatchEvent(new CustomEvent('citicontrol:trigger-loader'));
+              router.push(`/profile/${person.username}`);
+            }}
+          >
+            <Avatar size="md" name={person.username} src={person.avatar?.startsWith('/avatars/') ? person.avatar : null} decorative />
+            <span className={styles.personText}>
+              <span className={styles.personName}>{person.username}</span>
+              <span className={styles.personMeta}>
+                {person.followers_count ?? 0} followers · {person.raises_count ?? 0} raises · {person.resolved_count ?? 0} resolved
+              </span>
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default function SearchPage({ initialQuery = '', initialFilters, initialTab = 'feedback' }) {
+  const router = useRouter();
   const searchParams = useSearchParams();
+  const { session } = useAuth();
+  const { openWrite } = useApp() ?? {};
+  const committed = initialQuery;
+  const activeTab = initialTab;
+  const filters = initialFilters ?? EMPTY_FILTERS;
   const isTopicMode = searchParams.get('topic') === '1';
   const [topicResults, setTopicResults] = useState(null);
-
-  // Sync when URL params change (new search from TopHeader or filter navigation)
-  useEffect(() => { setInputVal(initialQuery); setCommit(initialQuery); }, [initialQuery]);
-  useEffect(() => { setActiveTab(initialTab); }, [initialTab]);
-  useEffect(() => {
-    if (initialFilters) setFilters(initialFilters);
-  }, [
-    initialFilters?.type, initialFilters?.from, initialFilters?.category,
-    initialFilters?.verification, initialFilters?.resolution,
-    initialFilters?.dateRange?.start, initialFilters?.dateRange?.end,
-  ]);
+  const [followedIds, setFollowedIds] = useState(null); // null = not fetched yet
+  const currentUserId = session?.user?.id ?? null;
 
   useEffect(() => {
     if (!isTopicMode) { setTopicResults(null); return; }
@@ -453,28 +256,103 @@ export default function SearchPage({ initialQuery = '', initialFilters, initialT
     }
   }, [isTopicMode, committed]);
 
-  const { results: searchResults, loading, error: searchError, retry } = useSearch(isTopicMode ? '' : committed);
-  const results = isTopicMode ? (topicResults ?? []) : searchResults;
+  useEffect(() => {
+    if (!currentUserId || !supabase) { setFollowedIds(null); return; }
+    supabase
+      .from('follows')
+      .select('following_id')
+      .eq('follower_id', currentUserId)
+      .then(({ data }) => setFollowedIds(new Set((data ?? []).map(r => r.following_id))));
+  }, [currentUserId]);
 
-  return {
-    feed: (
-      <div className={styles.mainFeedArea}>
-        <SearchResultsFeed
-          committed={committed}
-          activeTab={activeTab}
-          filters={filters}
-          results={results}
-          loading={isTopicMode ? false : loading}
-          error={isTopicMode ? null : searchError}
-          onRetry={retry}
-        />
+  const { results: searchResults, loading: searchLoading, error: searchError, retry } = useSearch(isTopicMode ? '' : committed);
+  const loading = isTopicMode ? false : searchLoading;
+  const error = isTopicMode ? null : searchError;
+  const results = useMemo(
+    () => filterPosts(isTopicMode ? (topicResults ?? []) : searchResults, filters, followedIds),
+    [isTopicMode, topicResults, searchResults, filters, followedIds],
+  );
+  const activeFilters = getActiveFilters(filters);
+
+  function navigate(nextFilters, nextTab = activeTab) {
+    window.dispatchEvent(new CustomEvent('citicontrol:trigger-loader'));
+    router.push(buildSearchUrl(committed, nextFilters, nextTab));
+  }
+
+  if (!committed) {
+    return (
+      <div className={styles.page}>
+        <h1 className={styles.title}>Search</h1>
+        <EmptyState icon={IconSearch} title="Search CitiSense" message="Type in the search field to find posts and people." />
       </div>
-    ),
-    aside: (
-      <SearchAsideFilters
-        activeTab={activeTab}
-        filters={filters}
-      />
-    ),
-  };
+    );
+  }
+
+  return (
+    <div className={styles.page}>
+      <h1 className={styles.title}>Results for “{committed}”</h1>
+
+      <div className={styles.toolbar}>
+        <SegmentedControl
+          label="Search in"
+          items={SCOPES}
+          value={activeTab}
+          onChange={(tab) => navigate(EMPTY_FILTERS, tab)}
+        />
+        {activeTab === 'feedback' ? (
+          <Popover
+            align="end"
+            panelClassName={styles.filterPanel}
+            trigger={(
+              <Button variant="secondary">
+                <IconFilter size={16} aria-hidden="true" />
+                Filters{activeFilters.length > 0 ? ` (${activeFilters.length})` : ''}
+              </Button>
+            )}
+          >
+            <SearchFilters filters={filters} onChange={(change) => navigate({ ...filters, ...change })} />
+          </Popover>
+        ) : null}
+      </div>
+
+      {activeTab === 'feedback' && activeFilters.length > 0 ? (
+        <ul className={styles.chips} aria-label="Active filters">
+          {activeFilters.map((chip) => (
+            <li key={chip.key}>
+              <button
+                type="button"
+                className={styles.chip}
+                aria-label={`Remove filter: ${chip.label}`}
+                onClick={() => navigate({ ...filters, ...chip.clear })}
+              >
+                {chip.label}
+                <IconClose size={16} aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      {activeTab === 'citizen' ? <PeopleResults query={committed} /> : (
+        <>
+          {loading ? <><FeedCardSkeleton /><FeedCardSkeleton /></> : null}
+          {!loading && error ? <ErrorState title="Search didn't finish." onRetry={retry} /> : null}
+          {!loading && !error ? (
+            <p className={styles.count} role="status">
+              {results.length} {results.length === 1 ? 'post' : 'posts'} for “{committed}”
+            </p>
+          ) : null}
+          {!loading && !error && results.length === 0 ? (
+            <EmptyState
+              icon={IconSearch}
+              title="Nobody has raised this yet"
+              message={activeFilters.length > 0 ? 'Remove a filter, or try other words.' : 'Try other words, or be the first to post about it.'}
+              action={<Button variant="primary" onClick={() => openWrite?.()}>Post about it</Button>}
+            />
+          ) : null}
+          {!loading && results.map((post) => <FeedCard key={post.id} post={post} highlight={committed} />)}
+        </>
+      )}
+    </div>
+  );
 }

@@ -1,26 +1,24 @@
 .page {
   min-height: 100%;
-  background:
-    radial-gradient(circle at 12% 0%, rgba(24, 71, 240, 0.05), transparent 34%),
-    #fff;
 }
 
 .stickyBar {
-  position: sticky;
-  top: 0;
-  background: rgba(255, 255, 255, 0.92);
-  border-bottom: 1px solid var(--border);
-  z-index: 20;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: var(--space-6) 0 0;
 }
 
 .pageTitle {
-  font-size: 24px;
-  font-weight: 950;
-  min-height: 72px;
-  display: flex;
-  align-items: center;
-  padding: 0 24px;
-  letter-spacing: 0;
+  margin: 0;
+  color: var(--ink-1);
+  font: var(--text-title-1);
+}
+
+/* Read-only documents: one column, 680 px. */
+.reading {
+  max-width: 680px;
+  margin: 0 auto;
+  padding-bottom: var(--space-12);
 }
 
 .body {
@@ -36,7 +34,7 @@
 .form {
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
-  background: rgba(255, 255, 255, 0.96);
+  background: var(--surface);
   box-shadow: var(--shadow-xs);
 }
 
@@ -57,8 +55,8 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--brand);
-  background: rgba(24, 71, 240, 0.1);
-  border: 1px solid rgba(24, 71, 240, 0.16);
+  background: var(--brand-tint);
+  border: 1px solid color-mix(in srgb, var(--brand) 16%, transparent);
   border-radius: 999px;
   padding: 6px 10px;
   line-height: 1;
@@ -76,10 +74,10 @@
   align-items: center;
   justify-content: center;
   margin-top: 10px;
-  color: #fff;
+  color: var(--on-brand);
   font-size: 24px;
   font-weight: 950;
-  background: linear-gradient(135deg, var(--brand), var(--brand-2));
+  background: linear-gradient(135deg, var(--brand-fill), var(--brand-fill-strong));
   box-shadow: 0 14px 30px rgba(15, 23, 42, 0.16);
 }
 
@@ -113,8 +111,8 @@
   gap: 12px;
   padding: 12px;
   border-radius: var(--radius-lg);
-  background: rgba(24, 71, 240, 0.04);
-  border: 1px solid rgba(24, 71, 240, 0.08);
+  background: var(--brand-tint);
+  border: 1px solid color-mix(in srgb, var(--brand) 8%, transparent);
 }
 
 .stepNo {
@@ -134,32 +132,31 @@
   line-height: 1.35;
 }
 
-.policyBox {
-  max-height: 340px;
-  overflow-y: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 16px;
-  background: var(--surface);
+/* Policy text reads as a page, not a scroll box inside one. */
+.policy {
+  color: var(--ink-2);
+  font: var(--text-body);
 }
 
-.policyBox h2 {
-  margin: 0 0 8px;
-  font-size: 15px;
-  font-weight: 950;
-  color: var(--text);
+.policy h2 {
+  margin: var(--space-6) 0 var(--space-2);
+  color: var(--ink-1);
+  font: var(--text-title-2);
 }
 
-.policyBox h2:not(:first-child) {
-  margin-top: 18px;
+.policy h3 {
+  margin: var(--space-4) 0 var(--space-1);
+  color: var(--ink-1);
+  font: var(--text-title-3);
 }
 
-.policyBox p {
-  margin: 0 0 10px;
-  font-size: 13px;
-  font-weight: 650;
-  line-height: 1.55;
-  color: var(--text-2);
+.policy p {
+  margin: 0 0 var(--space-2);
+}
+
+.updated {
+  color: var(--ink-3);
+  font: var(--text-meta);
 }
 
 .agreeRow {
@@ -169,7 +166,7 @@
   padding: 14px;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: #f8fbff;
+  background: var(--surface);
   color: var(--text);
   font-size: 13px;
   font-weight: 900;
@@ -187,7 +184,7 @@
   padding: 10px 12px;
   border-radius: var(--radius-lg);
   background: var(--red-light);
-  border: 1px solid rgba(220, 38, 38, 0.14);
+  border: 1px solid color-mix(in srgb, var(--danger) 14%, transparent);
   color: var(--red);
   font-size: 13px;
   font-weight: 800;
@@ -195,14 +192,14 @@
 }
 
 .submitBtn {
-  background: linear-gradient(135deg, var(--brand), var(--brand-2));
-  color: #fff;
+  background: linear-gradient(135deg, var(--brand-fill), var(--brand-fill-strong));
+  color: var(--on-brand);
   border-radius: 16px;
   padding: 14px;
   font-size: 15px;
   font-weight: 950;
   width: 100%;
-  box-shadow: 0 14px 28px rgba(24, 71, 240, 0.22);
+  box-shadow: 0 14px 28px color-mix(in srgb, var(--brand) 22%, transparent);
 }
 
 .submitBtn:disabled {
@@ -213,7 +210,7 @@
 
 .submitBtn:not(:disabled):hover {
   transform: translateY(-1px);
-  box-shadow: 0 18px 36px rgba(24, 71, 240, 0.28);
+  box-shadow: 0 18px 36px color-mix(in srgb, var(--brand) 28%, transparent);
 }
 
 @media (max-width: 760px) {

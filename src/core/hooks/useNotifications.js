@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '@core/lib/supabase.js';
 import { withTimeout } from '@core/utils/withTimeout.js';
+import { demoFlag } from '@core/lib/demoMode.js';
 import { formatTime } from '@core/utils/format.js';
 import { notificationItems as demoNotificationItems } from '../../data/notifications.js';
 
@@ -18,7 +19,7 @@ function bucketFor(isoString) {
   const today = startOfDay(now).getTime();
   const diffDays = Math.floor((today - createdDay) / 86_400_000);
   if (diffDays <= 0) return 'Today';
-  if (diffDays <= 6) return 'This Week';
+  if (diffDays <= 6) return 'This week';
   return 'Earlier';
 }
 
@@ -110,12 +111,26 @@ async function fetchNotificationRows(userId, limit = 60) {
   return { data: [], error: null };
 }
 
+function demoRows() {
+  return demoNotificationItems.map((item) => ({
+    ...item,
+    created_at: new Date().toISOString(),
+    read_at: item.unread ? null : new Date().toISOString(),
+  }));
+}
+
 export function useNotifications({ userId, limit = 60 } = {}) {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   const refresh = useCallback(async () => {
+    if (!supabase && demoFlag('data') && userId?.startsWith('demo-')) {
+      setRows(demoRows());
+      setError(null);
+      setLoading(false);
+      return;
+    }
     if (!supabase) {
       setRows([]);
       setError(new Error('The notification service is not configured.'));
@@ -131,11 +146,7 @@ export function useNotifications({ userId, limit = 60 } = {}) {
 
       // Demo users: keep the existing mocked experience.
       if (finalUserId?.startsWith('demo-')) {
-        setRows(demoNotificationItems.map((item) => ({
-          ...item,
-          created_at: new Date().toISOString(),
-          read_at: item.unread ? null : new Date().toISOString(),
-        })));
+        setRows(demoRows());
         setLoading(false);
         return;
       }

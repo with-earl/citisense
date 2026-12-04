@@ -6,12 +6,12 @@
   margin: 0;
   position: relative;
   isolation: isolate;
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .introOuter {
   flex-shrink: 0;
-  background: #ffffff;
+  background: var(--surface);
   width: 100%;
   border-bottom: 1px solid var(--ui-border);
   position: relative;
@@ -133,7 +133,7 @@
 
 .avatarOptionSelected {
   transform: scale(1.05);
-  border-color: #fff;
+  border-color: var(--surface);
   box-shadow: 0 0 0 3px var(--brand);
 }
 
@@ -191,9 +191,9 @@
   gap: 8px;
   padding: 8px 12px;
   border-radius: 8px;
-  border: 1px solid rgba(217, 119, 6, 0.2);
+  border: 1px solid color-mix(in srgb, var(--status-hold) 20%, transparent);
   background: var(--yellow-light);
-  color: #92400e;
+  color: var(--status-hold);
   font-size: 12px;
   font-weight: 800;
   white-space: nowrap;
@@ -231,8 +231,8 @@
   height: 38px;
   padding-inline: 24px;
   border-radius: 8px;
-  background: var(--brand);
-  color: #fff;
+  background: var(--brand-fill);
+  color: var(--on-brand);
   font-size: 14px;
   font-weight: 700;
   display: flex;
@@ -248,7 +248,7 @@
 }
 
 .submitBtn:not(:disabled):hover {
-  background: var(--brand-2);
+  background: var(--brand-fill-strong);
 }
 
 @media (max-width: 1000px) {

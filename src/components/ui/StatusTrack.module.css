@@ -71,6 +71,10 @@
   border: 1.5px solid var(--line-strong);
   border-radius: var(--radius-full);
   background: var(--surface);
+  /* A status change fills the track step by step (--i is the dot's index). */
+  transition:
+    background-color var(--dur-enter) var(--ease-out) calc(var(--i, 0) * 80ms),
+    border-color var(--dur-enter) var(--ease-out) calc(var(--i, 0) * 80ms);
 }
 
 .dot + .dot {
@@ -79,6 +83,7 @@
 
 .dot + .dot::before {
   content: '';
+  transition: background-color var(--dur-enter) var(--ease-out) calc(var(--i, 0) * 80ms - 40ms);
   position: absolute;
   top: 50%;
   right: calc(100% + 1.5px);

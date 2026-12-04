@@ -6,7 +6,7 @@
   overflow: hidden;
   border-radius: var(--radius-lg);
   border: 1px solid var(--ui-border);
-  background: #f3f6fa;
+  background: var(--surface-sunken);
 }
 
 .layout1 {
@@ -33,14 +33,13 @@
   display: block;
   overflow: hidden;
   aspect-ratio: 1 / 1;
-  background: #f3f6fa;
+  background: var(--surface-sunken);
 }
 
 .blurBg {
   position: absolute;
   inset: 0;
-  background-size: cover;
-  background-position: center;
+  object-fit: cover;
   filter: blur(120px) saturate(0.85) brightness(1.12);
   opacity: 0.18;
   z-index: 0;
@@ -92,7 +91,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: rgba(29, 78, 216, 0.42);
+  background: color-mix(in srgb, var(--brand) 42%, transparent);
   z-index: 2;
 }
 
@@ -129,7 +128,7 @@
 }
 
 .removeBtn:hover {
-  border-color: color-mix(in srgb, var(--red) 54%, white);
+  border-color: color-mix(in srgb, var(--red) 54%, var(--surface));
   background: var(--red-light);
   color: var(--red);
 }
@@ -142,7 +141,7 @@
   overflow: hidden;
   border-radius: var(--radius-lg);
   border: 1px solid var(--ui-border);
-  background: #f3f6fa;
+  background: var(--surface-sunken);
 }
 
 .carousel:focus-visible {
@@ -176,7 +175,7 @@
 }
 
 .carouselControl:hover {
-  background: rgba(15, 23, 42, 0.08);
+  background: var(--scrim);
 }
 
 .carouselPrevious {
@@ -203,7 +202,7 @@
   justify-content: center;
   border: 0;
   background: transparent;
-  color: #ffffff;
+  color: var(--on-brand);
   box-shadow: none;
   opacity: 0;
   transition: opacity 140ms var(--ease-out), color 140ms var(--ease-out);
@@ -250,7 +249,7 @@
 }
 
 .carouselDotActive {
-  background: #ffffff;
+  background: var(--surface);
 }
 .playOverlay {
   position: absolute;
@@ -262,13 +261,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(15, 23, 42, 0.12);
+  background: var(--scrim);
   cursor: pointer;
   transition: background 0.2s;
 }
 
 .playOverlay:hover {
-  background: rgba(15, 23, 42, 0.24);
+  background: var(--scrim);
 }
 
 .playButton {
@@ -278,7 +277,7 @@
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--surface);
   color: var(--ui-accent);
   box-shadow: 0 4px 20px rgba(15, 23, 42, 0.2);
   transform: scale(0.95);
@@ -287,7 +286,7 @@
 
 .playOverlay:hover .playButton {
   transform: scale(1);
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .expandBtn {
@@ -300,8 +299,8 @@
   gap: 6px;
   padding: 6px 12px;
   border-radius: 8px;
-  background: rgba(15, 23, 42, 0.85);
-  color: #fff;
+  background: var(--scrim);
+  color: var(--on-brand);
   font-size: 12px;
   font-weight: 700;
   border: 1px solid rgba(255, 255, 255, 0.15);
@@ -310,7 +309,7 @@
 }
 
 .expandBtn:hover {
-  background: #0f172a;
+  background: var(--ink-1);
   transform: scale(1.05);
 }
 

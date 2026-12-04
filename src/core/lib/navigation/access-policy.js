@@ -26,7 +26,7 @@ function normalizePathname(pathname) {
 // App routes that need an account. Checked before the public patterns, so
 // reserved names like /profile/settings are never treated as a username.
 const MEMBER_ONLY_PATTERNS = [
-  /^\/(?:feedbox|lgu|city|track|write|notifications|search|saved|drafts|for-later|settings|support|setup)$/,
+  /^\/(?:explore|lgu|city|track|write|notifications|search|saved|drafts|for-later|settings|support|setup)$/,
   /^\/feed\/(?!for-you$|forYou$)[^/]+$/,
   /^\/home\/[^/]+$/,
   /^\/profile(?:\/(?:timeline|activity-log|edit|drafts|saved|settings|support|for-later))?$/,

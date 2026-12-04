@@ -7,6 +7,7 @@ import ErrorBoundary from '../src/components/ErrorBoundary.jsx';
 import ToastContainer from '../src/components/Toast/Toast.jsx';
 
 import ScrollToTop from '../src/components/ScrollToTop/ScrollToTop.jsx';
+import { THEME_BOOT_SCRIPT } from '../src/core/lib/theme.js';
 
 // Public Sans (built for public-service UIs), self-hosted so builds never depend
 // on downloading fonts. Only 400-700 are loaded, so any leftover heavier weight
@@ -27,7 +28,11 @@ export const metadata = {
     default: 'CitiSense',
     template: '%s · CitiSense',
   },
-  description: 'Civic voice platform',
+  description: 'See what Urdaneta is raising. Post what you see, raise what matters, and track it to Resolved.',
+  // Sharing previews need absolute URLs (design-audit §12.9).
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
+  openGraph: { siteName: 'CitiSense', locale: 'en_PH', type: 'website' },
+  twitter: { card: 'summary_large_image' },
 };
 
 // viewport-fit=cover makes env(safe-area-inset-*) work for the fixed mobile bars.
@@ -35,12 +40,20 @@ export const viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#ffffff',
+  // Browser bar matches the header in each theme (design-audit §12.10).
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#111827' },
+  ],
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={publicSans.variable} suppressHydrationWarning>
+      <head>
+        {/* Static script: sets the theme before first paint, so there is no light flash. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+      </head>
       <body suppressHydrationWarning>
         <Script id="remove-extension-hydration-noise" strategy="beforeInteractive">
           {`

@@ -30,7 +30,6 @@ export default function HomePage() {
       routeKey="feed"
       backgroundless
       topAlignContent
-      secondHeader={{ value: 'forYou', isUrlBased: true }}
     >
       <FeedPage />
     </CitizenLayoutShell>

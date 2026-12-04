@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '@core/lib/supabase.js';
 import { withTimeout } from '@core/utils/withTimeout.js';
 import { formatTime, getInitials } from '@core/utils/format.js';
+import { demoFlag } from '@core/lib/demoMode.js';
+import { listDemoDiscussions } from '@core/services/demoPosts.js';
 
 function mapDiscussion(row) {
   const profile = row?.profiles ?? {};
@@ -80,6 +82,11 @@ export function useDiscussions(postId, refreshKey = 0) {
   useEffect(() => {
     let mounted = true;
     if (!postId) { setLoading(false); return; }
+    if (!supabase && demoFlag('data')) {
+      setRows(listDemoDiscussions(postId));
+      setLoading(false);
+      return;
+    }
     if (!supabase) {
       setError(new Error('The discussion service is not configured.'));
       setLoading(false);

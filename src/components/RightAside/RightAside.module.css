@@ -66,14 +66,11 @@
   margin-bottom: 14px;
   padding: 20px;
   border-radius: var(--radius-lg);
-  border: 1px solid rgba(191, 219, 254, 0.72);
+  border: 1px solid var(--line);
   background:
-    radial-gradient(circle at 12% 0%, rgba(24, 71, 240, 0.16), transparent 30%),
-    radial-gradient(circle at 100% 8%, rgba(14, 165, 233, 0.14), transparent 28%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(244, 248, 255, 0.94));
-  box-shadow:
-    0 26px 52px rgba(15, 23, 42, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--brand) 16%, transparent), transparent 30%),
+    linear-gradient(180deg, var(--surface), var(--surface-sunken));
+  box-shadow: 0 26px 52px rgba(15, 23, 42, 0.08);
 }
 
 .cityProfileGlow {
@@ -82,7 +79,7 @@
   width: 180px;
   height: 180px;
   border-radius: 999px;
-  background: rgba(59, 130, 246, 0.1);
+  background: var(--brand-tint);
   filter: blur(12px);
   pointer-events: none;
 }
@@ -108,8 +105,8 @@
   min-height: 32px;
   padding: 0 12px;
   border-radius: 999px;
-  background: rgba(24, 71, 240, 0.08);
-  border: 1px solid rgba(24, 71, 240, 0.14);
+  background: var(--brand-tint);
+  border: 1px solid color-mix(in srgb, var(--brand) 14%, transparent);
   color: var(--brand);
   font-size: 11px;
   font-weight: 950;
@@ -123,8 +120,8 @@
   border-radius: 16px;
   display: grid;
   place-items: center;
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid rgba(191, 219, 254, 0.8);
+  background: var(--surface);
+  border: 1px solid var(--line);
   color: var(--brand);
 }
 
@@ -163,8 +160,8 @@
   min-width: 0;
   padding: 12px 12px 11px;
   border-radius: var(--radius-md);
-  border: 1px solid rgba(219, 228, 239, 0.88);
-  background: rgba(255, 255, 255, 0.74);
+  border: 1px solid var(--line);
+  background: var(--surface);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
@@ -191,13 +188,13 @@
   position: absolute;
   right: 10px;
   top: 10px;
-  color: rgba(24, 71, 240, 0.5);
+  color: color-mix(in srgb, var(--brand) 50%, transparent);
 }
 
 .citySection {
   margin-top: 14px;
   padding-top: 14px;
-  border-top: 1px solid rgba(219, 228, 239, 0.84);
+  border-top: 1px solid var(--line);
 }
 
 .citySectionTitle {
@@ -224,8 +221,8 @@
   gap: 12px;
   padding: 10px 12px;
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.76);
-  border: 1px solid rgba(219, 228, 239, 0.92);
+  background: var(--surface);
+  border: 1px solid var(--line);
 }
 
 .cityLeaderRow span {
@@ -256,16 +253,16 @@
   min-height: 30px;
   padding: 0 11px;
   border-radius: 999px;
-  background: rgba(24, 71, 240, 0.08);
-  border: 1px solid rgba(24, 71, 240, 0.14);
+  background: var(--brand-tint);
+  border: 1px solid color-mix(in srgb, var(--brand) 14%, transparent);
   color: var(--brand);
   font-size: 12px;
   font-weight: 850;
 }
 
 .cityChipMuted {
-  background: rgba(255, 255, 255, 0.76);
-  border-color: rgba(219, 228, 239, 0.96);
+  background: var(--surface);
+  border-color: var(--line);
   color: var(--text-3);
 }
 
@@ -278,13 +275,13 @@
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(circle at 20% 0%, rgba(24, 71, 240, 0.24), transparent 38%),
-    linear-gradient(145deg, #0f2fbd, #1847f0 58%, #3265ff);
+    radial-gradient(circle at 20% 0%, color-mix(in srgb, var(--brand) 24%, transparent), transparent 38%),
+    linear-gradient(145deg, #0f2fbd, var(--brand-fill) 58%, #3265ff);
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: var(--radius-lg);
   padding: 20px;
   margin-bottom: 14px;
-  color: #fff;
+  color: var(--on-brand);
   box-shadow: 0 28px 56px rgba(15, 47, 189, 0.26);
 }
 
@@ -333,7 +330,7 @@
   font-size: 13px;
   line-height: 1.55;
   font-weight: 650;
-  color: rgba(255, 255, 255, 0.78);
+  color: var(--on-brand);
 }
 
 .heroCta {
@@ -344,7 +341,7 @@
   padding: 9px 12px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.16);
-  color: #fff;
+  color: var(--on-brand);
   font-size: 12px;
   font-weight: 900;
   box-shadow: inset 0 0 0 1px rgba(255,255,255,0.14);
@@ -382,7 +379,7 @@
   min-height: 82px;
   border: 1px dashed var(--border-strong);
   border-radius: 20px;
-  background: linear-gradient(180deg, rgba(246, 249, 253, 0.96), rgba(240, 245, 251, 0.92));
+  background: var(--surface-sunken);
   color: var(--text-3);
   display: flex;
   align-items: center;
@@ -439,7 +436,7 @@
 }
 
 .filterPill:hover {
-  border-color: rgba(24, 71, 240, 0.35);
+  border-color: color-mix(in srgb, var(--brand) 35%, transparent);
   color: var(--brand);
   transform: translateY(-1px);
 }
@@ -447,7 +444,7 @@
 .filterActive {
   background: var(--brand-light);
   color: var(--brand);
-  border-color: rgba(24, 71, 240, 0.32);
+  border-color: color-mix(in srgb, var(--brand) 32%, transparent);
 }
 
 .trackCard {
@@ -472,8 +469,8 @@
 }
 
 .trackInput:focus {
-  border-color: rgba(24, 71, 240, 0.42);
-  box-shadow: 0 0 0 4px rgba(24, 71, 240, 0.08);
+  border-color: color-mix(in srgb, var(--brand) 42%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 8%, transparent);
 }
 
 .trackInput::placeholder {
@@ -481,8 +478,8 @@
 }
 
 .trackCardBtn {
-  background: linear-gradient(135deg, var(--brand), var(--brand-2));
-  color: #fff;
+  background: linear-gradient(135deg, var(--brand-fill), var(--brand-fill-strong));
+  color: var(--on-brand);
   padding: 11px 14px;
   border-radius: 999px;
   font-weight: 850;
@@ -497,7 +494,7 @@
 
 .trackCardBtn:hover {
   transform: translateY(-1px);
-  box-shadow: 0 10px 20px rgba(24, 71, 240, 0.2);
+  box-shadow: 0 10px 20px color-mix(in srgb, var(--brand) 20%, transparent);
 }
 
 .reminderList {
@@ -593,7 +590,7 @@
 
 .topicRow:hover {
   background: var(--ui-surface-hover);
-  border-color: rgba(29, 78, 216, 0.08);
+  border-color: color-mix(in srgb, var(--brand) 8%, transparent);
 }
 
 .topicRank {
@@ -603,8 +600,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(24, 71, 240, 0.08);
-  border: 1px solid rgba(24, 71, 240, 0.14);
+  background: var(--brand-tint);
+  border: 1px solid color-mix(in srgb, var(--brand) 14%, transparent);
   color: var(--brand);
   font-size: 12px;
   font-weight: 950;
@@ -670,7 +667,7 @@
 
 .tItem:hover {
   background: var(--ui-surface-hover);
-  border-color: rgba(29, 78, 216, 0.08);
+  border-color: color-mix(in srgb, var(--brand) 8%, transparent);
 }
 
 .tTopic {
@@ -702,8 +699,8 @@
 .feedboxPlaceholderBox {
   height: 52px;
   border-radius: var(--radius-md);
-  background: var(--surface-2, #f4f6fa);
-  border: 1.5px dashed var(--border, #d1d9e6);
+  background: var(--surface-2);
+  border: 1.5px dashed var(--border);
 }
 
 .tPlaceholder {
@@ -735,14 +732,14 @@
 .tPlaceholderTitle {
   height: 12px;
   width: 75%;
-  background: #e2e8f0;
+  background: var(--line);
   border-radius: 999px;
 }
 
 .tPlaceholderSub {
   height: 8px;
   width: 45%;
-  background: #f1f5f9;
+  background: var(--surface-sunken);
   border-radius: 999px;
 }
 
@@ -774,8 +771,8 @@
 }
 
 .areaCard {
-  background: linear-gradient(135deg, var(--brand-light), #fff);
-  border: 1px solid rgba(24, 71, 240, 0.1);
+  background: linear-gradient(135deg, var(--brand-light), var(--surface));
+  border: 1px solid color-mix(in srgb, var(--brand) 10%, transparent);
   border-radius: var(--radius-lg);
   padding: 12px 14px;
   display: flex;
@@ -802,7 +799,7 @@
 
 .servicePill:hover {
   background: var(--brand-light);
-  border-color: rgba(24, 71, 240, 0.28);
+  border-color: color-mix(in srgb, var(--brand) 28%, transparent);
   color: var(--brand);
   transform: translateY(-1px);
 }
@@ -817,7 +814,7 @@
   padding: 12px;
   border-radius: var(--radius-lg);
   border: 1px solid var(--border);
-  background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(248,251,255,0.92));
+  background: linear-gradient(180deg, var(--surface), var(--surface));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
@@ -884,7 +881,7 @@
   padding: 14px;
   border-radius: var(--radius-lg);
   border: 1px solid var(--border);
-  background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(248,251,255,0.94));
+  background: linear-gradient(180deg, var(--surface), var(--surface));
 }
 
 .explainerTop {
@@ -909,13 +906,13 @@
 }
 
 .explainerBadge {
-  background: rgba(22, 163, 74, 0.1);
+  background: var(--status-resolved-tint);
   color: var(--green);
 }
 
 .explainerBadgeAlt {
-  background: rgba(245, 158, 11, 0.12);
-  color: #b45309;
+  background: var(--status-hold-tint);
+  color: var(--status-hold);
 }
 
 .explainerHeading {
@@ -933,8 +930,8 @@
 .charterSummaryItem {
   padding: 12px 13px;
   border-radius: var(--radius-lg);
-  background: rgba(24, 71, 240, 0.05);
-  border: 1px solid rgba(24, 71, 240, 0.1);
+  background: var(--brand-tint);
+  border: 1px solid color-mix(in srgb, var(--brand) 10%, transparent);
 }
 
 .charterSummaryItem strong {
@@ -965,8 +962,8 @@
   min-height: 30px;
   padding: 0 11px;
   border-radius: 999px;
-  background: rgba(24, 71, 240, 0.08);
-  border: 1px solid rgba(24, 71, 240, 0.14);
+  background: var(--brand-tint);
+  border: 1px solid color-mix(in srgb, var(--brand) 14%, transparent);
   color: var(--brand);
   font-size: 12px;
   font-weight: 850;
@@ -1042,7 +1039,7 @@
 .moodPopover {
   padding: 12px 16px;
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--surface);
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
   border: 1px solid var(--ui-border);
   max-width: 280px;
@@ -1078,14 +1075,14 @@
   font-weight: 700;
   font-size: 13px;
   color: var(--ui-accent);
-  background: color-mix(in srgb, var(--ui-accent) 6%, white);
-  border: 1px solid color-mix(in srgb, var(--ui-accent) 14%, white);
+  background: color-mix(in srgb, var(--ui-accent) 6%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--ui-accent) 14%, var(--surface));
   transition: transform 0.16s var(--ease-out), background 0.16s var(--ease-out);
 }
 
 .moodBtn:hover {
   transform: translateY(-1px);
-  background: color-mix(in srgb, var(--ui-accent) 10%, white);
+  background: color-mix(in srgb, var(--ui-accent) 10%, var(--surface));
 }
 
 .setupList {
@@ -1162,9 +1159,9 @@
   width: 100%;
   height: 40px;
   border-radius: 999px;
-  border: 1px solid rgba(239, 68, 68, 0.25);
-  background: rgba(239, 68, 68, 0.06);
-  color: #b91c1c;
+  border: 1px solid color-mix(in srgb, var(--danger) 25%, transparent);
+  background: var(--danger-tint);
+  color: var(--danger);
   font-weight: 950;
   display: inline-flex;
   align-items: center;
@@ -1254,7 +1251,7 @@
   position: fixed;
   inset: 0;
   z-index: var(--z-modal);
-  background: rgba(15, 23, 42, 0.42);
+  background: var(--scrim);
   display: grid;
   place-items: center;
   padding: 18px;
@@ -1263,8 +1260,8 @@
 .modalCard {
   width: min(720px, 100%);
   border-radius: var(--radius-xl);
-  background: rgba(255,255,255,0.96);
-  border: 1px solid rgba(219, 228, 239, 0.95);
+  background: var(--surface);
+  border: 1px solid var(--line);
   box-shadow: 0 28px 90px rgba(15, 23, 42, 0.28);
   overflow: hidden;
 }
@@ -1277,8 +1274,8 @@
   gap: 12px;
   border-bottom: 1px solid var(--border);
   background:
-    radial-gradient(circle at 15% 0%, rgba(239, 68, 68, 0.1), transparent 55%),
-    linear-gradient(180deg, rgba(255,255,255,0.96), rgba(248, 250, 252, 0.96));
+    radial-gradient(circle at 15% 0%, var(--danger-tint), transparent 55%),
+    linear-gradient(180deg, var(--surface), var(--surface));
 }
 
 .modalTitle {
@@ -1301,7 +1298,7 @@
   height: 38px;
   border-radius: 999px;
   border: 1px solid var(--border);
-  background: rgba(255,255,255,0.86);
+  background: var(--surface);
   font-weight: 950;
   color: var(--text-2);
 }
@@ -1324,13 +1321,13 @@
 
 .reasonBtn:hover {
   transform: translateY(-1px);
-  border-color: rgba(239, 68, 68, 0.28);
-  background: rgba(239, 68, 68, 0.03);
+  border-color: color-mix(in srgb, var(--danger) 28%, transparent);
+  background: var(--danger-tint);
 }
 
 .reasonActive {
-  border-color: rgba(239, 68, 68, 0.35);
-  background: rgba(239, 68, 68, 0.06);
+  border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+  background: var(--danger-tint);
 }
 
 .reasonLabel {
@@ -1370,7 +1367,7 @@
   font-size: 13px;
   font-weight: 650;
   outline: none;
-  background: rgba(255,255,255,0.9);
+  background: var(--surface);
   resize: vertical;
 }
 
@@ -1388,16 +1385,16 @@
   margin-top: 2px;
   width: 16px;
   height: 16px;
-  accent-color: #ef4444;
+  accent-color: var(--danger-fill);
 }
 
 .modalError {
   margin: 8px 18px 0;
   padding: 10px 12px;
   border-radius: var(--radius-lg);
-  background: rgba(239, 68, 68, 0.08);
-  border: 1px solid rgba(239, 68, 68, 0.16);
-  color: #b91c1c;
+  background: var(--danger-tint);
+  border: 1px solid color-mix(in srgb, var(--danger) 16%, transparent);
+  color: var(--danger);
   font-size: 13px;
   font-weight: 850;
 }
@@ -1425,7 +1422,7 @@
   padding: 0 14px;
   border-radius: 999px;
   border: 1px solid var(--border);
-  background: rgba(255,255,255,0.88);
+  background: var(--surface);
   font-weight: 900;
   color: var(--text-2);
 }
@@ -1434,9 +1431,9 @@
   height: 42px;
   padding: 0 16px;
   border-radius: 999px;
-  border: 1px solid rgba(239, 68, 68, 0.24);
-  background: rgba(239, 68, 68, 0.1);
-  color: #b91c1c;
+  border: 1px solid color-mix(in srgb, var(--danger) 24%, transparent);
+  background: var(--danger-tint);
+  color: var(--danger);
   font-weight: 950;
 }
 

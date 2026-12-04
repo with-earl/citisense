@@ -8,6 +8,7 @@
   --canvas: #f6f7f9;
   --surface: #ffffff;
   --surface-sunken: #f1f5f9;
+  --surface-raised: #ffffff; /* popovers and menus; lighter than the page in dark mode */
   --ink-1: #0f172a;   /* 17.9:1 primary text */
   --ink-2: #334155;   /* 10.4:1 body secondary */
   --ink-3: #475569;   /* 7.6:1 meta, labels, icons */
@@ -21,8 +22,13 @@
   --brand-strong: #1e40af;   /* hover, pressed */
   --brand-tint: #eff6ff;     /* selected backgrounds */
   --on-brand: #ffffff;       /* text and icons on brand fills */
+  /* Fills are separate from text colours: dark mode needs a light blue for text
+     but a deep blue under white labels (design-audit §12.1). */
+  --brand-fill: #1d4ed8;          /* 6.7:1 with --on-brand */
+  --brand-fill-strong: #1e40af;   /* hover and pressed fills */
   --danger: #b91c1c;         /* destructive and errors only */
   --danger-tint: #fef2f2;
+  --danger-fill: #b91c1c;
 
   /* === Colour: status set, the only semantic hues === */
   --status-review: #475569;     --status-review-tint: #f1f5f9;
@@ -160,7 +166,7 @@
   --yellow-light: var(--status-hold-tint);
   --amber: var(--status-hold);
 
-  --popover: var(--surface);
+  --popover: var(--surface-raised);
   --popover-foreground: var(--ink-1);
   --destructive: var(--danger);
   --input: var(--line-control);
@@ -173,6 +179,75 @@
   --shadow-xl: var(--elevation-3);
 
   --ring: 0 0 0 4px rgb(29 78 216 / 0.12);
+}
+
+/* Dark theme (design-audit §12.1): the same tokens, second values. The theme
+   script in app/layout.jsx sets data-theme from the saved choice or the system.
+   Ratios on --surface (#111827) are in the comments; scripts/contrast.mjs checks them. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --canvas: #0b1120;
+  --surface: #111827;
+  --surface-sunken: #1e293b;
+  --surface-raised: #273449;
+  --ink-1: #f1f5f9;   /* 16.2:1 */
+  --ink-2: #cbd5e1;   /* 12.0:1 */
+  --ink-3: #94a3b8;   /* 6.9:1 */
+  --ink-4: #7c8aa0;   /* 5.1:1 */
+  --line: #263244;
+  --line-strong: #334155;
+  --line-control: #6b7a90;  /* 4.1:1 */
+
+  --brand: #93c5fd;          /* 9.8:1 as text */
+  --brand-strong: #bfdbfe;
+  --brand-tint: #172554;
+  --brand-fill: #2563eb;     /* 5.2:1 with white */
+  --brand-fill-strong: #1d4ed8;
+  --danger: #fca5a5;         /* 9.4:1 as text */
+  --danger-tint: #2a1215;
+  --danger-fill: #dc2626;    /* 4.8:1 with white */
+
+  --status-review: #cbd5e1;     --status-review-tint: #1e293b;
+  --status-verified: #5eead4;   --status-verified-tint: #0f2f2c;
+  --status-progress: #7dd3fc;   --status-progress-tint: #0c2a3d;
+  --status-hold: #fcd34d;       --status-hold-tint: #33270a;
+  --status-resolved: #86efac;   --status-resolved-tint: #0f2e1b;
+  --status-dismissed: #d6d3d1;  --status-dismissed-tint: #292524;
+
+  /* Elevation comes from lighter surfaces; shadows barely show on dark. */
+  --elevation-2: 0 0 0 1px #334155, 0 8px 24px -8px rgb(0 0 0 / 0.6);
+  --elevation-3: 0 0 0 1px #334155, 0 24px 64px -16px rgb(0 0 0 / 0.7);
+  --scrim: rgb(0 0 0 / 0.6);
+  --bar-material: rgb(17 24 39 / 0.92);
+  --text-inverse: #0b1120;
+  --brand-glow: rgb(147 197 253 / 0.16);
+  --ring: 0 0 0 4px rgb(147 197 253 / 0.2);
+}
+
+/* More contrast on request: quieter inks and dividers step up (design-audit §12.1). */
+@media (prefers-contrast: more) {
+  :root {
+    --ink-3: var(--ink-2);
+    --ink-4: var(--ink-2);
+    --line: var(--line-control);
+  }
+}
+
+/* Windows High Contrast: system colours; status keeps its icon and label. */
+@media (forced-colors: active) {
+  :root {
+    --line: CanvasText;
+    --line-strong: CanvasText;
+    --line-control: CanvasText;
+    --brand: LinkText;
+    --brand-fill: Highlight;
+    --on-brand: HighlightText;
+  }
+
+  :focus-visible {
+    outline-color: Highlight;
+  }
 }
 
 /* Fixed gutters on tablets and phones. */

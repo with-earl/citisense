@@ -1,7 +1,10 @@
 'use client';
 
 import { useEffect } from 'react';
-import styles from './error.module.css';
+import Link from 'next/link';
+import { IconError } from '@/components/ui/icons.js';
+import Button from '../src/components/ui/Button.jsx';
+import styles from './not-found.module.css';
 
 export default function Error({ error, reset }) {
   useEffect(() => {
@@ -9,24 +12,22 @@ export default function Error({ error, reset }) {
   }, [error]);
 
   return (
-    <div className={styles.errorPage}>
-      <div className={styles.errorContent}>
-        <div className={styles.errorIcon}>⚠️</div>
-        <h1 className={styles.errorTitle}>Something went wrong</h1>
-        <p className={styles.errorMessage}>
-          We encountered an unexpected error. Please try refreshing the page or contact support if the
-          problem persists.
-        </p>
-        {process.env.NODE_ENV === 'development' && (
-          <details className={styles.errorDetails}>
-            <summary>Error details</summary>
-            <pre className={styles.errorStack}>{error?.message}</pre>
-          </details>
-        )}
-        <button onClick={reset} className={styles.resetButton}>
-          Try again
-        </button>
+    <main className={styles.page}>
+      <IconError size={32} aria-hidden="true" className={styles.icon} />
+      <h1>Something went wrong</h1>
+      <p>This page stopped working. Try again, and if it keeps happening, go back to the feed.</p>
+      {process.env.NODE_ENV === 'development' && (
+        <details className={styles.details}>
+          <summary>Error details</summary>
+          <pre>{error?.message}</pre>
+        </details>
+      )}
+      <div className={styles.actions}>
+        <Button variant="primary" onClick={reset}>Try again</Button>
+        <Button asChild variant="secondary">
+          <Link href="/feed/for-you">Go to feed</Link>
+        </Button>
       </div>
-    </div>
+    </main>
   );
 }

@@ -1255,6 +1255,31 @@ Deviations:
 - In priority order: Feed, Post, Write, Track, Explore (Feedbox + Search), City performance, You/Settings, Notifications, Auth/Setup/Agreement, 404/error (§11.3).
 - **Acceptance:** each page meets its spec at all three widths; copy follows §11.4.
 
+**Status: done, with deviations.** Each page was checked at 390, 834 and 1,440 px with no horizontal overflow. `tests/e2e/pages.spec.js` adds 22 page checks; 79 e2e tests pass on a production build. The rewritten page stylesheets joined the strict `lint:css` list.
+
+What changed:
+- *New primitives:* SegmentedControl (Radix Tabs, scrolls sideways when it overflows) and EmptyState.
+- *Navigation (§10):* Feed · Explore · Track · Alerts · You on the tab bar and rail, with an unread badge on Alerts; the desktop header is Feed · Explore · Track. `/feedbox` redirects to `/explore`. The header's hidden Feed menu and `CitizenSubheader` are gone. The notification fetch moved into the shell, so the bell and the badge share one request. The bell's name now includes the unread count (axe label-in-name).
+- *Feed:* For you / Following / Your barangay as a sticky segmented control at every width; a dismissible guest banner; "You're all caught up" at the end; a Load more button after a failed page. A failed page no longer advances the page counter, so retrying no longer skips 20 posts.
+- *Post:* the official LGU reply (pinned or admin discussion) has its own section under the card, or "No official response yet. Reply due in 1 day."; Popular / Recent sort; the composer stays above the tab bar on phones; discussion dates use the shared formatter.
+- *Write:* Focus template, fields in the §11.3 order with labels above. Errors show under each field, clear as soon as the field is fixed, and the first invalid field gets focus. There is no post confirmation dialog. The sticky footer holds Discard, Save draft and Post. The drop zone appears only under `pointer: fine`. A failed draft save no longer crashes (it referenced an undefined `nextDraft`).
+- *Track:* All plus the six statuses with counts. "Verified" no longer counts as Resolved. The load-more trigger now uses the filtered list.
+- *Explore:* search, City pulse (City Mood and Talk of the town, moved from the aside), a City performance link, and a list grouped by Category / Location / Type / Status. Groups with no posts fold into one line.
+- *Search:* a result count, highlighted terms, Posts / People tabs, filters in a popover (reachable on phones) with removable chips, and a "Post about it" empty state. The People results lost their Follow and Block buttons, which had no handlers.
+- *City performance:* KPIs with a quiet "Not enough data yet" by container query (1/2/4 columns); 100% stacked status bars with icon legends, counts and shares; posts by type in one hue. Average reply time now uses recorded updates only; before, it assumed three days for any post without one.
+- *You and Settings:* a header with the stats line, and a Posts · Saved · Drafts · Activity control. Settings and Edit profile are Focus pages behind a gear button. Log out moved from the header menu and profile into Settings, with a confirmation.
+- *Notifications:* All / Unread plus a native type select; neutral icons; the unread dot has screen-reader text.
+- *Auth:* one component (`AuthModal`) in two presentations: a 440 px dialog (full screen on phones) and the `/auth` page. The separate `/auth` form, which skipped the email code, is deleted. The policy text lives in `LegalText.jsx`, shared with `/agreement`, which now shows the full documents.
+- *404 and error:* rebuilt on tokens with "Go to feed".
+- *Demo data:* demo discussions (one with an official reply), real service categories, two verified posts and offline demo notifications, so the suite covers these pages.
+
+Deviations:
+- *Not built:* mood bars and trends on Explore rows (mood shows as text); comparison deltas on City performance KPIs; the full StatusTrack with timestamps on Track cards; Draft autosave (§12.6); recent searches and typeahead (§12.18); onboarding screens (§12.12) and notification preferences (§12.13).
+- *Maps (§12.5):* unchanged. Pin on map uses the existing MarkLocationModal.
+- *Setup and Create password:* not reworked. They redirect an account that is already set up, so demo mode cannot show them.
+- *Block on profiles* still only toggles local state; it needs a backend endpoint.
+- *Filters on phones* use a popover rather than a bottom sheet; the bottom-sheet Dialog is still not built.
+
 #### Phase 6: polish and delight (3–5 days)
 
 - Mascot empty-state set (6–8 poses: no results, no response yet, all caught up, error, offline, resolved celebration).
@@ -1262,6 +1287,26 @@ Deviations:
 - A real, credited local photo set for auth and onboarding.
 - Dark-theme tokens (`prefers-color-scheme` plus a manual toggle) with contrast re-verified.
 - `next/image` for media and avatars.
+
+**Status: partly done.** The work that needs no designer, photographer, translator or backend is in place. 88 e2e tests pass on a production build, including axe in both themes.
+
+What changed:
+- *Dark theme (§12.1):* the §12.1 values as a second set of the same tokens under `[data-theme='dark']`. A blocking script in the root layout applies the saved choice, or the device setting, before first paint, so there is no light flash. Settings has Appearance: Same as device, Light or Dark. `theme-color` follows the theme. `prefers-contrast: more` and `forced-colors` are handled as in §12.1.
+- *Fill tokens:* `--brand-fill`, `--brand-fill-strong` and `--danger-fill` are separate from the text colours (dark mode needs a light blue for text but a deep blue under white labels). `--surface-raised` lifts menus and popovers.
+- *Raw colours:* 332 of the 400 raw colours outside `tokens.css` became tokens; translucent tints became `color-mix()` of a token. The rest are shadows, white-on-colour overlays, the Google mark and map pins.
+- *Contrast:* `npm run check:contrast` (`scripts/contrast.mjs`) computes 39 text/background pairs in each theme from `tokens.css`; all pass. axe runs in both themes on ten routes.
+- *Images (§12.3):* avatars, post photos, the lightbox and attachments go through `next/image` with `sizes`. Supabase Storage is an allowed source, and `blob:` previews and other hosts load unoptimised. Avatars were 1 MB PNGs; they now arrive at the size they're shown. The carousel's blurred backdrop uses a 64 px copy instead of downloading the original twice.
+- *Motion (§9.6):* Raise lifts the arrow and ticks the count once after a tap (never on load). The status track fills step by step when a status changes. The poster sees a Resolved moment once per post: a check draws in about 600 ms, then it waits to be dismissed. Reduced motion makes all of these instant.
+- *Sharing (§12.9):* post titles read "{summary} · {status} · CitiSense". A generated 1200×630 card shows the post summary, status track and barangay, and a site card covers the other pages. Previews read posts with the anon key, so row-level security still applies.
+- *Connection (§12.11):* an offline banner.
+- *Removed:* `LeafletFeedbackMap` and `leafletWheelZoom`, unused since the map tab was removed.
+
+Not done (needs people or a backend):
+- the mascot pose set and the credited Urdaneta photos (a designer and a photographer);
+- bundled reaction emoji (choose a set and check its licence);
+- the Filipino translation (a translator);
+- the offline shell and queued actions: a service worker that caches signed-in pages needs care, so the banner says changes won't send instead of claiming saved posts;
+- impact summaries and "Is it fixed?": they need aggregate queries and a place to store answers.
 
 #### Phase 7: verification (ongoing)
 

@@ -275,7 +275,7 @@
 
 .raise[aria-pressed='true'] {
   border-color: var(--brand);
-  background: var(--brand);
+  background: var(--brand-fill);
   color: var(--on-brand);
 }
 
@@ -283,9 +283,32 @@
   color: var(--on-brand);
 }
 
+/* Raise: the arrow lifts and the count ticks up once, no overshoot (§9.6).
+   Reduced motion turns both into an instant change (a11y.css). */
+.raise[data-pulse] svg {
+  animation: raise-lift var(--dur-enter) var(--ease-out);
+}
+
+.raise[data-pulse] .count {
+  animation: count-tick var(--dur-enter) var(--ease-out);
+}
+
+@keyframes raise-lift {
+  40% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes count-tick {
+  from {
+    opacity: 0;
+    transform: translateY(40%);
+  }
+}
+
 .raise[aria-pressed='true']:hover {
   border-color: var(--brand-strong);
-  background: var(--brand-strong);
+  background: var(--brand-fill-strong);
   color: var(--on-brand);
 }
 
@@ -518,7 +541,7 @@
 
 .reportFlagOptionActive .reportFlagMarker {
   border-color: var(--danger);
-  background: var(--danger);
+  background: var(--danger-fill);
 }
 
 .reportFlagLabel {
@@ -561,13 +584,13 @@
 
 .reportSubmitButton,
 .deleteConfirmButton {
-  background: var(--danger);
+  background: var(--danger-fill);
   color: var(--on-brand);
 }
 
 .reportSubmitButton:hover,
 .deleteConfirmButton:hover {
-  background: color-mix(in srgb, var(--danger) 88%, var(--ink-1));
+  background: color-mix(in srgb, var(--danger-fill) 88%, var(--ink-1));
 }
 
 .reportCancelButton:disabled,
@@ -613,4 +636,12 @@
 @keyframes slideUp {
   from { opacity: 0; transform: translateY(8px) scale(0.98); }
   to { opacity: 1; transform: none; }
+}
+
+/* Search terms in the body (design-audit §12.18). */
+.highlight {
+  border-radius: 2px;
+  background: var(--status-hold-tint);
+  color: inherit;
+  font-weight: 600;
 }

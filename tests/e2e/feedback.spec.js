@@ -7,7 +7,7 @@ test.describe('error states (no backend, no demo data)', () => {
 
   for (const [route, message] of [
     ['/feed/for-you', "Couldn't load the feed."],
-    ['/feedbox', "Couldn't load the feedbox."],
+    ['/explore', "Couldn't load the groups."],
     ['/notifications', "Couldn't load notifications."],
     ['/track', "Couldn't load your posts"],
     ['/profile/citizen_jane', "Couldn't load activity."],

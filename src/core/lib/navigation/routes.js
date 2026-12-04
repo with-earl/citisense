@@ -6,7 +6,7 @@ export const routes = {
   homeForYou: '/feed/for-you',
   homeFollowing: '/feed/following',
   homeBarangay: '/feed/barangay',
-  feedbox: '/feedbox',
+  explore: '/explore',
   yourCity: '/city',
   lgu: '/lgu',
   lguPerformance: '/lgu',

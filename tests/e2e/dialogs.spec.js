@@ -65,11 +65,11 @@ test.describe('signed in', () => {
     await expectAccessibleDialog(page, page.getByRole('button', { name: /Report citizen/ }));
   });
 
-  test('write page: mark location and discard confirmation', async ({ page }) => {
+  test('write page: pin on map and discard confirmation', async ({ page }) => {
     await open(page, '/write');
-    await expectAccessibleDialog(page, page.getByRole('button', { name: /Mark location/ }));
+    await expectAccessibleDialog(page, page.getByRole('button', { name: 'Pin on map' }));
     await page.locator('textarea').first().fill('Streetlight out on Rizal St.');
-    await expectAccessibleDialog(page, page.getByRole('button', { name: /Discard changes/ }));
+    await expectAccessibleDialog(page, page.getByRole('button', { name: 'Discard', exact: true }));
   });
 });
 

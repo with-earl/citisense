@@ -6,7 +6,7 @@ import ProfilePage from '../../src/views/ProfilePage/ProfilePage.jsx';
 
 export default function ProfileRoute() {
   return (
-    <CitizenLayoutShell routeKey="profile" hideAside backgroundless plainShell>
+    <CitizenLayoutShell routeKey="profile" hideAside backgroundless>
       {({ navigate }) => (
         <Suspense fallback={null}>
           <ProfilePage setPage={navigate} tab="timeline" />

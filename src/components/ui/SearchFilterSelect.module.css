@@ -29,6 +29,11 @@
   transition: border-color var(--dur-fast) var(--ease-out);
 }
 
+.categoryInputWrap[aria-invalid='true'],
+.categoryInputWrap:has([aria-invalid='true']) {
+  border-color: var(--danger);
+}
+
 .categoryInputWrap:hover {
   border-color: var(--brand);
 }

@@ -5,8 +5,8 @@
   justify-content: center;
   padding: 24px;
   background:
-    radial-gradient(circle at top, rgba(24, 71, 240, 0.08), transparent 42%),
-    linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+    radial-gradient(circle at top, var(--brand-tint), transparent 42%),
+    linear-gradient(180deg, var(--surface) 0%, var(--surface) 100%);
 }
 
 .panel {
@@ -50,7 +50,7 @@
   margin: 0;
   color: var(--red);
   background: var(--red-light);
-  border: 1px solid rgba(220, 38, 38, 0.14);
+  border: 1px solid color-mix(in srgb, var(--danger) 14%, transparent);
   border-radius: var(--radius-lg);
   padding: 10px 12px;
   font-size: 13px;
@@ -67,12 +67,12 @@
   min-height: 44px;
   padding: 10px 16px;
   border-radius: var(--radius-sm);
-  background: var(--ui-accent);
-  color: #fff;
+  background: var(--brand-fill);
+  color: var(--on-brand);
   font-size: 14px;
   font-weight: 800;
 }
 
 .button:hover {
-  background: var(--ui-accent-strong);
+  background: var(--brand-fill-strong);
 }
