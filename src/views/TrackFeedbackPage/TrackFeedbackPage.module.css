@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: var(--shell-gutter) 320px 32px minmax(0, 1fr) var(--shell-gutter);
   width: 100%;
-  min-height: 100vh;
+  min-height: 100dvh;
   align-items: start; /* Essential for sticky children */
   background: var(--ui-bg);
   overflow: visible;
@@ -15,7 +15,7 @@
   justify-content: flex-end;
   background: #ffffff;
   border-right: 1px solid var(--ui-border);
-  height: calc(100vh - var(--sticky-stack-h));
+  height: calc(100dvh - var(--sticky-stack-h));
   position: sticky;
   top: var(--sticky-stack-h);
   z-index: 5;
@@ -44,7 +44,7 @@
 .iconWrap {
   width: 40px;
   height: 40px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: color-mix(in srgb, var(--ui-accent) 8%, white);
   color: var(--ui-accent);
   display: flex;
@@ -88,7 +88,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 10px 12px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   color: var(--ui-text-muted);
   font-weight: 600;
   font-size: 14px;
@@ -257,7 +257,7 @@
   width: 100%;
   background: #ffffff;
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   padding: 48px 32px;
   display: flex;
   flex-direction: column;

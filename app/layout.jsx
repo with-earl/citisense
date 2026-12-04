@@ -1,6 +1,6 @@
 import '../src/styles/index.css';
 import { Suspense } from 'react';
-import { Inter } from 'next/font/google';
+import localFont from 'next/font/local';
 import Script from 'next/script';
 import AppProviders from '../src/components/providers/AppProviders.jsx';
 import ErrorBoundary from '../src/components/ErrorBoundary.jsx';
@@ -8,20 +8,39 @@ import ToastContainer from '../src/components/Toast/Toast.jsx';
 
 import ScrollToTop from '../src/components/ScrollToTop/ScrollToTop.jsx';
 
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
+// Public Sans (built for public-service UIs), self-hosted so builds never depend
+// on downloading fonts. Only 400-700 are loaded, so any leftover heavier weight
+// in component CSS renders at 700 until it is migrated.
+const publicSans = localFont({
+  src: [
+    { path: '../node_modules/@fontsource/public-sans/files/public-sans-latin-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: '../node_modules/@fontsource/public-sans/files/public-sans-latin-500-normal.woff2', weight: '500', style: 'normal' },
+    { path: '../node_modules/@fontsource/public-sans/files/public-sans-latin-600-normal.woff2', weight: '600', style: 'normal' },
+    { path: '../node_modules/@fontsource/public-sans/files/public-sans-latin-700-normal.woff2', weight: '700', style: 'normal' },
+  ],
+  variable: '--font-public-sans',
   display: 'swap',
 });
 
 export const metadata = {
-  title: 'CitiSense',
+  title: {
+    default: 'CitiSense',
+    template: '%s · CitiSense',
+  },
   description: 'Civic voice platform',
+};
+
+// viewport-fit=cover makes env(safe-area-inset-*) work for the fixed mobile bars.
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#ffffff',
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={inter.variable} suppressHydrationWarning>
+    <html lang="en" className={publicSans.variable} suppressHydrationWarning>
       <body suppressHydrationWarning>
         <Script id="remove-extension-hydration-noise" strategy="beforeInteractive">
           {`

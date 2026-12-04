@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: var(--shell-gutter) 320px 32px minmax(0, 1fr) var(--shell-gutter);
   width: 100%;
-  min-height: 100vh;
+  min-height: 100dvh;
   align-items: start;
   background: var(--ui-bg);
   overflow: visible;
@@ -15,7 +15,7 @@
   justify-content: flex-end;
   background: #ffffff;
   border-right: 1px solid var(--ui-border);
-  height: calc(100vh - var(--sticky-stack-h));
+  height: calc(100dvh - var(--sticky-stack-h));
   position: sticky;
   top: var(--sticky-stack-h);
   z-index: 5;
@@ -82,7 +82,7 @@
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   color: var(--ui-text-muted);
   font-weight: 600;
   font-size: 14px;
@@ -125,7 +125,7 @@
   align-items: center;
   gap: 10px;
   padding: 10px 14px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--ui-surface);
   border: 1px solid var(--ui-border);
   color: var(--ui-text-muted);
@@ -215,7 +215,7 @@
 }
 
 .feedboxCard {
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   overflow: hidden;
   border: 1px solid var(--ui-border);
   transition: transform 0.2s ease, border-color 0.2s ease;

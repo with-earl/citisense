@@ -2,7 +2,7 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  min-height: calc(100vh - var(--header-h));
+  min-height: calc(100dvh - var(--header-h));
   margin: 0;
   position: relative;
   isolation: isolate;
@@ -158,7 +158,7 @@
   align-items: center;
   gap: 12px;
   padding: 0 12px 0 14px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   border: 1px solid var(--input);
   background: var(--ui-surface);
   transition: border-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out);

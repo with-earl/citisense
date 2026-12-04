@@ -1,22 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { useSearchParams } from 'next/navigation';
-import {
-  ArrowBendUpRight,
-  CheckCircle,
-  HandGrabbing,
-  HandHeart,
-  ImageSquare,
-  Lightbulb,
-  MapPin,
-  Paperclip,
-  PencilSimpleLine,
-  Star,
-  Target,
-  Trash,
-  Warning,
-  WarningCircle,
-} from '@phosphor-icons/react';
+import { IconAttach, IconCategory, IconComplaint, IconCompliment, IconEdit, IconError, IconGallery, IconInfo, IconLocation, IconSuccess, IconSuggestion } from '@/components/ui/icons.js';
 import PageSectionHeader from '../ui/PageSectionHeader.jsx';
 import { useAuth } from '@core/context/AuthContext.jsx';
 import { routes } from '@core/lib/navigation/routes.js';
@@ -24,15 +8,16 @@ import { SERVICE_CATEGORY_OPTIONS, URDANETA_BARANGAYS } from '../../constants/in
 import { clearFeedbackDraft, loadFeedbackDraft, saveFeedbackDraft } from '@core/services/localState.js';
 import { deleteDraftMediaItems, loadDraftMediaItems, saveDraftMediaItems } from '@core/services/draftMediaStore.js';
 import { createFeedbackPost } from '@core/services/posts.js';
-import { uploadMediaFiles } from '@core/services/media.js';
-import { lockPageScroll } from '@core/utils/lockPageScroll.js';
+import { filterAllowedMedia, uploadMediaFiles } from '@core/services/media.js';
 import { dedupeMediaItems, getMediaGridModel, inferMediaType } from '@core/utils/mediaGrid.js';
 import SearchFilterSelect from '../ui/SearchFilterSelect.jsx';
 import MediaCarousel from '../MediaGrid/MediaCarousel.jsx';
 import { queueToastAfterNavigation } from '../Toast/Toast.jsx';
 import { showToast } from '../Toast/Toast.jsx';
+import Dialog, { DialogTitle } from '../ui/Dialog.jsx';
 import { supabase } from '@core/lib/supabase.js';
 import { normalizeIncidentLocationLabel } from '@core/utils/location.js';
+import { describePersonalInfo, findPersonalInfo } from '@core/utils/personalInfo.js';
 import MarkLocationModal from '../MarkLocationModal/MarkLocationModal.jsx';
 
 import styles from '../../views/WriteFeedbackPage/WriteFeedbackPage.module.css';
@@ -40,9 +25,9 @@ import styles from '../../views/WriteFeedbackPage/WriteFeedbackPage.module.css';
 const INCIDENT_LOCATION_OPTIONS = URDANETA_BARANGAYS.map((b) => ({ value: b, label: b }));
 
 const TYPES = [
-  { value: 'complaint', label: 'Report an issue', helper: 'A problem that needs review or action.', Icon: Warning },
-  { value: 'suggestion', label: 'Suggest improvement', helper: 'A practical idea for better service.', Icon: Lightbulb },
-  { value: 'compliment', label: 'Recognize good service', helper: 'Positive feedback worth noting.', Icon: Star },
+  { value: 'complaint', label: 'Report an issue', helper: 'A problem that needs review or action.', Icon: IconComplaint },
+  { value: 'suggestion', label: 'Suggest improvement', helper: 'A practical idea for better service.', Icon: IconSuggestion },
+  { value: 'compliment', label: 'Recognize good service', helper: 'Positive feedback worth noting.', Icon: IconCompliment },
 ];
 
 const MAX_MEDIA_ITEMS = 10;
@@ -108,7 +93,7 @@ function CheckRow({ label, done, statusLabel }) {
   return (
     <div className={`${styles.inlineCheckRow} ${done ? styles.inlineCheckDone : ''}`}>
       <span className={done ? styles.inlineCheckIconDone : styles.inlineCheckIconLoading}>
-        {done ? <CheckCircle size={18} weight="duotone" /> : ''}
+        {done ? <IconSuccess size={20} /> : ''}
       </span>
       <strong>{label}</strong>
     </div>
@@ -125,28 +110,20 @@ function FeedbackComposerModal({
 }) {
   if (!mounted) return null;
 
-  return createPortal(
-    <div
-      className={styles.draftModalOverlay}
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
-      onMouseDown={() => onClose?.()}
-    >
-      <div className={styles.draftModalCard} onMouseDown={(event) => event.stopPropagation()}>
-        <div className={styles.draftModalTitle}>{title}</div>
-        {body ? <p className={styles.draftModalBody}>{body}</p> : null}
-        {children}
-        {actions ? <div className={styles.modalActionRow}>{actions}</div> : null}
-      </div>
-    </div>,
-    document.body,
+  return (
+    <Dialog onClose={onClose} overlayClassName={styles.draftModalOverlay} className={styles.draftModalCard}>
+      <DialogTitle asChild><div className={styles.draftModalTitle}>{title}</div></DialogTitle>
+      {body ? <p className={styles.draftModalBody}>{body}</p> : null}
+      {children}
+      {actions ? <div className={styles.modalActionRow}>{actions}</div> : null}
+    </Dialog>
   );
 }
 
 export default function FeedbackComposerPage({ setPage }) {
   const { session, requireAuth } = useAuth();
   const [form, setForm] = useState(INITIAL_FORM);
+  const personalInfoHint = useMemo(() => describePersonalInfo(findPersonalInfo(form.content)), [form.content]);
   const [draftName, setDraftName] = useState('');
   const [currentDraftId, setCurrentDraftId] = useState(null);
   const [isDraftModalOpen, setIsDraftModalOpen] = useState(false);
@@ -176,13 +153,6 @@ export default function FeedbackComposerPage({ setPage }) {
   useEffect(() => {
     setMounted(true);
   }, []);
-
-  useEffect(() => {
-    if (!mounted) return undefined;
-    const hasOpenModal = isDraftModalOpen || !!confirmModal;
-    if (!hasOpenModal) return undefined;
-    return lockPageScroll();
-  }, [confirmModal, isDraftModalOpen, mounted]);
 
   useEffect(() => {
     if (shortcutProcessed.current) return;
@@ -494,9 +464,7 @@ export default function FeedbackComposerPage({ setPage }) {
   }
 
   function addMediaFiles(files) {
-    const incoming = Array.from(files ?? [])
-      .filter((file) => file.type?.startsWith('image/') || file.type?.startsWith('video/'))
-      .slice(0, MAX_MEDIA_ITEMS);
+    const incoming = filterAllowedMedia(files).slice(0, MAX_MEDIA_ITEMS);
 
     if (incoming.length === 0) return;
 
@@ -707,7 +675,7 @@ export default function FeedbackComposerPage({ setPage }) {
         <div className={styles.introInner}>
           <PageSectionHeader
             className={styles.tightHeader}
-            icon={PencilSimpleLine}
+            icon={IconEdit}
             title={(
               <div className={styles.inlineHeader}>
                 <span>{searchParams.get('edit') ? 'Edit Feedback' : 'Write Feedback'}</span>
@@ -730,9 +698,9 @@ export default function FeedbackComposerPage({ setPage }) {
                 aria-live="polite"
               >
                 {(validationNotice === 'Feedback posted' || validationNotice === 'Feedback updated') ? (
-                  <CheckCircle size={17} weight="fill" aria-hidden="true" />
+                  <IconSuccess size={16} aria-hidden="true" />
                 ) : (
-                  <WarningCircle size={17} weight="fill" aria-hidden="true" />
+                  <IconError size={16} aria-hidden="true" />
                 )}
                 <span>{validationNotice}</span>
               </div>
@@ -769,7 +737,7 @@ export default function FeedbackComposerPage({ setPage }) {
                             onClick={() => toggleType(type.value)}
                             aria-pressed={isSelected}
                           >
-                            <type.Icon size={15} weight="duotone" aria-hidden="true" />
+                            <type.Icon size={16} aria-hidden="true" />
                             <span>{type.value === 'complaint' ? 'Complaint' : type.value === 'suggestion' ? 'Suggestion' : 'Compliment'}</span>
                           </button>
                         );
@@ -780,14 +748,22 @@ export default function FeedbackComposerPage({ setPage }) {
 
                 <section className={styles.composerSection}>
                   <div className={styles.sectionIntro}>
-                    <h2>What exactly did happen?</h2>
+                    <h2 id="composer-content-label">What happened?</h2>
                   </div>
                   <textarea
                     className={styles.reportTextarea}
                     value={form.content}
                     onChange={(e) => updateField('content', e.target.value)}
-                    placeholder="Share your experience with us"
+                    placeholder="Describe what you saw, where, and since when."
+                    aria-labelledby="composer-content-label"
+                    aria-describedby={personalInfoHint ? 'composer-privacy-hint' : undefined}
                   />
+                  {personalInfoHint ? (
+                    <p id="composer-privacy-hint" className={styles.privacyHint} role="status">
+                      <IconInfo size={16} aria-hidden="true" />
+                      <span>{personalInfoHint}</span>
+                    </p>
+                  ) : null}
                 </section>
 
                 <section className={styles.composerSection}>
@@ -801,7 +777,7 @@ export default function FeedbackComposerPage({ setPage }) {
                       onChange={(value) => updateField('service', value)}
                       options={SERVICE_CATEGORY_OPTIONS}
                       placeholder="Select service category"
-                      icon={HandHeart}
+                      icon={IconCategory}
                       emptyValue=""
                       fill
                       direction="up"
@@ -813,7 +789,7 @@ export default function FeedbackComposerPage({ setPage }) {
                       onChange={(value) => updateField('barangay', value)}
                       options={INCIDENT_LOCATION_OPTIONS}
                       placeholder="Select incident location"
-                      icon={MapPin}
+                      icon={IconLocation}
                       emptyValue=""
                       fill
                       direction="up"
@@ -826,9 +802,9 @@ export default function FeedbackComposerPage({ setPage }) {
                       className={`${styles.markLocationBtn} ${markedLocation ? styles.markLocationBtnActive : ''}`}
                       onClick={() => setIsMarkLocationModalOpen(true)}
                     >
-                      <Target size={16} weight="fill" />
+                      <IconLocation size={16} />
                       <span>{markedLocation ? 'Update location' : 'Mark location'}</span>
-                      {markedLocation && <span className={styles.markLocationCheck}><CheckCircle size={14} weight="fill" /></span>}
+                      {markedLocation && <span className={styles.markLocationCheck}><IconSuccess size={16} /></span>}
                     </button>
 
                   </div>
@@ -838,7 +814,7 @@ export default function FeedbackComposerPage({ setPage }) {
               <section className={`${styles.composerSection} ${styles.composerColumn} ${styles.evidenceColumn}`}>
                 <div className={styles.sectionIntro}>
                   <h2>Attach evidence</h2>
-                  <p>Optional, but it can make verification much faster.</p>
+                  <p>Optional, but it can make verification much faster. Up to 10 photos or videos; videos up to 50 MB.</p>
                 </div>
 
                 <div
@@ -865,7 +841,7 @@ export default function FeedbackComposerPage({ setPage }) {
                     />
                   ) : (
                     <div className={styles.mediaCarouselPlaceholder}>
-                      <HandGrabbing size={28} weight="duotone" />
+                      <IconGallery size={32} />
                       <strong>Drag and drop</strong>
                       <span>or use the attach button</span>
                     </div>
@@ -874,7 +850,7 @@ export default function FeedbackComposerPage({ setPage }) {
 
                 <div className={styles.mediaInputWrap}>
                   <label className={styles.mediaInputBtn}>
-                    <Paperclip size={18} weight="bold" />
+                    <IconAttach size={20} />
                     <span>Attach</span>
                     <span className={styles.mediaButtonDivider} aria-hidden="true" />
                     <span>{mediaItems.length}/{MAX_MEDIA_ITEMS}</span>

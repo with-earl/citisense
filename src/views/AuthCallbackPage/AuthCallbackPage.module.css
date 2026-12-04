@@ -1,5 +1,5 @@
 .page {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -16,7 +16,7 @@
   gap: 14px;
   padding: 28px 24px;
   border: 1px solid var(--ui-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--ui-surface);
   box-shadow: var(--shadow-lg);
   text-align: center;
@@ -51,7 +51,7 @@
   color: var(--red);
   background: var(--red-light);
   border: 1px solid rgba(220, 38, 38, 0.14);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   padding: 10px 12px;
   font-size: 13px;
   font-weight: 800;
@@ -66,7 +66,7 @@
   min-width: 180px;
   min-height: 44px;
   padding: 10px 16px;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-sm);
   background: var(--ui-accent);
   color: #fff;
   font-size: 14px;

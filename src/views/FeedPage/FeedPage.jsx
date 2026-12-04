@@ -1,5 +1,5 @@
 import { useEffect, useRef, useCallback } from 'react';
-import { ChatCenteredText, WarningCircle } from '@phosphor-icons/react';
+import { IconDiscuss, IconError } from '@/components/ui/icons.js';
 import PostPromptCard from '../../components/PostPromptCard/PostPromptCard.jsx';
 import PostPromptCardSkeleton from '../../components/PostPromptCard/PostPromptCardSkeleton.jsx';
 import FeedCard from '../../components/FeedCard/FeedCard.jsx';
@@ -14,7 +14,7 @@ import styles from './FeedPage.module.css';
 export default function FeedPage({ feedTab = 'forYou', onReady }) {
   const { isAuthenticated, openModal, session } = useAuth();
   const { profile } = useProfile(session?.user?.id);
-  const { posts, loading, loadingMore, error, hasMore, loadMore } = useFeed({
+  const { posts, loading, loadingMore, error, hasMore, loadMore, refresh } = useFeed({
     tab: feedTab,
     currentUserId: session?.user?.id,
     currentBarangay: profile?.barangay,
@@ -71,17 +71,13 @@ export default function FeedPage({ feedTab = 'forYou', onReady }) {
               avatarBg={avatarBg}
               avatarInitials={avatarInitials}
               avatarIsImage={avatarIsImage}
-              title="What civic concern do you want to raise?"
-              subtitle="Start with the issue, exact location, and service involved so people can understand it quickly."
-              placeholder="Share your experience with us"
               onWrite={openWrite}
-              hideActions
             />
           )}
 
           {!error && posts.length === 0 && (
             <div className={styles.empty}>
-              <ChatCenteredText size={44} weight="duotone" color="var(--text-3)" />
+              <IconDiscuss size={32} />
               <p>No feedback yet.</p>
               <span>Be the first to share what's happening in Urdaneta.</span>
             </div>
@@ -89,9 +85,10 @@ export default function FeedPage({ feedTab = 'forYou', onReady }) {
 
           {error && (
             <div className={styles.empty}>
-              <WarningCircle size={44} weight="duotone" color="var(--amber)" />
-              <p>Feed could not refresh.</p>
-              <span>Check the database connection or try again in a moment.</span>
+              <IconError size={32} />
+              <p>Couldn't load the feed.</p>
+              <span>Check your connection and try again.</span>
+              <Button variant="primary" onClick={refresh}>Try again</Button>
             </div>
           )}
 

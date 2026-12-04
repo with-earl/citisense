@@ -16,8 +16,8 @@ import {
   ensureEmailLoginAllowed,
 } from '@core/services/auth.js';
 import { isAdminRole, normalizeRole } from '@core/lib/auth/roles.js';
+import { DEMO_ENABLED, demoFlag } from '@core/lib/demoMode.js';
 
-const DEMO_ENABLED = process.env.NEXT_PUBLIC_ENABLE_DEMO_AUTH === 'true';
 const DEMO_USER_EMAIL = 'user';
 const TEMP_DEMO_USER_EMAIL = 'u';
 const DEMO_ADMIN_EMAIL = 'admin@citisense.demo';
@@ -73,6 +73,7 @@ function createDemoSession({ role = 'citizen', email = DEMO_USER_EMAIL, setupCom
 }
 
 function getDemoSession(email, password, role = 'citizen') {
+  if (!DEMO_ENABLED) return null;
   const normalizedEmail = email.trim().toLowerCase();
 
   // Admin demo credentials
@@ -163,8 +164,13 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     let mounted = true;
 
-    withTimeout(getSession().catch(() => null), null).then(session => {
+    withTimeout(getSession().catch(() => null), null).then(restored => {
       if (!mounted) return;
+      let session = restored;
+      if (!session && demoFlag('session')) {
+        session = createDemoSession({ role: 'citizen' });
+        session.user.user_metadata.barangay = 'Poblacion';
+      }
       if (session && isAdminRole(session)) {
         signOut().catch(() => {});
         dispatch({ type: 'SET_SESSION', session: null });

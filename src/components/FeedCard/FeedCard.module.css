@@ -1,276 +1,199 @@
+/* Feed card (§11.2). Layout: header, status, facts, body, media, actions.
+   The card is a size container so the action bar adapts to its own width. */
 .card {
+  container-type: inline-size;
   display: grid;
-  gap: 14px;
-  margin: 16px 0 0;
-  padding: 18px 0 0;
-  border-radius: var(--radius-md);
-  background: var(--ui-surface);
-  border: 1px solid var(--ui-border);
-  box-shadow: var(--shadow-xs);
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+  padding: var(--space-4) var(--space-4) var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
 }
 
-.topRow,
-.captionRow,
-.actionRow {
-  padding-inline: 20px;
+@media (min-width: 768px) {
+  .card {
+    padding: var(--space-5) var(--space-5) var(--space-3);
+  }
 }
 
-.identity {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  min-width: 0;
-}
-
-.topRow {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 14px;
-}
-
-.identityCopy {
-  min-width: 0;
-  display: grid;
-  gap: 2px;
-  justify-items: start;
-}
-
-.usernameRow {
+/* --- Header: avatar, name, barangay · time, overflow menu --- */
+.header {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
   min-width: 0;
 }
 
-.usernameButton {
-  color: var(--ui-text);
-  font-size: 15px;
-  font-weight: 700;
-  background: none;
-  border: none;
+/* Avatar, name and barangay · time form one button to the profile. */
+.author {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
   padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  text-align: left;
   cursor: pointer;
-  text-align: start;
 }
 
-.usernameButton:hover {
+.author:hover .username {
   text-decoration: underline;
 }
 
-.inlineFollowButton {
-  color: #2563eb;
+.byline {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+
+.username {
+  overflow: hidden;
+  color: var(--ink-1);
+  font: var(--text-label);
   font-size: 15px;
   font-weight: 600;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.inlineFollowButton:hover {
+/* One line, never wraps: the barangay truncates first. */
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  color: var(--ink-3);
+  font: var(--text-meta);
+  white-space: nowrap;
+}
+
+.metaBarangay {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.time {
+  flex: 0 0 auto;
+}
+
+.iconButton {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-right: calc(-1 * var(--space-2));
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--ink-3);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.iconButton:hover,
+.iconButton[data-state='open'] {
+  background: var(--surface-sunken);
+  color: var(--ink-1);
+}
+
+/* --- Status and facts --- */
+.statusRow {
+  display: flex;
+  min-width: 0;
+}
+
+.badgeButton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-4);
+  min-width: 0;
+  color: var(--ink-2);
+  font: var(--text-label);
+}
+
+/* Each fact keeps its own icon, so wrapping never leaves a dangling separator. */
+.fact {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.fact span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fact svg {
+  flex: 0 0 auto;
+  color: var(--ink-3);
+}
+
+.factButton {
+  cursor: pointer;
+}
+
+.factButton:hover span {
+  color: var(--ink-1);
   text-decoration: underline;
 }
 
-.avatarButton {
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  line-height: 0;
-}
-
-.topActions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.followButton,
-.saveButtonTop {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  min-width: 34px;
-  height: 34px;
-  border-radius: var(--radius-full);
-  color: var(--ui-text-muted);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-}
-
-.followButton:hover {
-  background: rgba(59, 130, 246, 0.08);
-  color: #3b82f6;
-}
-
-.followButton:hover .unfollowIcon {
-  color: #ef4444;
-}
-
-.followButton.followingActive {
-  color: var(--ui-accent);
-  background: transparent;
-}
-
-.followButton.followingActive:hover {
-  background: rgba(239, 68, 68, 0.08);
-  color: #ef4444;
-}
-
-.saveButtonTop:hover {
-  background: rgba(59, 130, 246, 0.08);
-  color: #3b82f6;
-}
-
-.saveButtonTop[aria-pressed='true'] {
-  color: var(--ui-accent);
-  background: var(--brand-soft);
-}
-
-.editButton,
-.deleteButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  min-width: 34px;
-  height: 34px;
-  border-radius: var(--radius-full);
-  color: var(--ui-text-muted);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.editButton:hover {
-  background: rgba(59, 130, 246, 0.08);
-  color: #3b82f6;
-}
-
-.deleteButton:hover {
-  background: rgba(239, 68, 68, 0.08);
-  color: #ef4444;
-}
-
-.metadataRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  font-size: 13px;
-  color: var(--ui-text-subtle);
-}
-
-.metadataSeparator {
-  color: var(--ui-border-strong);
-}
-
-.timeButton,
-.typeButton,
-.statusButton,
-.moreButton {
-  background: none;
-  border: none;
-  padding: 0;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.timeButton {
-  color: var(--ui-text-subtle);
-}
-
-.typeButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-weight: 600;
-}
-
-.statusButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--ui-text-subtle);
-  font-weight: 600;
-}
-
-.statusButton:hover {
-  color: var(--ui-accent);
-}
-
-.typeComplaint {
-  color: #ef4444;
-}
-
-.typeSuggestion {
-  color: #3b82f6;
-}
-
-.typeCompliment {
-  color: #10b981;
-}
-
-.moreButton {
-  color: var(--ui-accent);
-  font-weight: 600;
-}
-
-.captionRow {
-  display: block;
-  margin-top: 2px;
-}
-
+/* --- Body --- */
 .captionWrap {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
 }
 
 .caption {
-  display: block;
-  color: var(--ui-text);
-  font-size: 15px;
-  line-height: 1.6;
-  cursor: default;
-}
-
-.mentionLink {
-  color: #3b82f6;
-  text-decoration: none;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.mentionLink:hover {
-  text-decoration: underline;
+  color: var(--ink-1);
+  font: var(--text-body);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
 }
 
 .captionClamped {
   display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
   overflow: hidden;
-}
-
-.captionFull {
-  cursor: default;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
 }
 
 .captionToggle {
-  align-self: flex-start;
-  color: var(--ui-accent);
-  font-size: 13px;
-  font-weight: 700;
-  background: none;
-  border: none;
+  min-height: 32px;
   padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand);
+  font: var(--text-label);
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -278,1003 +201,408 @@
   text-decoration: underline;
 }
 
+.mentionLink {
+  color: var(--brand);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.fullMeta {
+  margin: 0;
+  color: var(--ink-3);
+  font: var(--text-meta);
+}
+
 .mediaBlock {
-  margin-top: 2px;
-  margin-inline: 20px;
-  width: auto;
-  aspect-ratio: 1 / 1;
+  width: 100%;
 }
 
-.mediaBlock button[type='button']:hover span,
-.mediaBlock button[type='button']:focus-visible span {
-  color: #ffffff;
-}
-
-.actionRow {
+/* --- Action bar: labelled buttons, 44 px tall; zero counts are not shown --- */
+.actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 16px;
+  gap: var(--space-1);
+  /* The outlined Raise lines up with the text; Share's icon lines up with the ⋯ above. */
+  margin-right: calc(-1 * var(--space-2));
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
 }
 
-.actionCluster {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  min-width: 0;
-}
-
-.raiseFlagSwitch {
-  display: inline-flex;
-  align-items: stretch;
-  min-height: 34px;
-  min-width: 124px;
-  overflow: hidden;
-  border: 1px solid var(--ui-border);
-  border-radius: var(--radius-full);
-  background: #ffffff;
-  color: var(--ui-text-muted);
-  transition:
-    background-color 220ms var(--ease-out),
-    border-color 160ms var(--ease-out),
-    box-shadow 160ms var(--ease-out),
-    color 160ms var(--ease-out);
-}
-
-.raiseSwitchButton,
-.flagSwitchButton {
-  border: 0;
-  background: transparent;
-  color: inherit;
+.action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 34px;
-  padding: 0 12px;
-  cursor: pointer;
-  transition:
-    color 160ms var(--ease-out),
-    background-color 160ms var(--ease-out);
-}
-
-.raiseSwitchButton {
-  gap: 7px;
-  min-width: 78px;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.flagSwitchButton {
-  min-width: 44px;
-}
-
-.raiseSwitchIcon,
-.flagSwitchIcon {
-  flex: 0 0 auto;
-  transition:
-    color 160ms var(--ease-out),
-    fill 160ms var(--ease-out),
-    transform 180ms var(--ease-out);
-}
-
-.raiseSwitchButton strong {
-  font-weight: 800;
-  line-height: 1;
-  color: inherit;
-}
-
-.raiseSwitchCount {
-  color: inherit;
-}
-
-.raiseFlagDivider {
-  width: 1px;
-  align-self: stretch;
-  background: var(--ui-border);
-  transition: background-color 160ms var(--ease-out);
-}
-
-.raiseFlagSwitchRaiseHover .raiseSwitchIcon {
-  color: #2563eb;
-}
-
-.raiseFlagSwitchFlagHover {
-  color: var(--ui-text-muted);
-}
-
-.raiseFlagSwitchFlagHover .flagSwitchIcon {
-  color: #ef4444;
-}
-
-.raiseFlagSwitchActive {
-  transition-delay: 120ms, 120ms, 0ms, 120ms;
-}
-
-.raiseFlagSwitchActive .raiseSwitchButton {
-  background: var(--ui-accent);
-  color: #ffffff;
-  transition-delay: 120ms;
-}
-
-.raiseFlagSwitchActive .flagSwitchButton {
-  background: #ffffff;
-  color: var(--ui-text-muted);
-  transition-delay: 120ms;
-}
-
-.raiseFlagSwitchActive .raiseFlagDivider {
-  background: var(--ui-border);
-  transition-delay: 120ms;
-}
-
-.raiseFlagSwitchActive .raiseSwitchButton strong {
-  color: #ffffff;
-}
-
-.raiseFlagSwitchActive .raiseSwitchIcon {
-  color: #ffffff;
-}
-
-.raiseFlagSwitchActive.raiseFlagSwitchFlagHover .flagSwitchIcon {
-  color: #ef4444;
-}
-
-.raiseFlagSwitchActive .flagSwitchIcon {
-  color: var(--ui-text-muted);
-}
-
-.raiseFlagSwitchReported .flagSwitchButton {
-  background: #ef4444;
-  color: #ffffff;
-  cursor: default;
-  transition-delay: 120ms;
-}
-
-.raiseFlagSwitchReported .flagSwitchIcon {
-  color: #ffffff;
-}
-
-.flagSwitchButton:disabled {
-  opacity: 1;
-}
-
-.actionButton,
-.shareButton {
-  min-height: 34px;
-  padding: 0 10px;
-  border-radius: var(--radius-full);
-  border: 1px solid transparent;
-  background: transparent;
-  display: inline-flex;
-  align-items: center;
   gap: 6px;
-  color: var(--ui-text-muted);
-  font-size: 13px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--ink-2);
+  font: var(--text-label);
   font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-touch-callout: none;
+  transition:
+    background-color var(--dur-press) var(--ease-out),
+    color var(--dur-press) var(--ease-out),
+    border-color var(--dur-press) var(--ease-out);
 }
 
-.actionButtonActiveDiscuss,
-.reactActive {
-  background: rgba(59, 130, 246, 0.08);
-  color: var(--ui-accent);
+.action:hover {
+  background: var(--surface-sunken);
+  color: var(--ink-1);
 }
 
-.activeReaction {
-  font-size: 16px;
+.action:active {
+  transform: scale(0.97);
+}
+
+.count {
+  color: var(--ink-3);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Raise is the primary civic action: outlined when off, brand-filled when on. */
+.raise {
+  border-color: var(--line-control);
+}
+
+.raise[aria-pressed='true'] {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.raise[aria-pressed='true'] .count {
+  color: var(--on-brand);
+}
+
+.raise[aria-pressed='true']:hover {
+  border-color: var(--brand-strong);
+  background: var(--brand-strong);
+  color: var(--on-brand);
+}
+
+.actionCurrent {
+  background: var(--surface-sunken);
+  color: var(--ink-1);
+}
+
+.reacted {
+  color: var(--ink-1);
+}
+
+.reactionGlyph {
+  font-size: 18px;
   line-height: 1;
 }
 
-.shareButton {
-  gap: 8px;
-}
-
-.actionButton:hover,
-.shareGroup:hover .shareButton,
-.shareButton:hover {
-  background: rgba(59, 130, 246, 0.08);
-  color: #3b82f6;
-}
-
-.shareGroup {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.shareProof {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  background: none;
-  border: none;
+.share {
+  margin-left: auto;
   padding: 0;
-  text-align: left;
 }
 
-.shareProof:hover .shareProofText {
-  text-decoration: underline;
+/* Narrow cards (most phones): Discuss and React become icon + count; Raise keeps its
+   label as the primary action. Hidden labels stay as screen-reader text. */
+@container (max-width: 335px) {
+  .action {
+    padding: 0 var(--space-2);
+  }
+
+  .raise {
+    padding: 0 var(--space-3);
+  }
+
+  .labelOptional {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
 }
 
-.actionButton strong,
-.shareButton strong {
-  font-weight: 700;
+@container (max-width: 259px) {
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
 }
 
-.shareProofAvatars {
-  display: flex;
-  align-items: center;
-  padding-right: 4px;
-}
-
-.stackedAvatar {
-  position: relative;
-  z-index: calc(10 - var(--stack-index));
-  margin-left: -10px;
-  border-radius: 999px;
-  background: #fff;
-  border: 2px solid #fff;
-  box-shadow: 0 0 0 1px var(--ui-border);
-}
-
-.stackedAvatar:first-child {
-  margin-left: 0;
-}
-
-.shareProofText {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--ui-text-muted);
-}
-
-.badgeAvatar {
-  color: var(--ui-text-muted) !important;
-}
-
+/* --- Reaction picker --- */
 .reactPopover {
-  padding: 12px 16px 8px;
-  border-radius: 24px;
-  background: #fff;
-  box-shadow: var(--shadow-md);
-  overflow: visible;
-  width: max-content;
-  min-width: 0;
+  padding: var(--space-3);
 }
 
 .reactQuestion {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--ui-text-subtle);
-  text-align: center;
-  margin-bottom: 8px;
-  white-space: nowrap;
+  margin: 0 0 var(--space-2);
+  color: var(--ink-3);
+  font: var(--text-caption);
 }
 
 .reactList {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 2px 6px;
+  gap: var(--space-1);
 }
 
 .reactItem {
-  position: relative;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  border: none;
-  background: transparent;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 64px;
+  min-height: 56px;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
   cursor: pointer;
-  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 .reactItem:hover {
-  transform: scale(1.4) translateY(-4px);
-  z-index: 10;
-  color: #3b82f6;
+  background: var(--surface-sunken);
+}
+
+.reactItem[aria-checked='true'] {
+  border-color: var(--brand);
+  background: var(--brand-tint);
 }
 
 .reactEmoji {
-  font-size: 28px;
-  line-height: 1;
+  font-size: 24px;
+  line-height: 1.2;
 }
 
 .reactLabel {
-  position: absolute;
-  top: -28px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(15, 23, 42, 0.9);
-  color: #fff;
-  padding: 4px 10px;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: 700;
-  white-space: nowrap;
-  pointer-events: none;
-  box-shadow: var(--shadow-xs);
-  animation: reactLabelFade 0.15s var(--ease-out);
+  color: var(--ink-2);
+  font: var(--text-caption);
 }
 
-@keyframes reactLabelFade {
-  from { opacity: 0; transform: translateX(-50%) translateY(4px); }
-  to { opacity: 1; transform: translateX(-50%) translateY(0); }
-}
-
-.shareSheetPopover {
-  padding: 4px;
-  border-radius: 999px;
-  background: #fff;
-  box-shadow: var(--shadow-md);
-  overflow: visible;
-  width: max-content;
-  min-width: 0;
-}
-
-.shareItemContainer {
-  position: relative;
-}
-
-.shareSubMenu {
-  position: absolute;
-  top: -88px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #fff;
-  border: 1px solid var(--ui-border);
-  box-shadow: var(--shadow-md);
-  border-radius: 14px;
-  padding: 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 120px;
-  z-index: 30;
-  animation: reactLabelFade 0.2s var(--ease-out);
-}
-
-.shareSubMenu button {
-  background: none;
-  border: none;
-  padding: 8px 12px;
-  text-align: left;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ui-text);
-  border-radius: 8px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.shareSubMenu button:hover {
-  background: var(--ui-surface-hover);
-  color: var(--ui-accent);
-}
-
-.shareSocialImg {
-  width: 22px;
-  height: 22px;
-  object-fit: cover;
-  border-radius: 50%;
-}
-
-.shareDivider {
-  width: 1px;
-  height: 32px;
-  background: var(--ui-border);
-  margin: 0 4px;
-  align-self: center;
-}
-
-/* Feedback Details Popover */
-.detailsPopover {
-  width: 560px;
-  max-width: 90vw;
-  padding: 20px;
-  font-size: 13px;
-}
-
-.feedbackDetails {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.detailsHeader {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--ui-text);
-  border-bottom: 1px solid var(--ui-border);
-  padding-bottom: 8px;
-}
-
-.detailsTwoCol {
-  display: flex;
-  gap: 32px;
-  justify-content: space-between;
-  flex-wrap: wrap;
-}
-
-.detailsCol {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.detailsRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  font-size: 13px;
-}
-
-.detailsRow span:first-child {
-  color: var(--ui-text-subtle);
-  font-weight: 500;
-  flex-shrink: 0;
-}
-
-.detailsRow strong,
-.detailsRow .postedTime {
-  color: var(--ui-text);
-  font-weight: 600;
-  text-align: right;
-}
-
-.detailsLink {
-  background: none;
-  border: none;
-  color: var(--ui-accent);
-  font-weight: 600;
-  cursor: pointer;
-  text-align: right;
-  padding: 0;
-}
-
-.detailsLink:hover {
-  text-decoration: underline;
-}
-
-.detailsEmpty {
-  color: var(--ui-text-muted);
-  text-align: right;
-}
-
-.statusSection {
-  border-top: 1px solid var(--ui-border);
-  margin-top: -12px;
-  padding-top: 20px;
-  padding-bottom: 8px;
-}
-
-.statusRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.statusLabel {
-  font-size: 13px;
-  color: var(--ui-text-subtle);
-  font-weight: 500;
-  flex-shrink: 0;
-}
-
-.statusLabel strong {
-  color: var(--ui-text);
-  font-weight: 600;
-}
-
-.timelineLink {
-  background: none;
-  border: none;
-  padding: 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ui-accent);
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.timelineLink:hover {
-  text-decoration: underline;
-}
-
-/* Mood Section */
-.moodSection {
-  border-top: 1px solid var(--ui-border);
-  margin-top: -12px;
-  padding-top: 20px;
-  padding-bottom: 4px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.moodRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--ui-surface-subtle);
-  padding: 9px 12px;
-  border-radius: 8px;
-}
-
-.moodLabel {
-  font-size: 13px;
-  color: var(--ui-text-subtle);
-  font-weight: 500;
-}
-
-.moodLabel strong {
-  font-weight: 700;
-  color: var(--ui-text);
-}
-
-.moodNone {
-  font-size: 13px;
-  color: var(--ui-text-subtle);
-  font-style: italic;
-}
-
-.moodSectionTitle {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-  color: var(--ui-text-subtle);
-}
-
-
-.moodHeader {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--ui-text);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-}
-
-.moodComputationHeader {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--ui-text-muted);
-  text-transform: none;
-  letter-spacing: normal;
-}
-
-.moodDisplay {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: var(--ui-surface-subtle);
-  padding: 10px 14px;
-  border-radius: 8px;
-}
-
-.moodEmoji {
-  font-size: 24px;
-  line-height: 1;
-}
-
-.moodText {
-  font-size: 13px;
-  color: var(--ui-text);
-}
-
-.moodText strong {
-  font-weight: 700;
-}
-
-.moodComputation {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 12px;
-}
-
-.computationHeader {
-  font-weight: 600;
-  color: var(--ui-text-subtle);
-}
-
-.computationLine {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-}
-
-.computationMethod {
-  color: var(--ui-text-muted);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.breakdownGrid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-  background: rgba(248, 250, 252, 0.6);
-  padding: 8px 12px;
-  border-radius: 6px;
-  border: 1px solid var(--ui-border);
-}
-
-.breakdownRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 12px;
-}
-
-.breakdownRow span {
-  font-weight: 500;
-  color: var(--ui-text-subtle);
-}
-
-.breakdownRow strong {
-  color: var(--ui-text);
-  font-weight: 600;
-}
-
-.subReactionsText {
-  font-size: 11px;
-  color: var(--ui-text-subtle);
-  font-style: italic;
-}
-
-.noData {
-  color: var(--ui-text-muted);
-  font-style: italic;
-}
-
-
-
-@media (max-width: 760px) {
-  .card {
-    margin-inline: 12px;
-    padding-top: 16px;
-  }
-
-  .topRow,
-  .metadataRow,
-  .captionRow,
-  .actionRow {
-    padding-inline: 16px;
-  }
-
-  .captionWrapClamped {
-    padding-right: 80px;
-  }
-
-  .actionRow {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .previewThumbnails {
-    gap: 6px;
-  }
-
-  .thumbnailButton {
-    width: 52px;
-    height: 52px;
-  }
-
-  .detailsPopover {
-    width: 95vw;
-  }
-
-  .reportModal {
-    width: min(100vw - 24px, 520px);
-    max-height: calc(100vh - 24px);
-  }
-
-  .reportFlagList {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Modal Styles */
+/* --- Dialogs (also used by the timeline modal and the discussion page) --- */
 .modalOverlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.4);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  z-index: var(--z-modal);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
-  padding: 24px;
-  animation: fadeIn 0.15s ease;
-}
-
-.modalContent {
-  background: #fff;
-  width: 360px;
-  max-width: 90vw;
-  border-radius: 20px;
-  box-shadow: var(--shadow-xl);
-  overflow: hidden;
-  animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  padding: var(--space-4);
+  background: var(--scrim);
+  animation: fadeIn var(--dur-enter) var(--ease-out);
 }
 
 .reportModal {
-  background: #ffffff;
-  width: fit-content;
-  max-width: 90vw;
-  max-height: 85vh;
-  border-radius: 20px;
-  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.24), 0 0 0 1px rgba(226, 232, 240, 0.6);
-  overflow: hidden;
   display: flex;
   flex-direction: column;
-  animation: slideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  width: min(480px, 100%);
+  max-height: 85dvh;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: var(--elevation-3);
+  animation: slideUp var(--dur-enter) var(--ease-out);
+}
+
+.confirmModal {
+  width: min(400px, 100%);
 }
 
 .modalHeader {
-  padding: 20px 24px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-6) var(--space-4);
+  border-bottom: 1px solid var(--line);
 }
 
 .modalHeader h2 {
-  font-size: 18px;
-  font-weight: 800;
-  margin: 0;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--ink-1);
+  font: var(--text-title-3);
 }
 
 .modalClose {
-  background: var(--ui-surface-subtle);
-  border: 1px solid rgba(226, 232, 240, 0.8);
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--ink-3);
   cursor: pointer;
-  color: var(--ui-text-subtle);
-  transition: all 0.15s ease;
 }
 
 .modalClose:hover {
-  background: var(--ui-surface-hover);
-  color: var(--ui-text);
-  border-color: var(--ui-border);
+  background: var(--surface-sunken);
+  color: var(--ink-1);
 }
 
 .modalClose:disabled {
-  cursor: default;
   opacity: 0.45;
+  cursor: default;
 }
 
 .reportModalBody {
   flex: 1;
   min-height: 0;
-  padding: 20px 20px 4px;
+  padding: var(--space-4) var(--space-4) var(--space-2);
   overflow-y: auto;
-}
-
-.reportError {
-  margin: 0;
-  padding: 14px 20px 0;
-  color: #b91c1c !important;
-  font-weight: 700;
-  font-size: 13px;
 }
 
 .reportFlagList {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px 16px;
+  gap: var(--space-1) var(--space-3);
 }
 
 .reportFlagOption {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: none;
-  background: transparent;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--ink-1);
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
-  position: relative;
-  white-space: nowrap;
 }
 
 .reportFlagOption:hover {
-  background: rgba(239, 68, 68, 0.04);
+  background: var(--surface-sunken);
 }
 
 .reportFlagOptionActive {
-  background: rgba(239, 68, 68, 0.08);
+  background: var(--danger-tint);
 }
 
+/* The real checkbox stays in the tab order; the marker draws it. */
 .reportFlagOption input {
   position: absolute;
   opacity: 0;
   pointer-events: none;
 }
 
+.reportFlagOption:has(input:focus-visible) {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
 .reportFlagMarker {
-  width: 20px;
-  height: 20px;
-  border-radius: 6px;
-  border: 2px solid var(--ui-border);
-  display: flex;
+  display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  transition: all 0.15s ease;
-  color: transparent;
-  background: #ffffff;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--line-control);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--on-brand);
 }
 
 .reportFlagOptionActive .reportFlagMarker {
-  border-color: #ef4444;
-  background: #ef4444;
-  color: #ffffff;
+  border-color: var(--danger);
+  background: var(--danger);
 }
 
 .reportFlagLabel {
-  color: var(--ui-text);
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.45;
-  padding-top: 1px;
-}
-
-.reportFlagOptionActive .reportFlagLabel {
-  color: #b91c1c;
+  font: var(--text-label);
 }
 
 .reportModalActions {
   display: flex;
   justify-content: flex-end;
-  gap: 12px;
-  padding: 16px 24px 20px;
-  border-top: 1px solid rgba(226, 232, 240, 0.8);
-  background: rgba(248, 250, 252, 0.5);
-}
-
-.reportModalBody::-webkit-scrollbar {
-  width: 0;
-  height: 0;
-}
-
-.reportModalBody {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6) var(--space-5);
+  border-top: 1px solid var(--line);
 }
 
 .reportCancelButton,
-.reportSubmitButton {
-  min-height: 40px;
-  border-radius: 10px;
-  padding: 0 20px;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  display: flex;
+.reportSubmitButton,
+.deleteConfirmButton {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-5);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font: var(--text-label);
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .reportCancelButton {
-  border: 1.5px solid var(--ui-border);
-  background: #ffffff;
-  color: var(--ui-text);
+  border-color: var(--line-control);
+  background: var(--surface);
+  color: var(--ink-1);
 }
 
 .reportCancelButton:hover {
-  background: var(--ui-surface-hover);
-  border-color: var(--ui-border-hover);
+  background: var(--surface-sunken);
 }
 
-.reportSubmitButton {
-  border: 1.5px solid #ef4444;
-  background: #ef4444;
-  color: #ffffff;
-  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.2);
+.reportSubmitButton,
+.deleteConfirmButton {
+  background: var(--danger);
+  color: var(--on-brand);
 }
 
-.reportSubmitButton:hover {
-  background: #dc2626;
-  border-color: #dc2626;
-  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+.reportSubmitButton:hover,
+.deleteConfirmButton:hover {
+  background: color-mix(in srgb, var(--danger) 88%, var(--ink-1));
 }
 
 .reportCancelButton:disabled,
 .reportSubmitButton:disabled {
+  opacity: 0.5;
   cursor: not-allowed;
-  opacity: 0.6;
-  transform: none !important;
-  box-shadow: none !important;
 }
 
-.reportSubmitButton:disabled {
-  background: #e5e7eb;
-  border-color: #e5e7eb;
-  color: #9ca3af;
+.confirmBody {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-6) var(--space-4);
 }
 
-.modalList {
-  max-height: 400px;
-  overflow-y: auto;
-  padding: 8px;
+.confirmTitle {
+  margin: 0;
+  color: var(--ink-1);
+  font: var(--text-title-3);
 }
 
-.modalUserRow {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  background: none;
-  border: none;
-  border-radius: 12px;
-  cursor: pointer;
-  transition: background 0.15s ease;
-  text-align: left;
-}
-
-.modalUserRow:hover {
-  background: var(--ui-surface-hover);
-}
-
-.modalUserName {
+.deleteConfirmText {
+  margin: 0;
+  color: var(--ink-2);
+  font: var(--text-body);
   font-size: 15px;
-  font-weight: 600;
-  color: var(--ui-text);
 }
 
-.shareButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  min-width: 34px;
-  height: 34px;
-  border-radius: var(--radius-full);
-  color: var(--ui-text-muted);
-  background: transparent;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
+@media (max-width: 479px) {
+  .reportFlagList {
+    grid-template-columns: 1fr;
+  }
 
-.shareButton:hover {
-  background: rgba(59, 130, 246, 0.08);
-  color: #3b82f6;
-}
-
-.shareButton[aria-expanded='true'] {
-  background: var(--brand-soft);
-  color: var(--ui-accent);
+  .reportModalActions > * {
+    flex: 1;
+  }
 }
 
 @keyframes fadeIn {
@@ -1283,110 +611,6 @@
 }
 
 @keyframes slideUp {
-  from { opacity: 0; transform: scale(0.95) translateY(10px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
 }
-
-.raiseTooltip {
-  transform: scale(0.75) !important;
-  transform-origin: bottom center !important;
-}
-
-.deleteConfirmText {
-  font-size: 14px;
-  color: var(--ui-text);
-  line-height: 1.6;
-  margin: 0;
-}
-
-.deleteModalTitle {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.deleteModalIcon {
-  color: #ef4444;
-  flex-shrink: 0;
-}
-
-.deleteConfirmButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 20px;
-  border-radius: var(--radius-full);
-  border: none;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  background: #ef4444;
-  color: #ffffff;
-  transition: background 0.15s ease;
-}
-
-.deleteConfirmButton:hover {
-  background: #dc2626;
-}
-
-/* Star Rating Section */
-.ratingSection {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
-  background: rgba(248, 250, 252, 0.6);
-  border-radius: 999px;
-  border: 1px solid var(--ui-border);
-}
-
-.ratingLabel {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--ui-text-subtle);
-}
-
-.stars {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-
-.starBtn {
-  padding: 2px;
-  border-radius: 4px;
-  background: transparent;
-  border: 0;
-  transition: background 0.15s ease;
-  line-height: 0;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.starBtn:hover:not(:disabled) {
-  background: rgba(245, 158, 11, 0.1);
-}
-
-.starBtn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.starFilled {
-  color: #f59e0b;
-}
-
-.starEmpty {
-  color: #cbd5e1;
-}
-
-.ratingValue {
-  font-size: 12px;
-  font-weight: 800;
-  color: var(--ui-text);
-  min-width: 24px;
-  text-align: right;
-}
-

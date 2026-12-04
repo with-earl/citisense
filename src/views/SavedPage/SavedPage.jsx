@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import FeedCard from '../../components/FeedCard/FeedCard.jsx';
 import FeedCardSkeleton from '../../components/FeedCard/FeedCardSkeleton.jsx';
+import ErrorState from '../../components/ui/ErrorState.jsx';
+import { withTimeout } from '@core/utils/withTimeout.js';
 import { listDemoPosts } from '@core/services/demoPosts.js';
 import { attachTopLevelDiscussionCounts, fetchTopLevelDiscussionCountMap } from '@core/services/discussionState.js';
 import { listBookmarkedPostIds } from '@core/services/localState.js';
@@ -147,7 +149,7 @@ export default function SavedPage({ embedded = false }) {
       }
 
       try {
-        const rows = await fetchSavedFeedbackRows(savedIds);
+        const rows = await withTimeout(fetchSavedFeedbackRows(savedIds));
         if (!mounted) return;
         setSavedPosts(mapPosts(rows));
       } catch (err) {
@@ -191,12 +193,7 @@ export default function SavedPage({ embedded = false }) {
             <FeedCardSkeleton />
           </>
         ) : error ? (
-          <div className={shellStyles.zeroInset}>
-            <div className={shellStyles.zeroState}>
-              <p className={shellStyles.zeroTitle}>Saved feedback could not load.</p>
-              <span className={shellStyles.zeroText}>Try refreshing the page in a moment.</span>
-            </div>
-          </div>
+          <ErrorState title="Couldn't load saved posts." onRetry={() => setBookmarkVersion((value) => value + 1)} />
         ) : savedPosts.length === 0 ? (
           <div className={shellStyles.zeroInset}>
             <div className={shellStyles.zeroState}>

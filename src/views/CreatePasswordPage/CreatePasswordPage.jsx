@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, Eye, EyeSlash, LockKey, X } from '@phosphor-icons/react';
+import { IconClose, IconHidePassword, IconPassword, IconShowPassword, IconSuccess } from '@/components/ui/icons.js';
 import { useRouter } from 'next/navigation';
 import PageSectionHeader from '../../components/ui/PageSectionHeader.jsx';
 import { setCurrentUserPassword } from '@core/services/auth.js';
@@ -74,7 +74,7 @@ export default function CreatePasswordPage() {
         <div className={styles.introInner}>
           <PageSectionHeader
             className={styles.tightHeader}
-            icon={LockKey}
+            icon={IconPassword}
             title={(
               <div className={styles.inlineHeader}>
                 <span>Create password</span>
@@ -104,7 +104,7 @@ export default function CreatePasswordPage() {
                     required
                   />
                   <button type="button" className={styles.revealBtn} onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? 'Hide password' : 'Show password'}>
-                    {showPassword ? <EyeSlash size={18} weight="bold" /> : <Eye size={18} weight="bold" />}
+                    {showPassword ? <IconHidePassword size={20} /> : <IconShowPassword size={20} />}
                   </button>
                 </div>
               </div>
@@ -136,7 +136,7 @@ export default function CreatePasswordPage() {
                   className={`${styles.requirement} ${requirement.valid ? styles.requirementValid : ''}`}
                 >
                   <span className={styles.requirementIcon}>
-                    {requirement.valid ? <Check size={12} weight="bold" /> : <X size={12} weight="bold" />}
+                    {requirement.valid ? <IconSuccess size={16} /> : <IconClose size={16} />}
                   </span>
                   <span>{requirement.label}</span>
                 </div>

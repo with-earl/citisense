@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { PaperPlaneTilt, Paperclip, X, TrayArrowUp, FlagBanner } from '@phosphor-icons/react';
+import { IconAttach, IconClose, IconFlag, IconRaise, IconSend } from '@/components/ui/icons.js';
 import FeedCard from '../../components/FeedCard/FeedCard.jsx';
 import Avatar from '../../components/ui/Avatar.jsx';
+import Dialog, { DialogTitle } from '../../components/ui/Dialog.jsx';
+import ErrorState from '../../components/ui/ErrorState.jsx';
 import { useAuth } from '@core/context/AuthContext.jsx';
 import { postDiscuss, setDiscussionRaise } from '@core/services/posts.js';
-import { uploadMediaFiles } from '@core/services/media.js';
+import { filterAllowedMedia, uploadMediaFiles } from '@core/services/media.js';
 import { reportEntity } from '@core/services/moderation.js';
 import { DISCUSSION_REPORT_FLAGS } from '@core/constants/reportFlags.js';
 import { fetchUserRaisedDiscussionKeys, getDiscussionRaiseKey } from '@core/services/discussionRaiseState.js';
@@ -148,16 +150,9 @@ function DiscussionReportModal({ entry, reported, onClose, onReported }) {
   }
 
   return (
-    <div className={feedCardStyles.modalOverlay} role="presentation" onMouseDown={onClose}>
-      <div
-        className={feedCardStyles.reportModal}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={`discussion-report-title-${entry.id}`}
-        onMouseDown={(event) => event.stopPropagation()}
-      >
+    <Dialog onClose={onClose} overlayClassName={feedCardStyles.modalOverlay} className={feedCardStyles.reportModal}>
         <div className={feedCardStyles.modalHeader}>
-          <h2 id={`discussion-report-title-${entry.id}`}>{modalTitle}</h2>
+          <DialogTitle asChild><h2>{modalTitle}</h2></DialogTitle>
           <button
             type="button"
             className={feedCardStyles.modalClose}
@@ -165,7 +160,7 @@ function DiscussionReportModal({ entry, reported, onClose, onReported }) {
             aria-label="Close report modal"
             disabled={busy}
           >
-            <X size={18} weight="bold" />
+            <IconClose size={20} />
           </button>
         </div>
         <div className={feedCardStyles.reportModalBody}>
@@ -184,7 +179,7 @@ function DiscussionReportModal({ entry, reported, onClose, onReported }) {
                     disabled={busy || reported || isOwnEntry}
                   />
                   <span className={feedCardStyles.reportFlagMarker} aria-hidden="true">
-                    {checked ? <FlagBanner size={18} weight="fill" /> : null}
+                    {checked ? <IconFlag size={20} /> : null}
                   </span>
                   <span className={feedCardStyles.reportFlagLabel}>{flag}</span>
                 </label>
@@ -205,8 +200,7 @@ function DiscussionReportModal({ entry, reported, onClose, onReported }) {
             {busy ? 'Reporting...' : (reported ? 'Reported' : 'Submit report')}
           </button>
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }
 
@@ -429,7 +423,9 @@ export default function DiscussPage({ post, onBack, hideComposer = false, onRepl
 
         <div className={styles.thread}>
           {loading && <DiscussionThreadSkeleton />}
-          {!loading && discussionsError && <div className={styles.threadError}>Discussion could not load.</div>}
+          {!loading && discussionsError && (
+            <ErrorState title="Couldn't load the discussion." onRetry={() => setRefresh((prev) => prev + 1)} />
+          )}
 
           {!loading && discussionGroups.map((discussion) => {
             const visibleReplyCount = getVisibleReplyCount(discussion);
@@ -482,7 +478,7 @@ export default function DiscussPage({ post, onBack, hideComposer = false, onRepl
                     className={`${styles.discussionRaiseButton} ${discussionRaised ? styles.discussionRaiseButtonActive : ''}`}
                     onClick={() => handleRaiseEntry(discussion)}
                   >
-                    <TrayArrowUp size={15} weight={discussionRaised ? 'fill' : 'regular'} />
+                    <IconRaise size={16} weight={discussionRaised ? 'fill' : 'regular'} />
                     <span>{formatCount(discussionLikes)}</span>
                   </button>
                   <button type="button" className={styles.actionBtn} onClick={() => setParentId(discussion.id)}>
@@ -547,7 +543,7 @@ export default function DiscussPage({ post, onBack, hideComposer = false, onRepl
                               className={`${styles.discussionRaiseButton} ${replyRaised ? styles.discussionRaiseButtonActive : ''}`}
                               onClick={() => handleRaiseEntry(reply)}
                             >
-                              <TrayArrowUp size={15} weight={replyRaised ? 'fill' : 'regular'} />
+                              <IconRaise size={16} weight={replyRaised ? 'fill' : 'regular'} />
                               <span>{formatCount(replyLikes)}</span>
                             </button>
                             <button type="button" className={styles.actionBtn} onClick={() => setParentId(reply.id)}>
@@ -639,7 +635,6 @@ export function DiscussionComposer({ postId, replyingTo, onSent, onCancelReply }
   const [error, setError] = useState('');
   const [attachments, setAttachments] = useState([]);
   const [isFocused, setIsFocused] = useState(false);
-  const [hoveredIcon, setHoveredIcon] = useState(null);
   const fileInputRef = useRef(null);
   const textareaRef = useRef(null);
   const attachmentsRef = useRef([]);
@@ -674,8 +669,7 @@ export function DiscussionComposer({ postId, replyingTo, onSent, onCancelReply }
   }, [input, isFocused, hasInput]);
 
   function chooseFiles(files) {
-    const incoming = Array.from(files ?? [])
-      .filter(file => file.type?.startsWith('image/') || file.type?.startsWith('video/'))
+    const incoming = filterAllowedMedia(files)
       .slice(0, remainingAttachments)
       .map(makeAttachment);
 
@@ -745,8 +739,16 @@ export function DiscussionComposer({ postId, replyingTo, onSent, onCancelReply }
             <textarea
               ref={textareaRef}
               className={styles.discussInput}
-              placeholder={replyingTo ? `Replying to ${replyingTo.author.fullName}...` : 'Start a discussion'}
+              placeholder={replyingTo ? `Reply to ${replyingTo.author.fullName}` : 'Add to the discussion'}
+              aria-label={replyingTo ? `Reply to ${replyingTo.author.fullName}` : 'Add to the discussion'}
+              data-ring="wrapper"
               value={input}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+                  e.preventDefault();
+                  handleSend();
+                }
+              }}
               onChange={e => setInput(e.target.value)}
               onFocus={() => setIsFocused(true)}
               onBlur={() => {
@@ -758,9 +760,10 @@ export function DiscussionComposer({ postId, replyingTo, onSent, onCancelReply }
                 <button 
                   className={styles.miniIconBtn} 
                   type="button" 
+                  aria-label="Attach photo or video"
                   onClick={() => fileInputRef.current?.click()}
                 >
-                  <Paperclip size={18} />
+                  <IconAttach size={20} aria-hidden="true" />
                 </button>
               </div>
             )}
@@ -773,19 +776,19 @@ export function DiscussionComposer({ postId, replyingTo, onSent, onCancelReply }
                   className={styles.iconBtn} 
                   type="button" 
                   onClick={() => fileInputRef.current?.click()}
-                  onMouseEnter={() => setHoveredIcon('media')}
-                  onMouseLeave={() => setHoveredIcon(null)}
+                  aria-label="Attach photo or video"
                 >
-                  <Paperclip size={18} weight={hoveredIcon === 'media' ? 'duotone' : 'regular'} />
+                  <IconAttach size={20} aria-hidden="true" />
                 </button>
               </div>
               <button
+                type="button"
                 className={styles.sendBtn}
                 disabled={!hasInput || sending}
                 onClick={handleSend}
-                aria-label="Send"
               >
-                <PaperPlaneTilt size={18} weight="fill" />
+                <IconSend size={16} aria-hidden="true" />
+                {sending ? 'Sending…' : 'Send'}
               </button>
             </div>
           )}
@@ -812,8 +815,8 @@ export function DiscussionComposer({ postId, replyingTo, onSent, onCancelReply }
                 ) : (
                   <img src={item.url} alt="" />
                 )}
-                <button type="button" onClick={() => removeAttachment(item.id)} aria-label="Remove">
-                  <X size={14} weight="bold" />
+                <button type="button" onClick={() => removeAttachment(item.id)} aria-label="Remove attachment">
+                  <IconClose size={16} />
                 </button>
               </div>
             ))}
@@ -824,10 +827,10 @@ export function DiscussionComposer({ postId, replyingTo, onSent, onCancelReply }
       {replyingTo && (
         <div className={styles.replyBar}>
           <span>Replying to <strong>{replyingTo.author.fullName}</strong></span>
-          <button onClick={onCancelReply}><X size={14} weight="bold" /></button>
+          <button type="button" onClick={onCancelReply} aria-label="Cancel reply"><IconClose size={16} aria-hidden="true" /></button>
         </div>
       )}
-      {error && <p className={styles.error}>{error}</p>}
+      {error && <p className={styles.error} role="alert">{error}</p>}
     </div>
   );
 }

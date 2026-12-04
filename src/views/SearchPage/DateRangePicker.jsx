@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { CalendarBlank, CaretLeft, CaretRight, Funnel, X } from '@phosphor-icons/react';
+import { IconBack, IconClose, IconDate, IconDisclosure, IconFilter } from '@/components/ui/icons.js';
 import styles from './DateRangePicker.module.css';
 
 const MONTH_NAMES = [
@@ -58,7 +58,7 @@ function YearPicker({ currentYear, onSelect }) {
     <div>
       <div className={styles.header}>
         <button type="button" className={styles.navBtn} onClick={() => setPage(p => p - YEAR_PAGE)}>
-          <CaretLeft size={14} weight="bold" />
+          <IconBack size={16} />
         </button>
         <span className={styles.monthLabel}>{page} – {Math.min(page + YEAR_PAGE - 1, todayYear)}</span>
         <button
@@ -68,7 +68,7 @@ function YearPicker({ currentYear, onSelect }) {
           disabled={!canGoNext}
           style={!canGoNext ? { opacity: 0.3, cursor: 'not-allowed' } : {}}
         >
-          <CaretRight size={14} weight="bold" />
+          <IconDisclosure size={16} />
         </button>
       </div>
       <div className={styles.pickGrid}>
@@ -100,7 +100,7 @@ function MonthPicker({ currentMonth, currentYear, onSelect, onYearClick, onPrevY
     <div>
       <div className={styles.header}>
         <button type="button" className={styles.navBtn} onClick={onPrevYear}>
-          <CaretLeft size={14} weight="bold" />
+          <IconBack size={16} />
         </button>
         <button type="button" className={styles.headerTextBtn} onClick={onYearClick} title="Pick year">
           {currentYear}
@@ -112,7 +112,7 @@ function MonthPicker({ currentMonth, currentYear, onSelect, onYearClick, onPrevY
           disabled={!canGoNextYear}
           style={!canGoNextYear ? { opacity: 0.3, cursor: 'not-allowed' } : {}}
         >
-          <CaretRight size={14} weight="bold" />
+          <IconDisclosure size={16} />
         </button>
       </div>
       <div className={styles.pickGrid}>
@@ -211,14 +211,14 @@ export default function DateRangePicker({ value, onChange, placeholder = 'Date p
         className={`${styles.trigger} ${hasValue ? styles.triggerActive : ''}`}
         onClick={() => { setOpen(o => !o); setView('day'); }}
       >
-        <CalendarBlank size={16} weight="bold" color={hasValue ? 'var(--brand)' : 'var(--text-3)'} />
+        <IconDate size={16} />
         <span className={styles.triggerLabel}>{label ?? placeholder}</span>
         {hasValue ? (
           <span className={styles.clearBtn} onClick={clearDates} title="Clear dates">
-            <X size={13} weight="bold" />
+            <IconClose size={16} />
           </span>
         ) : (
-          <Funnel size={14} weight="bold" color="var(--text-3)" />
+          <IconFilter size={16} />
         )}
       </button>
 
@@ -253,7 +253,7 @@ export default function DateRangePicker({ value, onChange, placeholder = 'Date p
             <>
               <div className={styles.header}>
                 <button type="button" className={styles.navBtn} onClick={prevMonth}>
-                  <CaretLeft size={14} weight="bold" />
+                  <IconBack size={16} />
                 </button>
 
                 <div className={styles.headerLabels}>
@@ -272,7 +272,7 @@ export default function DateRangePicker({ value, onChange, placeholder = 'Date p
                   disabled={isNextMonthFuture}
                   style={isNextMonthFuture ? { opacity: 0.3, cursor: 'not-allowed' } : {}}
                 >
-                  <CaretRight size={14} weight="bold" />
+                  <IconDisclosure size={16} />
                 </button>
               </div>
 

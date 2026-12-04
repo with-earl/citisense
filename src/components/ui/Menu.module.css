@@ -1,52 +1,62 @@
+/* Menus and popovers: 14 px panel, 4 px padding, 10 px items (concentric). */
 .menu {
   min-width: 220px;
-  padding: 6px;
-  border: 1px solid var(--ui-border);
-  border-radius: var(--radius-xs);
-  background: var(--popover);
-  color: var(--popover-foreground);
-  box-shadow: var(--shadow-sm);
+  padding: var(--space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink-1);
+  box-shadow: var(--elevation-2);
   transform-origin: top left;
-}
-
-.list {
-  display: grid;
-  gap: 2px;
+  z-index: var(--z-dropdown);
 }
 
 .item {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  gap: 10px;
+  gap: var(--space-3);
   width: 100%;
-  min-height: 38px;
-  padding: 0 10px;
-  border-radius: 6px;
-  color: var(--ui-text);
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--ink-1);
   font-size: 14px;
   font-weight: 500;
   text-align: left;
-  outline: none;
+  cursor: pointer;
+  outline-offset: -2px;
 }
 
 .item span {
   flex: 1;
-  text-align: left;
 }
 
-.item:hover,
-.item:focus {
-  background: var(--ui-surface-hover);
+.item[data-highlighted] {
+  background: var(--surface-sunken);
 }
 
 .itemActive {
-  background: var(--brand-soft);
-  color: var(--ui-accent);
+  background: var(--brand-tint);
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.itemDanger {
+  color: var(--danger);
+}
+
+.itemDanger[data-highlighted] {
+  background: var(--danger-tint);
 }
 
 .divider {
   height: 1px;
-  margin: 4px 0;
-  background: var(--ui-border);
+  margin: var(--space-1) 0;
+  background: var(--line);
+}
+
+@media (pointer: coarse) {
+  .item {
+    min-height: 44px;
+  }
 }

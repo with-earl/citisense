@@ -1,18 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import {
-  ArrowFatUp,
-  Bell,
-  BookmarkSimple,
-  CaretDown,
-  ChatCircle,
-  Megaphone,
-  NotePencil,
-  Question,
-  SignOut,
-  UserCircle,
-  GearSix,
-} from '@phosphor-icons/react';
+import { IconAlerts, IconDiscuss, IconDropdown, IconInfo, IconLogOut, IconRaise, IconSave, IconSearch, IconSettings, IconWrite, IconYou } from '@/components/ui/icons.js';
 import { useAuth } from '@core/context/AuthContext.jsx';
 import { useNotifications } from '@core/hooks/useNotifications.js';
 import Avatar from '../ui/Avatar.jsx';
@@ -29,9 +17,9 @@ const FEED_NAV = [
 ];
 
 const NOTIFICATION_META = {
-  Raises: ArrowFatUp,
-  Replies: ChatCircle,
-  System: Megaphone,
+  Raises: IconRaise,
+  Replies: IconDiscuss,
+  System: IconInfo,
 };
 
 function getActiveLabel(items, value, fallback) {
@@ -69,12 +57,12 @@ export default function TopHeader({ page, secondHeader, setPage, setSearchQuery 
   }, [notificationTab, notifications]);
 
   const menuItems = useMemo(() => ([
-    { key: 'profile', label: 'My profile', Icon: UserCircle, onClick: () => setPage('profile') },
-    { key: 'drafts', label: 'Drafts', Icon: NotePencil, onClick: () => setPage('drafts') },
-    { key: 'saved', label: 'Saved', Icon: BookmarkSimple, onClick: () => setPage('saved') },
-    { key: 'settings', label: 'Settings and support', Icon: GearSix, onClick: () => setPage('settings') },
+    { key: 'profile', label: 'My profile', Icon: IconYou, onClick: () => setPage('profile') },
+    { key: 'drafts', label: 'Drafts', Icon: IconWrite, onClick: () => setPage('drafts') },
+    { key: 'saved', label: 'Saved', Icon: IconSave, onClick: () => setPage('saved') },
+    { key: 'settings', label: 'Settings and support', Icon: IconSettings, onClick: () => setPage('settings') },
     { key: 'divider-1', type: 'divider' },
-    { key: 'logout', label: 'Logout', Icon: SignOut, onClick: handleSignOut },
+    { key: 'logout', label: 'Logout', Icon: IconLogOut, onClick: handleSignOut },
   ]), [handleSignOut, setPage]);
 
   function runSearch(query) {
@@ -88,7 +76,11 @@ export default function TopHeader({ page, secondHeader, setPage, setSearchQuery 
     <header className={styles.header}>
       <div className={[styles.inner, isOnboardingHeader ? styles.innerOnboarding : ''].filter(Boolean).join(' ')}>
         <div className={styles.left}>
-          <button type="button" className={styles.wordmark} onClick={() => setPage('feed')}>
+          <button
+            type="button"
+            className={[styles.wordmark, page === 'search' ? styles.hideOnPhone : ''].filter(Boolean).join(' ')}
+            onClick={() => setPage('feed')}
+          >
             citisense
           </button>
 
@@ -105,7 +97,7 @@ export default function TopHeader({ page, secondHeader, setPage, setSearchQuery 
                   aria-current={page === 'feed' ? 'page' : undefined}
                 >
                   <span>Feed</span>
-                  <CaretDown size={12} weight="bold" />
+                  <IconDropdown size={16} />
                 </button>
               )}
             />
@@ -137,8 +129,11 @@ export default function TopHeader({ page, secondHeader, setPage, setSearchQuery 
             <div className={styles.loadingPlaceholder}>Loading...</div>
           ) : isAuthenticated ? (
             <>
+              {/* On phones the field shows only on the search page; elsewhere a search button opens it. */}
               <SearchInput
-                className={styles.search}
+                className={[styles.search, page === 'search' ? styles.searchActive : styles.hideOnPhone].join(' ')}
+                aria-label="Search"
+                autoFocus={page === 'search' && !urlQuery}
                 placeholder="Search feedback and citizen"
                 value={searchVal}
                 onChange={(e) => setSearchVal(e.target.value)}
@@ -147,11 +142,31 @@ export default function TopHeader({ page, secondHeader, setPage, setSearchQuery 
                 }}
               />
 
-              <Button variant="primary" size="md" onClick={() => setPage('writefb')}>
+              {page !== 'search' ? (
+                <button
+                  type="button"
+                  className={[styles.iconButton, styles.phoneOnly].join(' ')}
+                  onClick={() => setPage('search')}
+                  aria-label="Search"
+                >
+                  <IconSearch size={24} aria-hidden="true" />
+                </button>
+              ) : null}
+
+              <button
+                type="button"
+                className={[styles.iconButton, styles.phoneOnly].join(' ')}
+                onClick={() => setPage('writefb')}
+                aria-label="Write feedback"
+              >
+                <IconWrite size={24} aria-hidden="true" />
+              </button>
+
+              <Button className={styles.desktopOnly} variant="primary" size="md" onClick={() => setPage('writefb')}>
                 Write
               </Button>
 
-              <Button variant="outline" size="md" onClick={() => setPage('track')}>
+              <Button className={styles.desktopOnly} variant="outline" size="md" onClick={() => setPage('track')}>
                 Track
               </Button>
 
@@ -164,8 +179,8 @@ export default function TopHeader({ page, secondHeader, setPage, setSearchQuery 
                     className={styles.notificationButton}
                     aria-label="Notifications"
                   >
-                    <Bell size={18} weight="fill" />
-                    {unreadCount > 0 ? <span className={styles.notificationDot}>{unreadCount}</span> : null}
+                    <IconAlerts size={20} />
+                    {unreadCount > 0 ? <span className={styles.notificationDot}>{unreadCount > 99 ? '99+' : unreadCount}</span> : null}
                   </button>
                 )}
               >
@@ -191,7 +206,7 @@ export default function TopHeader({ page, secondHeader, setPage, setSearchQuery 
 
                 <div className={styles.notificationList}>
                   {headerNotifications.length > 0 ? headerNotifications.map((item) => {
-                    const Icon = NOTIFICATION_META[item.type] ?? Megaphone;
+                    const Icon = NOTIFICATION_META[item.type] ?? IconInfo;
                     return (
                       <button
                         key={item.id}
@@ -200,7 +215,7 @@ export default function TopHeader({ page, secondHeader, setPage, setSearchQuery 
                         onClick={() => setPage(item.page ?? 'notifications')}
                       >
                         <span className={styles.notificationItemIcon}>
-                          <Icon size={16} weight="fill" />
+                          <Icon size={16} />
                         </span>
                         <span className={styles.notificationItemBody}>
                           <span><strong>{item.actor}</strong> {item.message}</span>
@@ -219,7 +234,7 @@ export default function TopHeader({ page, secondHeader, setPage, setSearchQuery 
                 align="end"
                 items={menuItems}
                 trigger={(
-                  <button type="button" className={styles.avatarTrigger} aria-label="Profile menu">
+                  <button type="button" className={[styles.avatarTrigger, styles.hideOnPhone].join(' ')} aria-label="Profile menu">
                     <Avatar
                       size="md"
                       name={session?.user?.user_metadata?.username || session?.user?.email}
@@ -231,7 +246,7 @@ export default function TopHeader({ page, secondHeader, setPage, setSearchQuery 
                       }
                     />
                     <span className={styles.avatarChevron}>
-                      <CaretDown size={10} weight="bold" />
+                      <IconDropdown size={16} />
                     </span>
                   </button>
                 )}

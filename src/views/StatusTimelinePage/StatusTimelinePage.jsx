@@ -2,9 +2,10 @@
 
 import { useMemo } from 'react';
 import { useParams } from 'next/navigation';
-import { ClockCounterClockwise } from '@phosphor-icons/react';
+import { IconHistory } from '@/components/ui/icons.js';
 import FeedCard from '../../components/FeedCard/FeedCard.jsx';
-import { useFeed } from '@core/hooks/useFeed.js';
+import { usePost } from '@core/hooks/useFeed.js';
+import ErrorState from '../../components/ui/ErrorState.jsx';
 import styles from './StatusTimelinePage.module.css';
 
 function formatDateTime(value) {
@@ -53,14 +54,13 @@ function buildTimeline(post) {
 
 export default function StatusTimelinePage() {
   const { id } = useParams();
-  const { posts, loading } = useFeed();
-  const post = useMemo(() => posts.find((item) => String(item.id) === String(id ?? '')), [id, posts]);
+  const { post, loading, error, refresh } = usePost(id);
   const timeline = useMemo(() => buildTimeline(post), [post]);
 
   return (
     <div className={styles.page}>
       <div className={styles.header}>
-        <ClockCounterClockwise size={18} weight="duotone" />
+        <IconHistory size={20} />
         <div>
           <h1>Status Timeline</h1>
           <p>Track the visible movement of this feedback.</p>
@@ -68,7 +68,8 @@ export default function StatusTimelinePage() {
       </div>
 
       {loading ? <div className={styles.empty}>Loading feedback timeline…</div> : null}
-      {!loading && !post ? <div className={styles.empty}>Feedback not found.</div> : null}
+      {!loading && error ? <ErrorState title="Couldn't load this timeline." onRetry={refresh} /> : null}
+      {!loading && !error && !post ? <div className={styles.empty}>Feedback not found.</div> : null}
 
       {!loading && post ? (
         <>

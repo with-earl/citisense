@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Check, EnvelopeSimple, Eye, EyeSlash, LockKey, X } from '@phosphor-icons/react';
+import { IconBack, IconClose, IconEmail, IconHidePassword, IconPassword, IconShowPassword, IconSuccess } from '@/components/ui/icons.js';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@core/context/AuthContext.jsx';
 import { consumeAuthModalFlash, resetPassword, sendSignupOtp } from '@core/services/auth.js';
+import Dialog, { DialogTitle } from '../ui/Dialog.jsx';
 import styles from './AuthModal.module.css';
 
 const OTP_DURATION_SECONDS = 5 * 60;
@@ -26,19 +27,19 @@ function ModalHeader({ onClose }) {
         <div className={styles.brandSub}>Citizen Feedback Platform</div>
       </div>
       <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
-        <X size={18} weight="bold" />
+        <IconClose size={20} />
       </button>
     </div>
   );
 }
 
-function SplitModal({ children, className = '' }) {
+function SplitModal({ children, className = '', onClose, label }) {
   return (
-    <div
+    <Dialog
+      onClose={onClose}
+      overlayClassName={styles.overlay}
       className={`${styles.modal} ${styles.splitModal} ${className}`.trim()}
-      onMouseDown={e => e.stopPropagation()}
-      role="dialog"
-      aria-modal="true"
+      label={label}
     >
       <aside className={styles.meshPanel} aria-hidden="true">
         <p className={styles.meshText}>
@@ -49,7 +50,7 @@ function SplitModal({ children, className = '' }) {
       <section className={styles.modalContentPane}>
         {children}
       </section>
-    </div>
+    </Dialog>
   );
 }
 
@@ -110,17 +111,6 @@ export default function AuthModal() {
     openModal(flash.tab ?? 'login', flash.message);
   }, [modalOpen, openModal]);
 
-  useEffect(() => {
-    if (!modalOpen) return undefined;
-
-    document.body.style.overflow = 'hidden';
-    document.documentElement.style.overflow = 'hidden';
-
-    return () => {
-      document.body.style.removeProperty('overflow');
-      document.documentElement.style.removeProperty('overflow');
-    };
-  }, [modalOpen]);
 
   useEffect(() => {
     if (view !== 'otp' || otpSecondsLeft <= 0) return undefined;
@@ -316,18 +306,17 @@ export default function AuthModal() {
   if (legalView) {
     const isTerms = legalView === 'terms';
     return (
-      <div className={styles.overlay} onMouseDown={closeModal}>
-        <div className={`${styles.modal} ${styles.legalModal}`} onMouseDown={e => e.stopPropagation()} role="dialog" aria-modal="true">
+      <Dialog onClose={closeModal} overlayClassName={styles.overlay} className={`${styles.modal} ${styles.legalModal}`}>
           <ModalHeader onClose={closeModal} />
 
           <button className={styles.backBtn} onClick={() => setLegalView(null)}>
-            <ArrowLeft size={16} weight="bold" />
+            <IconBack size={16} />
             <span>Back to sign up</span>
           </button>
 
           <div className={styles.legalDoc}>
             <p className={styles.legalKicker}>CitiSense policy</p>
-            <h2>{isTerms ? 'User Agreement' : 'Privacy Policy'}</h2>
+            <DialogTitle asChild><h2>{isTerms ? 'User Agreement' : 'Privacy Policy'}</h2></DialogTitle>
             <p className={styles.legalUpdated}>Last updated: May 1, 2026. This notice explains the expected rules for using CitiSense and how account and civic feedback data are handled in the platform.</p>
 
             {isTerms ? (
@@ -374,20 +363,18 @@ export default function AuthModal() {
               </>
             )}
           </div>
-        </div>
-      </div>
+      </Dialog>
     );
   }
 
   if (view === 'forgot' || view === 'forgotSent') {
     return (
-      <div className={styles.overlay} onMouseDown={closeModal}>
-        <SplitModal>
+        <SplitModal onClose={closeModal} label="Reset password">
           <ModalHeader onClose={closeModal} />
 
           <div className={styles.backRow}>
             <button className={styles.iconBackBtn} onClick={() => { setView('main'); setError(''); }} aria-label="Back to login">
-              <ArrowLeft size={16} weight="bold" />
+              <IconBack size={16} />
             </button>
             <h2 className={styles.pageTitle}>Reset your password</h2>
           </div>
@@ -395,7 +382,7 @@ export default function AuthModal() {
           {view === 'forgotSent' ? (
             <div className={styles.forgotSent}>
               <div className={styles.successIcon}>
-                <EnvelopeSimple size={26} weight="fill" />
+                <IconEmail size={24} />
               </div>
               <p className={styles.forgotSentTitle}>Check your email</p>
               <p className={styles.forgotSentSub}>
@@ -409,7 +396,7 @@ export default function AuthModal() {
                 <label className={styles.fieldGroup}>
                   <span className={styles.label}>Email address</span>
                   <span className={styles.inputWrap}>
-                    <EnvelopeSimple size={17} weight="bold" />
+                    <IconEmail size={16} />
                     <input
                       className={styles.field}
                       type="email"
@@ -429,14 +416,12 @@ export default function AuthModal() {
             </>
           )}
         </SplitModal>
-      </div>
     );
   }
 
   if (view === 'otp') {
     return (
-      <div className={styles.overlay} onMouseDown={closeModal}>
-        <SplitModal>
+        <SplitModal onClose={closeModal} label="Verify your email">
           <ModalHeader onClose={closeModal} />
 
           <div className={styles.backRow}>
@@ -445,7 +430,7 @@ export default function AuthModal() {
               onClick={() => { setView('main'); setError(''); setOtpCode(Array(6).fill('')); }}
               aria-label="Back to sign up"
             >
-              <ArrowLeft size={16} weight="bold" />
+              <IconBack size={16} />
             </button>
             <h2 className={styles.pageTitle}>Verify your email</h2>
           </div>
@@ -494,13 +479,11 @@ export default function AuthModal() {
             {otpSecondsLeft <= 0 ? 'Send new code' : 'Resend code'}
           </button>
         </SplitModal>
-      </div>
     );
   }
 
   return (
-    <div className={styles.overlay} onMouseDown={closeModal}>
-      <SplitModal>
+      <SplitModal onClose={closeModal} label="Log in or sign up">
         <ModalHeader onClose={closeModal} />
 
 
@@ -518,7 +501,7 @@ export default function AuthModal() {
           <label className={styles.fieldGroup}>
             <span className={styles.label}>{tab === 'login' ? 'Email or username' : 'Email address'}</span>
             <span className={styles.inputWrap}>
-              <EnvelopeSimple size={17} weight="bold" />
+              <IconEmail size={16} />
               <input
                 className={styles.field}
                 type={tab === 'login' || isCreate ? 'text' : 'email'}
@@ -540,7 +523,7 @@ export default function AuthModal() {
                 onChange={e => setAcceptedTerms(e.target.checked)} 
               />
               <label className={styles.checkboxBox} htmlFor="terms" aria-hidden="true">
-                {acceptedTerms && <Check size={13} weight="bold" />}
+                {acceptedTerms && <IconSuccess size={16} />}
               </label>
               <label className={styles.termsText} htmlFor="terms">
                 I have read and accept the <button type="button" onClick={() => setLegalView('terms')}>User Agreement</button> and <button type="button" onClick={() => setLegalView('privacy')}>Privacy Policy</button>
@@ -559,7 +542,7 @@ export default function AuthModal() {
                 )}
               </span>
               <span className={styles.inputWrap}>
-                <LockKey size={17} weight="bold" />
+                <IconPassword size={16} />
                 <input
                   className={styles.field}
                   type={showPassword ? 'text' : 'password'}
@@ -570,7 +553,7 @@ export default function AuthModal() {
                   required
                 />
                 <button type="button" className={styles.revealBtn} onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? 'Hide password' : 'Show password'}>
-                  {showPassword ? <EyeSlash size={17} weight="bold" /> : <Eye size={17} weight="bold" />}
+                  {showPassword ? <IconHidePassword size={16} /> : <IconShowPassword size={16} />}
                 </button>
               </span>
             </label>
@@ -603,6 +586,5 @@ export default function AuthModal() {
           Continue without an account
         </button>
       </SplitModal>
-    </div>
   );
 }

@@ -125,7 +125,7 @@
   position: fixed;
   inset: 0;
   background: #ffffff;
-  z-index: 2000;
+  z-index: var(--z-splash);
   display: flex;
   align-items: center;
   justify-content: center;

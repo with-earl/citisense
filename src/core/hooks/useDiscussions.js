@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '@core/lib/supabase.js';
+import { withTimeout } from '@core/utils/withTimeout.js';
 import { formatTime, getInitials } from '@core/utils/format.js';
 
 function mapDiscussion(row) {
@@ -78,10 +79,16 @@ export function useDiscussions(postId, refreshKey = 0) {
 
   useEffect(() => {
     let mounted = true;
-    if (!supabase || !postId) { setLoading(false); return; }
+    if (!postId) { setLoading(false); return; }
+    if (!supabase) {
+      setError(new Error('The discussion service is not configured.'));
+      setLoading(false);
+      return;
+    }
 
     setLoading(true);
-    supabase
+    setError(null);
+    withTimeout(supabase
       .from('discussions')
       .select(`
         id, post_id, user_id, parent_id, body, image_url, likes_count, is_admin, is_pinned, created_at,
@@ -127,6 +134,11 @@ export function useDiscussions(postId, refreshKey = 0) {
           const hydrated = await hydrateRows(legacy ?? []);
           setRows(hydrated.map((row) => ({ ...row, source_table: 'comments' })));
         }
+        setLoading(false);
+      }))
+      .catch((err) => {
+        if (!mounted) return;
+        setError(err);
         setLoading(false);
       });
 

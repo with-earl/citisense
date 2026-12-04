@@ -1,16 +1,11 @@
 import { useMemo, useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { 
-  Archive, 
-  Funnel,
-  HandHeart, 
-  MapPin,
-  SealCheck,
-} from '@phosphor-icons/react';
+import { IconCategory, IconExplore, IconFilter, IconLocation, IconVerified } from '@/components/ui/icons.js';
 import Card from '../../components/ui/Card.jsx';
 import FeedCard from '../../components/FeedCard/FeedCard.jsx';
 import FeedCardSkeleton from '../../components/FeedCard/FeedCardSkeleton.jsx';
 import { useFeedboxGroups } from '@core/hooks/useFeedboxGroups.js';
+import ErrorState from '../../components/ui/ErrorState.jsx';
 import { mapPosts } from '@core/utils/postMapper.js';
 import { summarizeMoodFromPosts, getMoodEmoji, formatMoodLabel } from '@core/utils/mood.js';
 import { SERVICE_CATEGORIES, URDANETA_BARANGAYS } from '../../constants/index.js';
@@ -35,28 +30,28 @@ const TAB_CONFIG = {
   type: {
     label: 'Feedback Type',
     kicker: 'Feedback Type',
-    icon: Funnel,
+    icon: IconFilter,
     queryKey: 'type',
     items: TYPE_OPTIONS,
   },
   status: {
     label: 'Complaint Status',
     kicker: 'Complaint Status',
-    icon: SealCheck,
+    icon: IconVerified,
     queryKey: 'status',
     items: STATUS_OPTIONS,
   },
   service: {
     label: 'Service Category',
     kicker: 'Service Category',
-    icon: HandHeart,
+    icon: IconCategory,
     queryKey: 'category',
     items: SERVICE_CATEGORIES,
   },
   location: {
     label: 'Incident Location',
     kicker: 'Incident Location',
-    icon: MapPin,
+    icon: IconLocation,
     queryKey: 'barangay',
     items: URDANETA_BARANGAYS,
   },
@@ -105,7 +100,7 @@ function matchesFeedboxFilter(item, tab, filter) {
 function FeedboxPlaceholder() {
   return (
     <div className={styles.skeletonCard}>
-      <Archive size={32} weight="fill" />
+      <IconExplore size={32} />
     </div>
   );
 }
@@ -150,7 +145,7 @@ function buildGroupDetail(matches, tab) {
       'No locations yet',
     );
     return {
-      icon: MapPin,
+      icon: IconLocation,
       text: summary.text,
     };
   }
@@ -161,7 +156,7 @@ function buildGroupDetail(matches, tab) {
       'No services yet',
     );
     return {
-      icon: HandHeart,
+      icon: IconCategory,
       text: summary.text,
     };
   }
@@ -171,7 +166,7 @@ function buildGroupDetail(matches, tab) {
     'No services yet',
   );
   return {
-    icon: HandHeart,
+    icon: IconCategory,
     text: summary.text,
   };
 }
@@ -196,7 +191,7 @@ function GroupCard({ title, metaLabel, detailIcon: DetailIcon, detailText, mood,
           </h2>
           <p className={styles.cardSub}>
             <span className={styles.cardDetailIcon}>
-              <DetailIcon size={14} weight="fill" />
+              <DetailIcon size={16} aria-hidden="true" />
             </span>
             <span>{detailText}</span>
           </p>
@@ -212,7 +207,7 @@ function GroupCard({ title, metaLabel, detailIcon: DetailIcon, detailText, mood,
 export default function FeedboxPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { rows, loading, error: groupsError } = useFeedboxGroups();
+  const { rows, loading, error: groupsError, reload } = useFeedboxGroups();
   
   const urlTab = normalizeTab(searchParams);
   const urlFilter = getTabFilter(searchParams, urlTab);
@@ -296,7 +291,7 @@ export default function FeedboxPage() {
           <div className={styles.asideSection}>
             <div className={styles.asideHeader}>
               <div className={styles.iconWrap}>
-                <Archive size={20} weight="fill" />
+                <IconExplore size={20} />
               </div>
               <h1>Feedbox</h1>
             </div>
@@ -323,7 +318,7 @@ export default function FeedboxPage() {
                     }}
                   >
                     <div className={styles.navItemContent}>
-                      <Icon size={20} weight={isActive ? 'duotone' : 'regular'} />
+                      <Icon size={20} weight={isActive ? 'regular' : 'regular'} />
                       <span>{tab.label}</span>
                     </div>
                   </button>
@@ -351,11 +346,7 @@ export default function FeedboxPage() {
             </div>
           )
         ) : activeError ? (
-          <div className={styles.emptyState}>
-            <div className={styles.emptyText}>
-              Unable to load feedbox groups right now.
-            </div>
-          </div>
+          <ErrorState title="Couldn't load the feedbox." onRetry={reload} />
         ) : (
           !activeSubFilter ? (
             groupData.length === 0 ? (

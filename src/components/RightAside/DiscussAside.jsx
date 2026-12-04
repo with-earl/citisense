@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { ChatCircle, CheckCircle, Warning } from '@phosphor-icons/react';
+import { IconDiscuss, IconFlag, IconSuccess } from '@/components/ui/icons.js';
 import { useAuth } from '@core/context/AuthContext.jsx';
 import { blockUser, reportEntity } from '@core/services/moderation.js';
 import { EmptyState } from './shared.jsx';
+import Dialog, { DialogTitle } from '../ui/Dialog.jsx';
 import styles from './RightAside.module.css';
 
 export default function DiscussAside({ discussPost }) {
@@ -19,7 +20,7 @@ export default function DiscussAside({ discussPost }) {
     <>
       <div className={styles.widget}>
         <div className={styles.widgetTitle}>
-          <ChatCircle size={16} weight="fill" color="var(--brand)" /> Discussion guide
+          <IconDiscuss size={16} /> Discussion guide
         </div>
         <ul className={styles.reminderList}>
           <li>Start with facts, timelines, and locations.</li>
@@ -31,7 +32,7 @@ export default function DiscussAside({ discussPost }) {
 
       <div className={styles.widget}>
         <div className={styles.widgetTitle}>
-          <Warning size={16} weight="fill" color="var(--amber)" /> Reporting guide
+          <IconFlag size={16} /> Reporting guide
         </div>
         <ul className={styles.reminderList}>
           <li>Report a citizen for harassment, spam, private information, or off-topic content.</li>
@@ -51,7 +52,7 @@ export default function DiscussAside({ discussPost }) {
               setReportOpen(true);
             }}
           >
-            <Warning size={16} weight="fill" /> Report citizen
+            <IconFlag size={16} /> Report citizen
           </button>
         ) : (
           <EmptyState>Open a citizen discussion to report or block a user.</EmptyState>
@@ -59,11 +60,10 @@ export default function DiscussAside({ discussPost }) {
       </div>
 
       {reportOpen && (
-        <div className={styles.modalOverlay} role="dialog" aria-modal="true" aria-label="Report citizen">
-          <div className={styles.modalCard}>
+        <Dialog onClose={() => setReportOpen(false)} overlayClassName={styles.modalOverlay} className={styles.modalCard}>
             <div className={styles.modalHeader}>
               <div>
-                <div className={styles.modalTitle}>Report this citizen</div>
+                <DialogTitle asChild><div className={styles.modalTitle}>Report this citizen</div></DialogTitle>
                 <div className={styles.modalSub}>Choose the closest reason and add a short description.</div>
               </div>
               <button className={styles.modalClose} type="button" onClick={() => setReportOpen(false)} aria-label="Close">
@@ -73,7 +73,7 @@ export default function DiscussAside({ discussPost }) {
 
             {reportDone ? (
               <div className={styles.modalSuccess}>
-                <CheckCircle size={18} weight="fill" color="var(--green)" />
+                <IconSuccess size={20} />
                 Report submitted. Thanks for helping keep CitiSense useful.
               </div>
             ) : (
@@ -158,8 +158,7 @@ export default function DiscussAside({ discussPost }) {
                 </div>
               </>
             )}
-          </div>
-        </div>
+        </Dialog>
       )}
     </>
   );

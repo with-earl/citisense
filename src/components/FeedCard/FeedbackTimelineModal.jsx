@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { ClockCountdown, Star, X } from '@phosphor-icons/react';
+import { useState } from 'react';
+import { IconClose, IconDue, IconRating } from '@/components/ui/icons.js';
 import { showToast } from '../Toast/Toast.jsx';
-import { lockPageScroll } from '@core/utils/lockPageScroll.js';
+import Dialog, { DialogTitle } from '../ui/Dialog.jsx';
 import styles from './FeedbackTimelineModal.module.css';
 import feedCardStyles from './FeedCard.module.css';
 
@@ -27,7 +26,7 @@ function StarRating({ rating, onRate, isSaving }) {
             disabled={isSaving}
             aria-label={`Rate ${star} star${star > 1 ? 's' : ''}`}
           >
-            <Star
+            <IconRating
               size={22}
               weight={star <= displayRating ? 'fill' : 'regular'}
               className={star <= displayRating ? styles.starFilled : styles.starEmpty}
@@ -148,51 +147,23 @@ export default function FeedbackTimelineModal({
   onRate = () => {}, 
   ratingSaving = false 
 }) {
-  const overlayRef = useRef(null);
-
   const timeline = buildTimeline(post);
-
-  // Lock scroll when open
-  useEffect(() => {
-    if (!isOpen) return undefined;
-    return lockPageScroll();
-  }, [isOpen]);
-
-  // Close on Escape
-  useEffect(() => {
-    if (!isOpen) return undefined;
-    function onKey(e) { if (e.key === 'Escape') onClose(); }
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [isOpen, onClose]);
 
   if (!isOpen || !post) return null;
 
-  const modal = (
-    <div
-      ref={overlayRef}
-      className={feedCardStyles.modalOverlay}
-      role="presentation"
-      onMouseDown={(e) => { if (e.target === overlayRef.current) onClose(); }}
-    >
-      <div
-        className={feedCardStyles.reportModal}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Status Timeline"
-        onMouseDown={(e) => e.stopPropagation()}
-      >
+  return (
+    <Dialog onClose={onClose} overlayClassName={feedCardStyles.modalOverlay} className={feedCardStyles.reportModal}>
         {/* Header */}
         <div className={styles.header}>
           <div className={styles.headerLeft}>
-            <ClockCountdown size={18} weight="duotone" className={styles.headerIcon} />
+            <IconDue size={20} className={styles.headerIcon} />
             <div>
-              <h2 className={styles.headerTitle}>Status Timeline</h2>
+              <DialogTitle asChild><h2 className={styles.headerTitle}>Status Timeline</h2></DialogTitle>
               <p className={styles.headerSub}>Track the movement of this feedback.</p>
             </div>
           </div>
           <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Close">
-            <X size={18} weight="bold" />
+            <IconClose size={20} />
           </button>
         </div>
 
@@ -251,10 +222,6 @@ export default function FeedbackTimelineModal({
           />
         )}
 
-      </div>
-    </div>
+    </Dialog>
   );
-
-  if (typeof document === 'undefined') return null;
-  return createPortal(modal, document.body);
 }

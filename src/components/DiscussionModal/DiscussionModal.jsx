@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { X } from '@phosphor-icons/react';
+import { IconClose } from '@/components/ui/icons.js';
 import DiscussPage, { DiscussionComposer } from '../../views/DiscussPage/DiscussPage.jsx';
 import { useDiscussions } from '@core/hooks/useDiscussions.js';
-import { lockPageScroll } from '@core/utils/lockPageScroll.js';
+import Dialog, { DialogTitle } from '../ui/Dialog.jsx';
 import styles from './DiscussionModal.module.css';
 
 export default function DiscussionModal({ post, onClose }) {
@@ -22,11 +22,7 @@ export default function DiscussionModal({ post, onClose }) {
     if (post) {
       // Small delay to ensure the DOM is ready for the transition
       const timer = setTimeout(() => setIsVisible(true), 10);
-      const unlockPageScroll = lockPageScroll();
-      return () => {
-        clearTimeout(timer);
-        unlockPageScroll();
-      };
+      return () => clearTimeout(timer);
     }
     setIsVisible(false);
   }, [post]);
@@ -39,18 +35,15 @@ export default function DiscussionModal({ post, onClose }) {
   };
 
   return (
-    <div 
-      className={[styles.overlay, isVisible ? styles.overlayVisible : ''].join(' ')} 
-      onMouseDown={handleClose}
+    <Dialog
+      onClose={handleClose}
+      overlayClassName={[styles.overlay, isVisible ? styles.overlayVisible : ''].join(' ')}
+      className={[styles.modal, isVisible ? styles.modalVisible : ''].join(' ')}
     >
-      <div 
-        className={[styles.modal, isVisible ? styles.modalVisible : ''].join(' ')} 
-        onMouseDown={(e) => e.stopPropagation()}
-      >
         <header className={styles.header}>
-          <h2 className={styles.title}>{post?.user}'s feedback</h2>
+          <DialogTitle asChild><h2 className={styles.title}>{post?.user}'s feedback</h2></DialogTitle>
           <button className={styles.closeBtn} onClick={handleClose} aria-label="Close discussion">
-            <X size={20} weight="bold" />
+            <IconClose size={20} />
           </button>
         </header>
         <div className={styles.content}>
@@ -74,7 +67,6 @@ export default function DiscussionModal({ post, onClose }) {
             onCancelReply={() => setParentId(null)}
           />
         </footer>
-      </div>
-    </div>
+    </Dialog>
   );
 }

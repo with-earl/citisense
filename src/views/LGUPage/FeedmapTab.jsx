@@ -1,4 +1,4 @@
-import { MapTrifold } from '@phosphor-icons/react';
+import { IconMap } from '@/components/ui/icons.js';
 import PageSectionHeader from '../../components/ui/PageSectionHeader.jsx';
 import LeafletFeedbackMap from '../../components/LeafletFeedbackMap/LeafletFeedbackMap.jsx';
 import Button from '../../components/ui/Button.jsx';
@@ -23,7 +23,7 @@ export default function FeedmapTab({
         <div className={styles.introInner}>
           <PageSectionHeader
             className={styles.tightHeader}
-            icon={MapTrifold}
+            icon={IconMap}
             title={(
               <div className={styles.inlineHeader}>
                 <span>Feedmap</span>

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { SmileyWink, ClockCountdown, Wrench, StarHalf, HandHeart, MapPin, PresentationChart, Calendar } from '@phosphor-icons/react';
+import { IconCategory, IconCityPerformance, IconDate, IconDue, IconLocation, IconRating, IconReact, IconResolved } from '@/components/ui/icons.js';
 import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 import PageSectionHeader from '../../components/ui/PageSectionHeader.jsx';
 import SearchFilterSelect from '../../components/ui/SearchFilterSelect.jsx';
@@ -40,7 +40,7 @@ export default function PerformanceTab({
         <div className={styles.introInner}>
           <PageSectionHeader
             className={styles.tightHeader}
-            icon={PresentationChart}
+            icon={IconCityPerformance}
             title="LGU Performance"
             actions={(
               <div className={styles.filterGroupActions}>
@@ -49,7 +49,7 @@ export default function PerformanceTab({
                   onChange={setPerformanceService}
                   options={serviceOptions}
                   placeholder="Filter service category"
-                  icon={HandHeart}
+                  icon={IconCategory}
                   fill variant="default"
                 />
                 <SearchFilterSelect
@@ -57,7 +57,7 @@ export default function PerformanceTab({
                   onChange={setPerformanceLocation}
                   options={locationOptions}
                   placeholder="Filter incident location"
-                  icon={MapPin}
+                  icon={IconLocation}
                   fill variant="default"
                 />
                 <SearchFilterSelect
@@ -65,7 +65,7 @@ export default function PerformanceTab({
                   onChange={setPerformanceTime}
                   options={TIME_FILTER_OPTIONS}
                   placeholder="Filter time range"
-                  icon={Calendar}
+                  icon={IconDate}
                   searchable={false}
                 />
               </div>
@@ -80,7 +80,7 @@ export default function PerformanceTab({
             <article className={styles.kpiCard}>
               <div className={styles.kpiTopRow}>
                 <span className={styles.kpiTitle}>Mood</span>
-                <span className={styles.kpiIcon}><SmileyWink size={18} weight="duotone" /></span>
+                <span className={styles.kpiIcon}><IconReact size={20} /></span>
               </div>
               <strong className={`${styles.kpiValue} ${styles.kpiValueMood}`}>
                 {getMoodEmoji(filteredMood.label)}&nbsp;{filteredMood.label}
@@ -91,7 +91,7 @@ export default function PerformanceTab({
             <article className={styles.kpiCard}>
               <div className={styles.kpiTopRow}>
                 <span className={styles.kpiTitle}>Average response time</span>
-                <span className={styles.kpiIcon}><ClockCountdown size={18} weight="duotone" /></span>
+                <span className={styles.kpiIcon}><IconDue size={20} /></span>
               </div>
               <strong className={`${styles.kpiValue} ${styles.kpiValueMood}`}>{averageResponseLabel}</strong>
               <span className={styles.kpiValueLabel}>for responding to feedbacks</span>
@@ -100,7 +100,7 @@ export default function PerformanceTab({
             <article className={styles.kpiCard}>
               <div className={styles.kpiTopRow}>
                 <span className={styles.kpiTitle}>Resolution rate</span>
-                <span className={styles.kpiIcon}><Wrench size={18} weight="duotone" /></span>
+                <span className={styles.kpiIcon}><IconResolved size={20} /></span>
               </div>
               <strong className={styles.kpiValue}>{resolutionRate}%</strong>
               <span className={styles.kpiValueLabel}>resolved over verified</span>
@@ -109,7 +109,7 @@ export default function PerformanceTab({
             <article className={styles.kpiCard}>
               <div className={styles.kpiTopRow}>
                 <span className={styles.kpiTitle}>Satisfaction rate</span>
-                <span className={styles.kpiIcon}><StarHalf size={18} weight="duotone" /></span>
+                <span className={styles.kpiIcon}><IconRating size={20} /></span>
               </div>
               <strong className={`${styles.kpiValue} ${styles.kpiValueMood}`}>
                 {satisfactionScore ?? '—'}/5

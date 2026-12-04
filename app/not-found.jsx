@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import styles from './not-found.module.css';
 
+export const metadata = { title: 'Page not found' };
+
 export default function NotFound() {
   return (
     <div className={styles.notFoundPage}>

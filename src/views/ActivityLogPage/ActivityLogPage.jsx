@@ -1,4 +1,4 @@
-import { ClockCountdown } from '@phosphor-icons/react';
+import { IconDue } from '@/components/ui/icons.js';
 import shellStyles from '../CitizenDataPage.module.css';
 
 export default function ActivityLogPage({ embedded = false }) {
@@ -17,7 +17,7 @@ export default function ActivityLogPage({ embedded = false }) {
 
       <div className={shellStyles.body}>
         <div className={shellStyles.emptyCard}>
-          <ClockCountdown size={42} weight="duotone" color="var(--text-3)" />
+          <IconDue size={32} />
           <p className={shellStyles.emptyTitle}>No recent activity.</p>
           <span className={shellStyles.emptyText}>Your civic actions, raises, and comments will appear here.</span>
         </div>

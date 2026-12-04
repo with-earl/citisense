@@ -23,9 +23,26 @@ function normalizePathname(pathname) {
   return value || '/';
 }
 
+// App routes that need an account. Checked before the public patterns, so
+// reserved names like /profile/settings are never treated as a username.
+const MEMBER_ONLY_PATTERNS = [
+  /^\/(?:feedbox|lgu|city|track|write|notifications|search|saved|drafts|for-later|settings|support|setup)$/,
+  /^\/feed\/(?!for-you$|forYou$)[^/]+$/,
+  /^\/home\/[^/]+$/,
+  /^\/profile(?:\/(?:timeline|activity-log|edit|drafts|saved|settings|support|for-later))?$/,
+  /^\/feedback\/[^/]+\/timeline$/,
+];
+
+function isMemberOnly(pathname) {
+  return MEMBER_ONLY_PATTERNS.some(pattern => pattern.test(pathname));
+}
+
 function isGuestAllowed(pathname) {
+  if (isMemberOnly(pathname)) return false;
   if (GUEST_ALLOWED_EXACT.has(pathname)) return true;
-  return GUEST_ALLOWED_PATTERNS.some(pattern => pattern.test(pathname));
+  if (GUEST_ALLOWED_PATTERNS.some(pattern => pattern.test(pathname))) return true;
+  // Not an app route at all: let the 404 page render instead of redirecting.
+  return true;
 }
 
 function isAdminPath(pathname) {

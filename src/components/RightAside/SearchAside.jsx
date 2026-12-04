@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { MagnifyingGlass, TrendUp } from '@phosphor-icons/react';
+import { IconSearch, IconTrending } from '@/components/ui/icons.js';
 import { useTopicFeedboxes } from '@core/hooks/useTopicFeedboxes.js';
 import { EmptyState } from './shared.jsx';
 import styles from './RightAside.module.css';
@@ -21,13 +21,13 @@ export default function SearchAside({ setPage, setSearchQuery }) {
   return (
     <div className={`${styles.widget} ${styles.listWidget}`}>
       <div className={styles.widgetTitle}>
-        <TrendUp size={16} weight="bold" /> Others searched for
+        <IconTrending size={16} /> Others searched for
       </div>
       <div className={styles.listBody}>
         {otherSearchedFor.length > 0 ? (
           otherSearchedFor.map((keyword) => (
             <button key={keyword} className={styles.otherItem} onClick={() => runSearch(keyword)} type="button">
-              <MagnifyingGlass size={15} color="var(--text-3)" />
+              <IconSearch size={16} />
               <span>{keyword}</span>
             </button>
           ))

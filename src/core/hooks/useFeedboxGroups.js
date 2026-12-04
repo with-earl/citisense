@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '@core/lib/supabase.js';
+import { withTimeout } from '@core/utils/withTimeout.js';
 import { attachTopLevelDiscussionCounts, fetchTopLevelDiscussionCountMap } from '@core/services/discussionState.js';
 import { attachReportedByMe, fetchUserReportedPostIds } from '@core/services/reportState.js';
 import { mapPosts } from '@core/utils/postMapper.js';
@@ -165,12 +166,15 @@ export function useFeedboxGroups() {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const reload = useCallback(() => setReloadKey((key) => key + 1), []);
 
   useEffect(() => {
     let mounted = true;
 
     async function load() {
       if (!supabase) {
+        setError(new Error('The feedback service is not configured.'));
         setLoading(false);
         return;
       }
@@ -179,11 +183,11 @@ export function useFeedboxGroups() {
       setError(null);
 
       try {
-        const data = await fetchFeedbackRows();
-        if (!mounted) return;
-
-        const hydratedProfiles = await hydrateProfiles(data ?? []);
-        const hydrated = await hydrateReportedState(hydratedProfiles);
+        const hydrated = await withTimeout((async () => {
+          const data = await fetchFeedbackRows();
+          const hydratedProfiles = await hydrateProfiles(data ?? []);
+          return hydrateReportedState(hydratedProfiles);
+        })());
         if (!mounted) return;
         setRows(hydrated.map(normalizeFeedbackRow));
         setLoading(false);
@@ -202,7 +206,7 @@ export function useFeedboxGroups() {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   const posts = useMemo(() => mapPosts(rows), [rows]);
 
@@ -234,5 +238,5 @@ export function useFeedboxGroups() {
       });
   }, [locationGroups, serviceGroups]);
 
-  return { rows, posts, serviceGroups, locationGroups, allGroups, loading, error };
+  return { rows, posts, serviceGroups, locationGroups, allGroups, loading, error, reload };
 }

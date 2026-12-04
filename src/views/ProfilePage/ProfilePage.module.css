@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: var(--shell-gutter) 320px 32px minmax(0, 1fr) var(--shell-gutter);
   width: 100%;
-  min-height: 100vh;
+  min-height: 100dvh;
   align-items: start;
   background: var(--ui-bg);
   overflow: visible;
@@ -15,7 +15,7 @@
   justify-content: flex-end;
   background: #ffffff;
   border-right: 1px solid var(--ui-border);
-  height: calc(100vh - var(--sticky-stack-h));
+  height: calc(100dvh - var(--sticky-stack-h));
   position: sticky;
   top: var(--sticky-stack-h);
   z-index: 5;
@@ -80,7 +80,7 @@
   padding-inline: 8px !important;
   white-space: nowrap;
   gap: 6px !important;
-  border-radius: var(--radius-md) !important;
+  border-radius: var(--radius-lg) !important;
   font-weight: 700 !important;
 }
 
@@ -143,7 +143,7 @@
   align-items: center;
   gap: 12px;
   padding: 10px 12px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   color: var(--ui-text-muted);
   font-weight: 600;
   font-size: 14px;
@@ -206,7 +206,7 @@
   gap: 14px;
   padding: 22px 24px;
   background: #ffffff;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
 }
 
 .skeletonDot,
@@ -253,7 +253,7 @@
   text-align: center;
   color: var(--text-3);
   background: #ffffff;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
 }
 
 .emptyState p {
@@ -299,7 +299,7 @@
 .placeholderPage {
   padding: 48px;
   background: #ffffff;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   min-height: 400px;
 }
 

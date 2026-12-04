@@ -1,10 +1,14 @@
-:focus {
-  outline: none;
+/* Accessibility floor: every focusable element shows a visible focus ring.
+   !important is deliberate so no component rule can remove it. */
+/* Fields inside a bordered wrapper opt out with data-ring="wrapper"; the wrapper
+   then shows the ring with :focus-within, so it follows the rounded box. */
+:focus-visible:not([data-ring='wrapper']) {
+  outline: 2px solid var(--brand) !important; /* stylelint-disable-line declaration-no-important */
+  outline-offset: 2px;
 }
 
-:focus-visible {
-  outline: 3px solid rgba(24, 71, 240, 0.3);
-  outline-offset: 2px;
+:is(input:not([type='checkbox']):not([type='radio']), textarea, select):focus-visible {
+  outline-offset: 0;
 }
 
 @keyframes fadeUp {
@@ -19,6 +23,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* stylelint-disable declaration-no-important -- must override every component animation */
   *,
   *::before,
   *::after {
@@ -27,4 +32,18 @@
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+  /* stylelint-enable declaration-no-important */
+}
+
+/* Hidden visually, still read by screen readers. */
+.visually-hidden {
+  position: absolute !important; /* stylelint-disable-line declaration-no-important */
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

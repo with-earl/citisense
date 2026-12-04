@@ -29,10 +29,10 @@
   transition: background-color 140ms var(--ease-out);
 }
 
-.active {
+.tab[data-state='active'] {
   color: var(--ui-accent);
 }
 
-.active .label::after {
+.tab[data-state='active'] .label::after {
   background: var(--ui-accent);
 }

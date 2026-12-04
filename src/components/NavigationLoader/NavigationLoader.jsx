@@ -26,14 +26,7 @@ function NavigationLoaderInner() {
   const searchParams = useSearchParams();
   const { loading: authLoading } = useAuth();
   const [isNavigating, setIsNavigating] = useState(false);
-  const [isBootLoading, setIsBootLoading] = useState(true);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsBootLoading(false);
-    }, 900);
-    return () => clearTimeout(timer);
-  }, []);
+  const [showBar, setShowBar] = useState(false);
 
   useEffect(() => {
     const triggerLoader = () => setIsNavigating(true);
@@ -47,39 +40,46 @@ function NavigationLoaderInner() {
     };
   }, []);
 
+  // Arriving on a new URL ends the navigation immediately.
   useEffect(() => {
-    // When the pathname or search changes, it means we have arrived.
-    const timer = setTimeout(() => {
-      setIsNavigating(false);
-    }, 800);
-
-    return () => clearTimeout(timer);
+    setIsNavigating(false);
   }, [pathname, searchParams]);
 
-  const active = isBootLoading || authLoading || isNavigating;
-
+  // Show progress only when navigation is slower than 400 ms (Doherty threshold).
+  // Give up after 8 s so a trigger without a URL change can never block the app.
   useEffect(() => {
-    if (active) {
-      document.documentElement.style.overflow = 'hidden';
-      document.body.style.overflow = 'hidden';
-      return () => {
-        document.documentElement.style.overflow = '';
-        document.body.style.overflow = '';
-      };
+    if (!isNavigating) {
+      setShowBar(false);
+      return undefined;
     }
-  }, [active]);
+    const showTimer = setTimeout(() => setShowBar(true), 400);
+    const giveUpTimer = setTimeout(() => setIsNavigating(false), 8000);
+    return () => {
+      clearTimeout(showTimer);
+      clearTimeout(giveUpTimer);
+    };
+  }, [isNavigating]);
 
-  if (!active) return null;
+  // Full-screen splash only while the session is genuinely being restored on first load.
+  if (authLoading) {
+    return (
+      <div className={styles.loader} role="status" aria-label="Loading">
+        <div className={styles.brandedContent}>
+          <p className={styles.wordmark}>citisense</p>
+          <p className={styles.tagline}>CITIZEN FEEDBACK PLATFORM</p>
+        </div>
+        <div className={styles.progressTrack}>
+          <div className={styles.progressBar} />
+        </div>
+      </div>
+    );
+  }
+
+  if (!showBar) return null;
 
   return (
-    <div className={styles.loader} role="status" aria-label="Loading">
-      <div className={styles.brandedContent}>
-        <h1 className={styles.wordmark}>citisense</h1>
-        <p className={styles.tagline}>CITIZEN FEEDBACK PLATFORM</p>
-      </div>
-      <div className={styles.progressTrack}>
-        <div className={styles.progressBar} />
-      </div>
+    <div className={styles.topBar} role="progressbar" aria-label="Loading page">
+      <div className={styles.progressBar} />
     </div>
   );
 }

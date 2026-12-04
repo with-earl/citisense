@@ -1,124 +1,189 @@
+/* CitiSense design tokens (design-audit §9).
+   New code uses only the system tokens. The legacy names at the bottom point at
+   them so existing components follow until each is migrated (Phase 3+). */
 :root {
   color-scheme: light;
 
-  /* === CitiSense Brand Colors === */
-  --brand: #1d4ed8;
-  --brand-2: #1e40af;
-  --brand-3: #2563eb;
-  --brand-soft: #e9f0ff;
-  --brand-light: #f5f8ff;
-  --brand-glow: rgba(37, 99, 235, 0.16);
-  --accent: #0891b2;
-  --accent-soft: #ecfeff;
-  --purple: #7c3aed;
-  --purple-soft: #f5f3ff;
-  --green: #16a34a;
-  --green-light: #ecfdf5;
-  --red: #dc2626;
-  --red-light: #fef2f2;
-  --yellow: #d97706;
-  --yellow-light: #fff7e8;
+  /* === Colour: neutrals (contrast on white in comments) === */
+  --canvas: #f6f7f9;
+  --surface: #ffffff;
+  --surface-sunken: #f1f5f9;
+  --ink-1: #0f172a;   /* 17.9:1 primary text */
+  --ink-2: #334155;   /* 10.4:1 body secondary */
+  --ink-3: #475569;   /* 7.6:1 meta, labels, icons */
+  --ink-4: #64748b;   /* 4.8:1 placeholders, timestamps; white surfaces only */
+  --line: #e2e8f0;          /* dividers, card borders (decorative) */
+  --line-strong: #cbd5e1;
+  --line-control: #7d8a9e;  /* input and checkbox boundaries, 3.5:1 (WCAG 1.4.11) */
 
-  /* === Text Colors === */
-  --text: #0f172a;
-  --text-2: #334155;
-  --text-3: #64748b;
-  --text-4: #94a3b8;
-  --text-inverse: #ffffff;
+  /* === Colour: brand and danger === */
+  --brand: #1d4ed8;          /* 6.7:1 */
+  --brand-strong: #1e40af;   /* hover, pressed */
+  --brand-tint: #eff6ff;     /* selected backgrounds */
+  --on-brand: #ffffff;       /* text and icons on brand fills */
+  --danger: #b91c1c;         /* destructive and errors only */
+  --danger-tint: #fef2f2;
 
-  /* === Background & Surface Colors === */
-  --bg: #ffffff;
-  --bg-soft: #ffffff;
-  --surface: rgba(255, 255, 255, 0.96);
-  --surface-strong: #ffffff;
-  --surface-2: #f8fafc;
-  --surface-3: #f1f6fd;
-  --surface-4: #e8f0fb;
-  --surface-glass: rgba(255, 255, 255, 0.78);
-  --panel: rgba(255, 255, 255, 0.9);
-  --panel-strong: rgba(255, 255, 255, 0.96);
-  --border: #d8e3f0;
-  --border-soft: rgba(216, 227, 240, 0.72);
-  --border-strong: #c4d3e4;
+  /* === Colour: status set, the only semantic hues === */
+  --status-review: #475569;     --status-review-tint: #f1f5f9;
+  --status-verified: #0f766e;   --status-verified-tint: #f0fdfa;
+  --status-progress: #0369a1;   --status-progress-tint: #f0f9ff;
+  --status-hold: #b45309;       --status-hold-tint: #fffbeb;
+  --status-resolved: #15803d;   --status-resolved-tint: #f0fdf4;
+  --status-dismissed: #57534e;  --status-dismissed-tint: #f5f5f4;
 
-  /* === UI System Colors === */
-  --ui-bg: #ffffff;
-  --ui-surface: #ffffff;
-  --ui-surface-strong: #ffffff;
-  --ui-surface-subtle: #f8fafc;
-  --ui-surface-hover: #f4f8ff;
-  --ui-border: #d8e3f0;
-  --ui-border-strong: #bfd0e6;
-  --ui-text: #0f172a;
-  --ui-text-muted: #475569;
-  --ui-text-subtle: #64748b;
-  --ui-accent: #1d4ed8;
-  --ui-accent-strong: #1e40af;
-  --ui-accent-foreground: #ffffff;
-  --ui-support: #0891b2;
-  --ui-secondary: #7c3aed;
+  /* === Typography === */
+  --font: var(--font-public-sans), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  --text-display: 600 28px/34px var(--font);
+  --text-title-1: 600 24px/32px var(--font);
+  --text-title-2: 600 20px/28px var(--font);
+  --text-title-3: 600 17px/24px var(--font);
+  --text-body: 400 16px/24px var(--font);
+  --text-label: 500 14px/20px var(--font);
+  --text-meta: 400 13px/18px var(--font);
+  --text-caption: 500 12px/16px var(--font);
 
-  /* === Shadows === */
-  --shadow-xs: 0 4px 14px rgba(15, 23, 42, 0.05);
-  --shadow-sm: 0 12px 30px rgba(15, 23, 42, 0.07);
-  --shadow-md: 0 20px 54px rgba(15, 23, 42, 0.12);
-  --shadow-lg: 0 28px 84px rgba(15, 23, 42, 0.16);
+  /* === Spacing (4 px base) === */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
 
-  /* === Border Radius System (Standardized) === */
-  --radius-xs: 8px;
-  --radius-sm: 10px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+  /* === Radius (inner = outer - padding) === */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
   --radius-xl: 20px;
   --radius-full: 9999px;
 
-  /* === Typography === */
-  --font: var(--font-inter), Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  /* === Elevation === */
+  --elevation-2: 0 8px 24px -8px rgb(15 23 42 / 0.18);
+  --elevation-3: 0 24px 64px -16px rgb(15 23 42 / 0.28);
+  --scrim: rgb(15 23 42 / 0.48);
+  --bar-material: rgb(255 255 255 / 0.92); /* sticky bars only, with backdrop blur */
 
-  /* === Layout Dimensions === */
-  --nav-h: 74px;
+  /* === Motion === */
+  --dur-press: 100ms;
+  --dur-fast: 160ms;
+  --dur-enter: 220ms;
+  --dur-sheet: 280ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* === Layers === */
+  --z-sticky: 100;      /* header, tab bar, rail */
+  --z-modal: 400;       /* dialogs and sheets; nested ones stack by DOM order */
+  --z-dropdown: 450;    /* menus, popovers, listboxes (also inside dialogs) */
+  --z-toast: 500;
+  --z-tooltip: 600;
+  --z-splash: 700;      /* first-load splash only */
+
+  /* === Layout === */
+  --container-max: 1200px;
   --header-h: 56px;
-  --shell-gutter: 12.5%;
-  --shell-gutter-tablet: 8%;
+  --mobile-tabbar-h: 56px;
+  --rail-w: 80px;
+  --nav-h: 74px;
+  /* Side padding that centres content in a --container-max column (min 32px).
+     Percent resolves against the full-width element that uses it. */
+  --shell-gutter: max(32px, calc((100% - var(--container-max)) / 2));
+  --shell-gutter-tablet: var(--shell-gutter);
   --shell-content-gap: calc(var(--header-h) / 2);
   --sidebar-w: 300px;
   --sidebar-w-compact: 76px;
   --feed-w: 820px;
   --aside-w: 420px;
+  /* Breakpoints (media queries cannot read variables): compact < 768,
+     medium 768-1199, expanded >= 1200. */
 
-  /* === Animation === */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ring: 0 0 0 4px rgba(29, 78, 216, 0.12);
+  /* === Legacy names → system tokens (remove as components migrate) === */
+  --text: var(--ink-1);
+  --text-2: var(--ink-2);
+  --text-3: var(--ink-3);
+  --text-4: var(--ink-4);
+  --text-inverse: #ffffff;
 
-  /* === shadcn-compatible CSS Variables === */
-  --background: var(--ui-bg);
-  --foreground: var(--ui-text);
-  
-  --card: var(--ui-surface);
-  --card-foreground: var(--ui-text);
-  
-  --popover: var(--ui-surface-strong);
-  --popover-foreground: var(--ui-text);
-  
-  --primary: var(--ui-accent);
-  --primary-foreground: var(--ui-accent-foreground);
-  
-  --secondary: var(--ui-surface-subtle);
-  --secondary-foreground: var(--ui-text);
-  
-  --muted: var(--ui-surface-subtle);
-  --muted-foreground: var(--ui-text-subtle);
-  
-  --accent: var(--ui-accent);
-  --accent-foreground: var(--ui-accent-foreground);
-  
-  --destructive: var(--red);
-  --destructive-foreground: #ffffff;
-  
-  --border: var(--ui-border);
-  --input: var(--ui-border);
-  --ring: var(--ui-accent);
-  
-  --radius: var(--radius-md);
+  --bg: var(--canvas);
+  --bg-soft: var(--canvas);
+  --surface-strong: var(--surface);
+  --surface-2: var(--surface-sunken);
+  --surface-3: var(--surface-sunken);
+  --surface-4: var(--line);
+  --surface-glass: var(--surface);
+  --panel: var(--surface);
+  --panel-strong: var(--surface);
+  --border: var(--line);
+  --border-soft: var(--line);
+  --border-strong: var(--line-strong);
+
+  --ui-bg: var(--canvas);
+  --ui-surface: var(--surface);
+  --ui-surface-strong: var(--surface);
+  --ui-surface-subtle: var(--surface-sunken);
+  --ui-surface-hover: var(--surface-sunken);
+  --ui-border: var(--line);
+  --ui-border-strong: var(--line-strong);
+  --ui-border-hover: var(--line-strong);
+  --ui-border-soft: var(--line);
+  --ui-border-subtle: var(--line);
+  --ui-text: var(--ink-1);
+  --ui-text-muted: var(--ink-3);
+  --ui-text-subtle: var(--ink-4);
+  --ui-accent: var(--brand);
+  --ui-accent-strong: var(--brand-strong);
+  --ui-accent-foreground: #ffffff;
+  --ui-support: var(--brand);
+  --ui-secondary: var(--brand);
+  --ui-destructive: var(--danger);
+
+  --brand-2: var(--brand-strong);
+  --brand-3: var(--brand);
+  --brand-soft: var(--brand-tint);
+  --brand-light: var(--brand-tint);
+  --brand-glow: rgb(29 78 216 / 0.16);
+  --accent: var(--brand);
+  --accent-soft: var(--brand-tint);
+  --purple: var(--brand);
+  --purple-soft: var(--brand-tint);
+  --green: var(--status-resolved);
+  --green-light: var(--status-resolved-tint);
+  --red: var(--danger);
+  --red-light: var(--danger-tint);
+  --yellow: var(--status-hold);
+  --yellow-light: var(--status-hold-tint);
+  --amber: var(--status-hold);
+
+  --popover: var(--surface);
+  --popover-foreground: var(--ink-1);
+  --destructive: var(--danger);
+  --input: var(--line-control);
+
+  /* Cards are flat (border only); floating layers use elevation tokens. */
+  --shadow-xs: none;
+  --shadow-sm: var(--elevation-2);
+  --shadow-md: var(--elevation-3);
+  --shadow-lg: var(--elevation-3);
+  --shadow-xl: var(--elevation-3);
+
+  --ring: 0 0 0 4px rgb(29 78 216 / 0.12);
+}
+
+/* Fixed gutters on tablets and phones. */
+@media (max-width: 1199px) {
+  :root {
+    --shell-gutter: 24px;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --shell-gutter: 16px;
+  }
 }

@@ -54,7 +54,7 @@
 .widget {
   background: var(--ui-surface);
   border: 1px solid var(--ui-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   padding: 18px;
   margin-bottom: 14px;
   box-shadow: var(--shadow-xs);
@@ -162,7 +162,7 @@
   position: relative;
   min-width: 0;
   padding: 12px 12px 11px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   border: 1px solid rgba(219, 228, 239, 0.88);
   background: rgba(255, 255, 255, 0.74);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
@@ -223,7 +223,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 10px 12px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: rgba(255, 255, 255, 0.76);
   border: 1px solid rgba(219, 228, 239, 0.92);
 }
@@ -569,7 +569,7 @@
 
 .tItem {
   padding: 12px 10px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   cursor: pointer;
   margin: 0 0 2px;
   transition: background 0.13s var(--ease-out), transform 0.13s var(--ease-out), border-color 0.13s var(--ease-out);
@@ -583,7 +583,7 @@
   gap: 10px;
   width: 100%;
   padding: 12px 10px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   cursor: pointer;
   margin: 0 0 2px;
   transition: background 0.13s var(--ease-out), transform 0.13s var(--ease-out), border-color 0.13s var(--ease-out);
@@ -701,7 +701,7 @@
 
 .feedboxPlaceholderBox {
   height: 52px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--surface-2, #f4f6fa);
   border: 1.5px dashed var(--border, #d1d9e6);
 }
@@ -711,7 +711,7 @@
   align-items: center;
   gap: 12px;
   padding: 12px 10px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--ui-surface-hover);
   border: 1px solid transparent;
 }
@@ -758,7 +758,7 @@
   gap: 10px;
   padding: 10px;
   margin: 0 -10px 2px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   font-size: 14px;
   color: var(--text-2);
   font-weight: 700;
@@ -776,7 +776,7 @@
 .areaCard {
   background: linear-gradient(135deg, var(--brand-light), #fff);
   border: 1px solid rgba(24, 71, 240, 0.1);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   padding: 12px 14px;
   display: flex;
   align-items: center;
@@ -815,7 +815,7 @@
 
 .asideCard {
   padding: 12px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   border: 1px solid var(--border);
   background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(248,251,255,0.92));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
@@ -853,7 +853,7 @@
   gap: 9px;
   width: 100%;
   padding: 10px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--surface-2);
   color: var(--text-2);
   font-size: 13px;
@@ -882,7 +882,7 @@
 
 .explainerCard {
   padding: 14px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   border: 1px solid var(--border);
   background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(248,251,255,0.94));
 }
@@ -932,7 +932,7 @@
 
 .charterSummaryItem {
   padding: 12px 13px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: rgba(24, 71, 240, 0.05);
   border: 1px solid rgba(24, 71, 240, 0.1);
 }
@@ -1099,7 +1099,7 @@
   gap: 10px;
   align-items: flex-start;
   padding: 10px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   border: 1px solid var(--border);
   background: var(--surface);
 }
@@ -1190,7 +1190,7 @@
   flex: 0 0 220px;
   border: 1px solid var(--border);
   background: var(--surface);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   padding: 12px;
   text-align: left;
   scroll-snap-align: start;
@@ -1253,10 +1253,8 @@
 .modalOverlay {
   position: fixed;
   inset: 0;
-  z-index: 2000;
+  z-index: var(--z-modal);
   background: rgba(15, 23, 42, 0.42);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   display: grid;
   place-items: center;
   padding: 18px;
@@ -1319,7 +1317,7 @@
   text-align: left;
   border: 1px solid var(--border);
   background: var(--surface);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   padding: 12px;
   transition: transform 0.14s var(--ease-out), background 0.14s var(--ease-out), border-color 0.14s var(--ease-out);
 }
@@ -1366,7 +1364,7 @@
 
 .modalField textarea {
   width: 100%;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   border: 1px solid var(--border);
   padding: 12px;
   font-size: 13px;
@@ -1396,7 +1394,7 @@
 .modalError {
   margin: 8px 18px 0;
   padding: 10px 12px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: rgba(239, 68, 68, 0.08);
   border: 1px solid rgba(239, 68, 68, 0.16);
   color: #b91c1c;
@@ -1467,3 +1465,10 @@
 
 
 
+
+.topicEmpty {
+  margin: 0;
+  padding: 12px 4px;
+  color: var(--ui-text-muted);
+  font-size: 14px;
+}

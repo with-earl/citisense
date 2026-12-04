@@ -1,18 +1,13 @@
-.trigger {
-  position: relative;
-  display: inline-flex;
-}
-
+/* Pointer-only hint; never the only place information lives. */
 .tooltip {
-  z-index: 160;
-  min-width: max-content;
+  z-index: var(--z-tooltip);
   max-width: 240px;
-  padding: 6px 9px;
-  border-radius: 6px;
-  background: var(--ui-text);
-  color: var(--ui-accent-foreground);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--ink-1);
+  color: var(--on-brand);
   font-size: 12px;
   font-weight: 500;
-  line-height: 1.35;
-  box-shadow: var(--shadow-sm);
+  line-height: 16px;
+  box-shadow: var(--elevation-2);
 }

@@ -1,4 +1,4 @@
-import { Buildings, MapPin, MapPinArea, ShieldStar, Users } from '@phosphor-icons/react';
+import { IconLocation, IconOffice, IconOfficial, IconPeople } from '@/components/ui/icons.js';
 import { URDANETA_BARANGAYS } from '../../constants/index.js';
 import styles from './RightAside.module.css';
 
@@ -21,11 +21,11 @@ export default function CitiMoodAside() {
 
       <div className={styles.cityProfileTop}>
         <div className={styles.cityProfileBadge}>
-          <Buildings size={18} weight="duotone" />
+          <IconOffice size={20} />
           <span>Your City</span>
         </div>
         <div className={styles.cityProfileIcon}>
-          <MapPinArea size={22} weight="duotone" />
+          <IconLocation size={24} />
         </div>
       </div>
 
@@ -43,10 +43,10 @@ export default function CitiMoodAside() {
             <span className={styles.cityFactLabel}>{item.label}</span>
             <strong>{item.value}</strong>
             <span className={styles.cityFactIcon} aria-hidden>
-              {index === 0 && <MapPin size={14} weight="fill" />}
-              {index === 1 && <ShieldStar size={14} weight="fill" />}
-              {index === 2 && <Buildings size={14} weight="fill" />}
-              {index === 3 && <MapPinArea size={14} weight="fill" />}
+              {index === 0 && <IconLocation size={16} />}
+              {index === 1 && <IconOfficial size={16} />}
+              {index === 2 && <IconOffice size={16} />}
+              {index === 3 && <IconLocation size={16} />}
             </span>
           </div>
         ))}
@@ -54,7 +54,7 @@ export default function CitiMoodAside() {
 
       <div className={styles.citySection}>
         <div className={styles.citySectionTitle}>
-          <Users size={15} weight="duotone" color="var(--brand)" />
+          <IconPeople size={16} />
           <span>City leadership</span>
         </div>
         <div className={styles.cityLeaderList}>
@@ -69,7 +69,7 @@ export default function CitiMoodAside() {
 
       <div className={styles.citySection}>
         <div className={styles.citySectionTitle}>
-          <MapPinArea size={15} weight="duotone" color="var(--brand)" />
+          <IconLocation size={16} />
           <span>Barangays</span>
         </div>
         <div className={styles.cityChipWrap}>

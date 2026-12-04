@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { MapPin, NotePencil, Trash, WarningCircle } from '@phosphor-icons/react';
+import { IconDelete, IconError, IconLocation, IconWrite } from '@/components/ui/icons.js';
 import { deleteDraftMediaItems } from '@core/services/draftMediaStore.js';
 import { clearFeedbackDraft, listFeedbackDrafts } from '@core/services/localState.js';
 import { routes } from '@core/lib/navigation/routes.js';
 import shellStyles from '../CitizenDataPage.module.css';
 import styles from './DraftsPage.module.css';
+import Dialog, { DialogTitle } from '../../components/ui/Dialog.jsx';
 
 function getDraftTitle(name, content) {
   const explicitName = String(name ?? '').trim();
@@ -104,13 +105,13 @@ export default function DraftsPage({ embedded = false }) {
                   <div className={styles.metaRow}>
                     {form.service ? (
                       <span className={shellStyles.pill}>
-                        <NotePencil size={14} weight="bold" />
+                        <IconWrite size={16} />
                         {form.service}
                       </span>
                     ) : null}
                     {(form.barangay || form.location) ? (
                       <span className={shellStyles.pill}>
-                        <MapPin size={14} weight="bold" />
+                        <IconLocation size={16} />
                         {form.barangay || form.location}
                       </span>
                     ) : null}
@@ -121,18 +122,18 @@ export default function DraftsPage({ embedded = false }) {
 
                   {isNearExpiry ? (
                     <div className={styles.warningRow}>
-                      <WarningCircle size={16} weight="fill" />
+                      <IconError size={16} />
                       Expires in {expiryDays} day{expiryDays === 1 ? '' : 's'}
                     </div>
                   ) : null}
 
                   <div className={styles.actions}>
                     <button type="button" className={styles.primaryBtn} onClick={() => handleContinueEditing(draft.id)}>
-                      <NotePencil size={16} weight="bold" />
+                      <IconWrite size={16} />
                       Continue Editing
                     </button>
                     <button type="button" className={styles.dangerBtn} onClick={() => setDraftToDeleteId(draft.id)}>
-                      <Trash size={16} weight="bold" />
+                      <IconDelete size={16} />
                       Delete
                     </button>
                   </div>
@@ -151,9 +152,13 @@ export default function DraftsPage({ embedded = false }) {
       </div>
 
       {draftToDelete ? (
-        <div className={styles.modalOverlay} role="dialog" aria-modal="true" aria-label="Delete draft confirmation">
-          <div className={styles.modalCard}>
-            <h3>Delete this draft?</h3>
+        <Dialog
+          onClose={() => setDraftToDeleteId(null)}
+          overlayClassName={styles.modalOverlay}
+          className={styles.modalCard}
+          role="alertdialog"
+        >
+            <DialogTitle asChild><h3>Delete this draft?</h3></DialogTitle>
             <p>
               {getDraftTitle(draftToDelete.name, draftToDelete.form?.content)} will be removed from this device. You cannot undo this action.
             </p>
@@ -161,8 +166,7 @@ export default function DraftsPage({ embedded = false }) {
               <button type="button" className={styles.modalGhost} onClick={() => setDraftToDeleteId(null)}>Cancel</button>
               <button type="button" className={styles.modalDanger} onClick={handleDelete}>Delete draft</button>
             </div>
-          </div>
-        </div>
+        </Dialog>
       ) : null}
     </>
   );

@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { X, Play } from '@phosphor-icons/react';
+import { IconClose, IconPlay } from '@/components/ui/icons.js';
 import { inferMediaType, normalizeMediaItems } from '@core/utils/mediaGrid.js';
-import { lockPageScroll } from '@core/utils/lockPageScroll.js';
+import Dialog from '../ui/Dialog.jsx';
 import styles from './MediaLightbox.module.css';
 
 const MIN_ZOOM = 1;
@@ -23,7 +22,6 @@ export default function MediaLightbox({
   const [zoom, setZoom] = useState(MIN_ZOOM);
   const [origin, setOrigin] = useState('50% 50%');
   const [isPlaying, setIsPlaying] = useState(false); // Always start paused
-  const overlayRef = useRef(null);
   const videoRef = useRef(null);
 
   useEffect(() => {
@@ -41,20 +39,10 @@ export default function MediaLightbox({
         event.preventDefault();
         selectMedia((activeIndex + 1) % mediaItems.length);
       }
-      
-      if (event.key === 'Escape') {
-        handleClose();
-      }
     }
 
-    const unlockPageScroll = lockPageScroll();
     window.addEventListener('keydown', handleKeyDown);
-    overlayRef.current?.focus();
-
-    return () => {
-      unlockPageScroll();
-      window.removeEventListener('keydown', handleKeyDown);
-    };
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [activeIndex, mediaItems.length]);
 
   useEffect(() => {
@@ -117,10 +105,10 @@ export default function MediaLightbox({
     onSelect?.(nextIndex);
   }
 
-  return createPortal(
-    <div ref={overlayRef} className={styles.overlay} onMouseDown={handleClose} role="dialog" aria-modal="true" aria-label="Media preview" tabIndex={-1}>
+  return (
+    <Dialog onClose={handleClose} overlayClassName={styles.overlay} className={styles.content} label="Media preview">
       <button type="button" className={styles.closeBtn} onClick={handleClose} aria-label="Close preview">
-        <X size={22} weight="bold" />
+        <IconClose size={24} />
       </button>
 
       <div className={styles.stage} onMouseDown={(event) => event.stopPropagation()}>
@@ -142,7 +130,7 @@ export default function MediaLightbox({
             {!isPlaying && (
               <div className={styles.playOverlay} onClick={() => setIsPlaying(true)}>
                 <div className={styles.playButton}>
-                  <Play size={44} weight="fill" />
+                  <IconPlay size={32} />
                 </div>
               </div>
             )}
@@ -184,7 +172,7 @@ export default function MediaLightbox({
               {item.type === 'video' ? (
                 <div className={styles.thumbnailVideoWrap}>
                   <video className={styles.thumbnailMedia} src={`${item.src}#t=0.001`} muted preload="metadata" crossOrigin="anonymous" />
-                  <div className={styles.thumbnailPlayIcon}><Play size={12} weight="fill" /></div>
+                  <div className={styles.thumbnailPlayIcon}><IconPlay size={16} /></div>
                 </div>
               ) : (
                 <img className={styles.thumbnailMedia} src={item.src} alt={`Thumbnail ${thumbIndex + 1}`} />
@@ -193,7 +181,6 @@ export default function MediaLightbox({
           ))}
         </div>
       </div>
-    </div>,
-    document.body
+    </Dialog>
   );
 }

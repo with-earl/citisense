@@ -30,6 +30,9 @@
 }
 
 .wordmark {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
   color: var(--ui-accent);
   font-size: 26px;
   font-weight: 800;
@@ -218,7 +221,7 @@
   gap: 10px;
   width: 100%;
   padding: 9px;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-sm);
   text-align: left;
 }
 
@@ -351,8 +354,86 @@
   }
 }
 
-@media (max-width: 760px) {
-  .header {
+.inner .phoneOnly {
+  display: none;
+}
+
+.iconButton {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  color: var(--ui-text);
+}
+
+.iconButton:hover {
+  background: var(--ui-surface-hover);
+}
+
+/* Phones: compact bar (wordmark, search, write, notifications).
+   Primary destinations live in the bottom tab bar. */
+@media (max-width: 767px) {
+  .inner {
+    min-height: 56px;
+    padding-inline: 12px 8px;
+    gap: 4px;
+  }
+
+  .left {
+    flex: 0 1 auto;
+  }
+
+  .right {
+    flex: 1 1 auto;
+    gap: 0;
+  }
+
+  .nav,
+  .inner .hideOnPhone {
     display: none;
+  }
+
+  .inner .phoneOnly {
+    display: inline-flex;
+  }
+
+  .wordmark {
+    font-size: 22px;
+  }
+
+  .searchActive {
+    width: auto;
+    flex: 1;
+    margin-right: 4px;
+  }
+
+  .notificationButton {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    border: 0;
+  }
+
+  .notificationPanel {
+    width: min(380px, calc(100vw - 16px));
+  }
+}
+
+/* Below 1200 px the rail (tablet) or tab bar (phone) holds navigation, Write and Track. */
+@media (max-width: 1199px) {
+  .inner .desktopOnly {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1199px) {
+  .nav {
+    display: none;
+  }
+
+  .search {
+    width: min(360px, 40vw);
   }
 }
