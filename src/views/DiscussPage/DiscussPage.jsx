@@ -144,7 +144,7 @@ function DiscussionReportModal({ entry, reported, onClose, onReported }) {
   }
 
   return (
-    <Dialog onClose={onClose} overlayClassName={feedCardStyles.modalOverlay} className={feedCardStyles.reportModal}>
+    <Dialog sheet onClose={onClose} overlayClassName={feedCardStyles.modalOverlay} className={feedCardStyles.reportModal}>
         <div className={feedCardStyles.modalHeader}>
           <DialogTitle asChild><h2>{modalTitle}</h2></DialogTitle>
           <button

@@ -1,0 +1,42 @@
+/* Bottom sheets on phones (design-audit §10.1, §11.1): dialogs with the `sheet`
+   prop and long menus rise from the bottom, full width, with a handle.
+   The doubled attribute outranks each dialog's own single-class layout. */
+@media (max-width: 767px) {
+  [data-sheet-overlay][data-sheet-overlay] {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-end;
+    padding: 0;
+  }
+
+  [data-sheet][data-sheet] {
+    width: 100%;
+    max-width: none;
+    max-height: 90dvh;
+    margin: 0;
+    overflow-y: auto;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+    animation: sheet-in var(--dur-sheet) var(--ease-out);
+  }
+
+  /* The handle says "this can be dismissed"; Escape, the close button and a tap
+     outside all close it (no gesture needed, §12.16). */
+  [data-sheet][data-sheet]::before {
+    content: '';
+    display: block;
+    flex: 0 0 auto;
+    width: 36px;
+    height: 4px;
+    margin: 0 auto var(--space-3);
+    border-radius: var(--radius-full);
+    background: var(--line-strong);
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}

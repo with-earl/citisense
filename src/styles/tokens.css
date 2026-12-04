@@ -41,14 +41,14 @@
   /* === Typography === */
   --font: var(--font-public-sans), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
-  --text-display: 600 28px/34px var(--font);
-  --text-title-1: 600 24px/32px var(--font);
-  --text-title-2: 600 20px/28px var(--font);
-  --text-title-3: 600 17px/24px var(--font);
-  --text-body: 400 16px/24px var(--font);
-  --text-label: 500 14px/20px var(--font);
-  --text-meta: 400 13px/18px var(--font);
-  --text-caption: 500 12px/16px var(--font);
+  --text-display: 600 1.75rem/2.125rem var(--font);
+  --text-title-1: 600 1.5rem/2rem var(--font);
+  --text-title-2: 600 1.25rem/1.75rem var(--font);
+  --text-title-3: 600 1.0625rem/1.5rem var(--font);
+  --text-body: 400 1rem/1.5rem var(--font);
+  --text-label: 500 0.875rem/1.25rem var(--font);
+  --text-meta: 400 0.8125rem/1.125rem var(--font);
+  --text-caption: 500 0.75rem/1rem var(--font);
 
   /* === Spacing (4 px base) === */
   --space-1: 4px;

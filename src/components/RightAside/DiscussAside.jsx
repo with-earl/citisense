@@ -60,7 +60,7 @@ export default function DiscussAside({ discussPost }) {
       </div>
 
       {reportOpen && (
-        <Dialog onClose={() => setReportOpen(false)} overlayClassName={styles.modalOverlay} className={styles.modalCard}>
+        <Dialog sheet onClose={() => setReportOpen(false)} overlayClassName={styles.modalOverlay} className={styles.modalCard}>
             <div className={styles.modalHeader}>
               <div>
                 <DialogTitle asChild><div className={styles.modalTitle}>Report this citizen</div></DialogTitle>

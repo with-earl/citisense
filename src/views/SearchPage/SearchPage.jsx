@@ -8,6 +8,8 @@ import Button from '../../components/ui/Button.jsx';
 import EmptyState from '../../components/ui/EmptyState.jsx';
 import ErrorState from '../../components/ui/ErrorState.jsx';
 import Popover from '../../components/ui/Popover.jsx';
+import Dialog, { DialogTitle } from '../../components/ui/Dialog.jsx';
+import { COMPACT, useMediaQuery } from '@core/hooks/useMediaQuery.js';
 import SegmentedControl from '../../components/ui/SegmentedControl.jsx';
 import SearchFilterSelect from '../../components/ui/SearchFilterSelect.jsx';
 import { useSearch } from '@core/hooks/useSearch.js';
@@ -280,6 +282,8 @@ export default function SearchPage({ initialQuery = '', initialFilters, initialT
     [isTopicMode, topicResults, searchResults, filters, followedIds],
   );
   const activeFilters = getActiveFilters(filters);
+  const compact = useMediaQuery(COMPACT);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   function navigate(nextFilters, nextTab = activeTab) {
     window.dispatchEvent(new CustomEvent('citicontrol:trigger-loader'));
@@ -306,7 +310,25 @@ export default function SearchPage({ initialQuery = '', initialFilters, initialT
           value={activeTab}
           onChange={(tab) => navigate(EMPTY_FILTERS, tab)}
         />
-        {activeTab === 'feedback' ? (
+        {activeTab === 'feedback' && compact ? (
+          <>
+            <Button variant="secondary" onClick={() => setFiltersOpen(true)} aria-haspopup="dialog">
+              <IconFilter size={16} aria-hidden="true" />
+              Filters{activeFilters.length > 0 ? ` (${activeFilters.length})` : ''}
+            </Button>
+            {filtersOpen ? (
+              // Phones: filters in a bottom sheet (design-audit §10.1); results update as you choose.
+              <Dialog sheet onClose={() => setFiltersOpen(false)} overlayClassName={styles.sheetOverlay} className={styles.sheet}>
+                <DialogTitle asChild><h2 className={styles.sheetTitle}>Filters</h2></DialogTitle>
+                <SearchFilters filters={filters} onChange={(change) => navigate({ ...filters, ...change })} />
+                <Button variant="primary" className={styles.sheetDone} onClick={() => setFiltersOpen(false)}>
+                  {loading ? 'Done' : `Show ${results.length} ${results.length === 1 ? 'post' : 'posts'}`}
+                </Button>
+              </Dialog>
+            ) : null}
+          </>
+        ) : null}
+        {activeTab === 'feedback' && !compact ? (
           <Popover
             align="end"
             panelClassName={styles.filterPanel}

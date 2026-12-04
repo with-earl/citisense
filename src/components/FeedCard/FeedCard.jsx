@@ -219,6 +219,7 @@ function ReportModal({
 }) {
   return (
     <Dialog
+      sheet
       onClose={onClose}
       overlayClassName={styles.modalOverlay}
       className={styles.reportModal}
@@ -583,6 +584,7 @@ const FeedCard = forwardRef(({
         </button>
         <Menu
           align="end"
+          label="Post options"
           items={menuItems}
           trigger={(
             <button ref={menuButtonRef} type="button" className={styles.iconButton} aria-label="More actions">

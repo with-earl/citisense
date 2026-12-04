@@ -71,6 +71,36 @@ function createDraftId() {
   return `draft-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
+// Autosave (design-audit §12.6): the text fields of a new post, on this device only.
+// Photos live in IndexedDB with named drafts, so autosave does not keep them.
+const AUTOSAVE_KEY = 'citisense:write-autosave';
+
+function readAutosave() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(AUTOSAVE_KEY) || 'null');
+    return saved?.form ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+function clearAutosave() {
+  try { localStorage.removeItem(AUTOSAVE_KEY); } catch { /* storage blocked: nothing saved */ }
+}
+
+function hasContent(form, selectedTypes) {
+  return Boolean(form.content.trim() || form.service || form.barangay || selectedTypes.length);
+}
+
+/** "2:14 pm" today, otherwise "3 Dec, 2:14 pm". */
+function formatSavedAt(ms) {
+  const date = new Date(ms);
+  const time = date.toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' }).toLowerCase();
+  return date.toDateString() === new Date().toDateString()
+    ? time
+    : `${date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}, ${time}`;
+}
+
 function FieldError({ id, children }) {
   if (!children) return null;
   return (
@@ -289,6 +319,41 @@ export default function FeedbackComposerPage({ setPage }) {
 
   const mediaModel = useMemo(() => getMediaGridModel(mediaItems, MAX_MEDIA_ITEMS), [mediaItems]);
 
+  // A new post (no edit, draft or caption in the URL) may continue an autosaved one.
+  const isFreshWrite = !searchParams.get('edit') && !searchParams.get('draft') && !searchParams.get('caption');
+  const [autosaveOffer, setAutosaveOffer] = useState(null);
+  const [autosavedAt, setAutosavedAt] = useState(null);
+
+  useEffect(() => {
+    if (!isFreshWrite) return;
+    const saved = readAutosave();
+    if (saved && hasContent(saved.form, saved.selectedTypes ?? [])) setAutosaveOffer(saved);
+  }, [isFreshWrite]);
+
+  // Save a moment after typing stops; not while the offer to continue is still open.
+  useEffect(() => {
+    if (!isFreshWrite || autosaveOffer || !hasContent(form, selectedTypes)) return undefined;
+    const timer = window.setTimeout(() => {
+      const savedAt = Date.now();
+      try {
+        localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({ form, selectedTypes, savedAt }));
+        setAutosavedAt(savedAt);
+      } catch { /* storage full or blocked: the form still works, just without autosave */ }
+    }, 1200);
+    return () => window.clearTimeout(timer);
+  }, [form, selectedTypes, isFreshWrite, autosaveOffer]);
+
+  function continueAutosave() {
+    setForm({ ...INITIAL_FORM, ...autosaveOffer.form });
+    setSelectedTypes(autosaveOffer.selectedTypes ?? []);
+    setAutosaveOffer(null);
+  }
+
+  function discardAutosave() {
+    clearAutosave();
+    setAutosaveOffer(null);
+  }
+
   // Once an error shows, re-check as the user fixes it so it clears straight away (§12.6).
   useEffect(() => {
     setErrors((current) => {
@@ -361,6 +426,7 @@ export default function FeedbackComposerPage({ setPage }) {
       return;
     }
 
+    clearAutosave();
     setIsDraftModalOpen(false);
     setConfirmModal(null);
     setIsSavingDraft(false);
@@ -377,6 +443,7 @@ export default function FeedbackComposerPage({ setPage }) {
   }
 
   function resetForm() {
+    clearAutosave();
     setForm(INITIAL_FORM);
     setDraftName('');
     setCurrentDraftId(null);
@@ -562,6 +629,7 @@ export default function FeedbackComposerPage({ setPage }) {
       deleteDraftMediaItems(currentDraftId).catch(() => {});
     }
 
+    clearAutosave();
     queueToastAfterNavigation('Posted', { type: 'success', duration: 2600 });
     window.dispatchEvent(new CustomEvent('citicontrol:trigger-loader'));
     setPage?.('feed');
@@ -591,6 +659,18 @@ export default function FeedbackComposerPage({ setPage }) {
   return (
     <div className={styles.page}>
       <form ref={formRef} className={styles.form} onSubmit={handleSubmit} noValidate>
+        {autosaveOffer ? (
+          <section className={styles.autosaveOffer} aria-label="Unsent post">
+            <p>
+              Continue your post from {formatSavedAt(autosaveOffer.savedAt)}?
+              <span> Photos and videos need to be added again.</span>
+            </p>
+            <div className={styles.autosaveActions}>
+              <Button variant="primary" type="button" onClick={continueAutosave}>Continue</Button>
+              <Button variant="secondary" type="button" onClick={discardAutosave}>Start over</Button>
+            </div>
+          </section>
+        ) : null}
         <header className={styles.header}>
           <h1>{isEdit ? 'Edit post' : 'Write a post'}</h1>
           <p>
@@ -725,6 +805,9 @@ export default function FeedbackComposerPage({ setPage }) {
         ) : null}
 
         <div className={styles.footer}>
+          <p className={styles.autosaveStatus} role="status">
+            {autosavedAt ? `Draft saved on this device at ${formatSavedAt(autosavedAt)}` : ''}
+          </p>
           <Button variant="link" type="button" className={styles.discard} onClick={handleBackOrDiscard}>
             Discard
           </Button>

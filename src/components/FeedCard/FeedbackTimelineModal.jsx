@@ -152,7 +152,7 @@ export default function FeedbackTimelineModal({
   if (!isOpen || !post) return null;
 
   return (
-    <Dialog onClose={onClose} overlayClassName={feedCardStyles.modalOverlay} className={feedCardStyles.reportModal}>
+    <Dialog sheet onClose={onClose} overlayClassName={feedCardStyles.modalOverlay} className={feedCardStyles.reportModal}>
         {/* Header */}
         <div className={styles.header}>
           <div className={styles.headerLeft}>

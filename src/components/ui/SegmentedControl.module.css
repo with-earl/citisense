@@ -1,4 +1,10 @@
 /* SegmentedControl (design-audit §11.1). Nested corners: 10 px track, 4 px padding, 6 px segments. */
+/* The wrapper may shrink in a flex row; the list then scrolls instead of widening the page. */
+.root {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .list {
   display: flex;
   gap: var(--space-1);

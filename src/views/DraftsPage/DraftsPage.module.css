@@ -13,7 +13,7 @@
 .draftTitle {
   margin: 0;
   color: var(--text);
-  font-size: 20px;
+  font-size: 1.25rem;
   font-weight: 950;
   letter-spacing: -0.3px;
 }
@@ -21,7 +21,7 @@
 .draftDate {
   margin-top: 6px;
   color: var(--text-3);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 750;
 }
 
@@ -36,7 +36,7 @@
   align-items: center;
   gap: 8px;
   color: var(--yellow);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 900;
 }
 
@@ -58,7 +58,7 @@
   min-height: 40px;
   padding: 0 14px;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 900;
 }
 
@@ -103,14 +103,14 @@
 .modalCard h3 {
   margin: 0;
   color: var(--text);
-  font-size: 19px;
+  font-size: 1.1875rem;
   font-weight: 950;
 }
 
 .modalCard p {
   margin: 10px 0 0;
   color: var(--text-2);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   line-height: 1.6;
 }

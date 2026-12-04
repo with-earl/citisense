@@ -23,7 +23,7 @@
 .headerTitle {
   margin: 0;
   color: var(--text);
-  font-size: 24px;
+  font-size: 1.5rem;
   font-weight: 950;
   letter-spacing: -0.65px;
 }
@@ -31,7 +31,7 @@
 .headerSub {
   margin: 6px 0 0;
   color: var(--text-3);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 750;
 }
 
@@ -46,7 +46,7 @@
   background: var(--brand-light);
   color: var(--brand);
   border: 1px solid color-mix(in srgb, var(--brand) 14%, transparent);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 950;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -63,7 +63,7 @@
   min-width: 0;
   padding: 15px 8px;
   color: var(--text-3);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 900;
   transition: color 0.14s var(--ease-out), background 0.14s var(--ease-out);
 }
@@ -132,14 +132,14 @@
 .emptyTitle {
   margin: 0;
   color: var(--text);
-  font-size: 19px;
+  font-size: 1.1875rem;
   font-weight: 950;
 }
 
 .emptyText {
   max-width: 360px;
   color: var(--text-3);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   line-height: 1.55;
 }
@@ -159,14 +159,14 @@
 .zeroTitle {
   margin: 0;
   color: var(--text-2);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 800;
 }
 
 .zeroText {
   max-width: 360px;
   color: var(--text-3);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   line-height: 1.55;
 }
@@ -178,14 +178,14 @@
 .sectionTitle {
   margin: 0 0 14px;
   color: var(--text);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 950;
   letter-spacing: -0.18px;
 }
 
 .subtleLabel {
   color: var(--text-3);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 900;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -210,14 +210,14 @@
   align-items: center;
   gap: 8px;
   color: var(--text);
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 950;
 }
 
 .statText {
   margin-top: 5px;
   color: var(--text-3);
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 850;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -241,13 +241,13 @@
   gap: 8px;
   margin: 0 0 12px;
   color: var(--text);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 950;
 }
 
 .asideText {
   color: var(--text-2);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   line-height: 1.6;
 }
@@ -267,7 +267,7 @@
   border-radius: 12px;
   background: var(--surface-2);
   color: var(--text-2);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 850;
   text-align: left;
 }
@@ -287,7 +287,7 @@
   min-height: 28px;
   padding: 0 10px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 850;
 }
 

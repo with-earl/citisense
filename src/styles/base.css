@@ -17,7 +17,7 @@ html {
 body {
   min-width: 320px;
   font-family: var(--font);
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.5;
   background: var(--canvas);
   color: var(--ink-1);
@@ -72,6 +72,6 @@ a {
   input:not([type='checkbox']):not([type='radio']):not([type='range']),
   textarea,
   select {
-    font-size: 16px !important; /* stylelint-disable-line declaration-no-important */
+    font-size: 1rem !important; /* stylelint-disable-line declaration-no-important */
   }
 }
