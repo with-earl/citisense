@@ -16,7 +16,8 @@ import {
   ensureEmailLoginAllowed,
 } from '@core/services/auth.js';
 import { isAdminRole, normalizeRole } from '@core/lib/auth/roles.js';
-import { DEMO_ENABLED, demoFlag } from '@core/lib/demoMode.js';
+import { DEMO_ENABLED, demoFlag, isMockData } from '@core/lib/demoMode.js';
+import { getMockData } from '@/data/mock/urdaneta.js';
 
 const DEMO_USER_EMAIL = 'user';
 const TEMP_DEMO_USER_EMAIL = 'u';
@@ -67,6 +68,8 @@ function createDemoSession({ role = 'citizen', email = DEMO_USER_EMAIL, setupCom
         username: isAdmin ? 'demo_admin' : 'demo_citizen',
         avatar: isAdmin ? '/avatars/avatar_8.png' : '/avatars/avatar_1.png',
         setup_complete: setupComplete,
+        // With the mock dataset, the citizen is a resident from it (src/data/mock).
+        ...(!isAdmin && isMockData() ? getMockData().persona.metadata : {}),
       },
     },
   };

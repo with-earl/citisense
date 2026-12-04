@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '@core/lib/supabase.js';
 import { withTimeout } from '@core/utils/withTimeout.js';
-import { demoFlag } from '@core/lib/demoMode.js';
+import { demoFlag, isMockData } from '@core/lib/demoMode.js';
+import { getMockData } from '@/data/mock/urdaneta.js';
 import { formatTime } from '@core/utils/format.js';
 import { notificationItems as demoNotificationItems } from '../../data/notifications.js';
 
@@ -112,9 +113,10 @@ async function fetchNotificationRows(userId, limit = 60) {
 }
 
 function demoRows() {
-  return demoNotificationItems.map((item) => ({
+  const items = isMockData() ? getMockData().notifications : demoNotificationItems;
+  return items.map((item) => ({
     ...item,
-    created_at: new Date().toISOString(),
+    created_at: item.created_at ?? new Date().toISOString(),
     read_at: item.unread ? null : new Date().toISOString(),
   }));
 }

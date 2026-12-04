@@ -125,7 +125,7 @@ test.describe('desktop navigation', () => {
 
   test('direct links to a post load it by id', async ({ page }) => {
     await open(page, '/post/demo-3');
-    await expect(page.getByText(/commend the city maintenance team/)).toBeVisible();
+    await expect(page.locator('article').getByText(/commend the city maintenance team/)).toBeVisible();
     await open(page, '/post/demo-999');
     await expect(page.getByText('Post not found.')).toBeVisible();
   });

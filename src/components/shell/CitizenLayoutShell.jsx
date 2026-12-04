@@ -147,6 +147,8 @@ export default function CitizenLayoutShell({
         data-has-tabbar={showTabBar ? 'true' : undefined}
       >
 
+        {/* First stop for keyboard and screen-reader users (design-audit §12.22). */}
+        <a href="#main-content" className="skip-link">Skip to content</a>
         <div className={styles.headerStack}>
           <TopHeader page={routeKey} setPage={navigate} setSearchQuery={setSearchQuery} notifications={notifications} unreadCount={unreadCount} />
           <OfflineBanner />
@@ -154,7 +156,7 @@ export default function CitizenLayoutShell({
 
         <div className={`${styles.content} ${hideAside ? styles.contentWide : ''} ${plainShell ? styles.contentPlain : ''}`}>
           <div className={`${styles.mainFrame} ${hideAside ? styles.mainFrameWide : ''} ${backgroundless ? styles.mainFrameNoSurface : ''}`}>
-            <main className={`${styles.mainCol} ${hideAside ? styles.mainColWide : ''} ${plainShell ? styles.mainColPlain : ''} ${backgroundless ? styles.mainColNoSurface : ''}`}>
+            <main id="main-content" tabIndex={-1} className={`${styles.mainCol} ${hideAside ? styles.mainColWide : ''} ${plainShell ? styles.mainColPlain : ''} ${backgroundless ? styles.mainColNoSurface : ''}`}>
               {mainContent}
             </main>
           </div>

@@ -534,6 +534,8 @@ export default function DiscussPage({ post, onBack, hideComposer = false, onRepl
 
   return (
     <div className={styles.container}>
+      {/* Page title for screen readers; the card shows the same facts visually (§12.22). */}
+      <h1 className="visually-hidden">{`Post by ${post.user}: ${String(post.content ?? '').slice(0, 80)}`}</h1>
       <div className={styles.cardWrap}>
         <FeedCard 
           post={postWithDiscussionCount} 

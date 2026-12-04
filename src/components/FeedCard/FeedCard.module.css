@@ -3,6 +3,8 @@
 .card {
   container-type: inline-size;
   display: grid;
+  /* A shrinkable column: without it WebKit lets the status track or byline widen the card past the screen. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   margin: var(--space-4) 0 0;
   padding: var(--space-4) var(--space-4) var(--space-2);

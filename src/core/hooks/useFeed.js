@@ -5,6 +5,8 @@ import { attachTopLevelDiscussionCounts, fetchTopLevelDiscussionCountMap } from 
 import { mapPosts } from '@core/utils/postMapper.js';
 import { buildReactionSummaryMap } from '@core/utils/mood.js';
 import { listDemoPosts } from '@core/services/demoPosts.js';
+import { isMockData } from '@core/lib/demoMode.js';
+import { getMockData } from '@/data/mock/urdaneta.js';
 import { demoFlag } from '@core/lib/demoMode.js';
 import { attachReportedByMe, fetchUserReportedPostIds } from '@core/services/reportState.js';
 
@@ -187,6 +189,22 @@ async function hydrateRows(rows, currentUserId) {
   });
 }
 
+function filterMockFeed(rows, { tab, status, userId, currentUserId, currentBarangay }) {
+  let out = rows;
+  if (userId) out = out.filter((row) => row.user_id === userId);
+  else if (tab === 'activity') out = out.filter((row) => row.user_id === currentUserId);
+  else if (tab === 'following') {
+    let follows = [];
+    try { follows = JSON.parse(localStorage.getItem('citisense_demo_follows') || '[]'); } catch { /* none */ }
+    const ids = new Set([...getMockData().following, ...follows]);
+    out = out.filter((row) => ids.has(row.user_id));
+  } else if (tab === 'barangay' || tab === 'neighbor') {
+    out = out.filter((row) => row.barangay === currentBarangay);
+  }
+  if (status) out = out.filter((row) => mapPosts([row])[0].status === status);
+  return out;
+}
+
 export function useFeed({ status, userId, tab = 'forYou', currentUserId, currentBarangay } = {}) {
   const [posts,       setPosts]       = useState([]);
   const [loading,     setLoading]     = useState(true);
@@ -197,7 +215,11 @@ export function useFeed({ status, userId, tab = 'forYou', currentUserId, current
 
   const fetchPosts = useCallback(async (pageNum, isInitial = false) => {
     if (!supabase && demoFlag('data')) {
-      setPosts(mapPosts(listDemoPosts()));
+      // The mock dataset answers each tab like the real query; test fixtures show everything.
+      const rows = isMockData()
+        ? filterMockFeed(listDemoPosts(), { tab, status, userId, currentUserId, currentBarangay })
+        : listDemoPosts();
+      setPosts(mapPosts(rows));
       setLoading(false);
       setLoadingMore(false);
       setHasMore(false);

@@ -1,4 +1,14 @@
+import { isMockData } from '@core/lib/demoMode.js';
+import { MOCK_VERSION, getMockData } from '@/data/mock/urdaneta.js';
+
 const DEMO_POSTS_KEY = 'citisense-demo-posts-v1';
+
+// Test fixtures and the Urdaneta mock dataset are stored apart, so switching never mixes them.
+function postStore() {
+  return isMockData()
+    ? { key: `citisense-mock-posts-${MOCK_VERSION}`, seed: () => getMockData().posts }
+    : { key: DEMO_POSTS_KEY, seed: () => DEFAULT_DEMO_POSTS };
+}
 
 const DEFAULT_DEMO_POSTS = [
   {
@@ -83,23 +93,25 @@ function safeParse(json, fallback) {
 }
 
 export function listDemoPosts() {
-  const raw = window.localStorage.getItem(DEMO_POSTS_KEY);
+  const { key, seed } = postStore();
+  const raw = window.localStorage.getItem(key);
   const parsed = safeParse(raw ?? '[]', []);
   const posts = Array.isArray(parsed) ? parsed : [];
-  
-  // Initialize with default demo posts if empty
+
+  // Seed on first use; edits, new posts and deletes are kept per browser.
   if (posts.length === 0) {
-    window.localStorage.setItem(DEMO_POSTS_KEY, JSON.stringify(DEFAULT_DEMO_POSTS));
-    return DEFAULT_DEMO_POSTS;
+    const initial = seed();
+    window.localStorage.setItem(key, JSON.stringify(initial));
+    return initial;
   }
-  
+
   return posts;
 }
 
 export function upsertDemoPost(row) {
   const existing = listDemoPosts().filter((item) => item?.id !== row?.id);
-  const next = [row, ...existing].slice(0, 50);
-  window.localStorage.setItem(DEMO_POSTS_KEY, JSON.stringify(next));
+  const next = [row, ...existing].slice(0, 200);
+  window.localStorage.setItem(postStore().key, JSON.stringify(next));
   return row;
 }
 
@@ -109,7 +121,7 @@ export function updateDemoPost(postId, updater) {
     if (row?.id !== postId) return row;
     return typeof updater === 'function' ? updater(row) : { ...row, ...updater };
   });
-  window.localStorage.setItem(DEMO_POSTS_KEY, JSON.stringify(next));
+  window.localStorage.setItem(postStore().key, JSON.stringify(next));
   return next.find((row) => row?.id === postId) ?? null;
 }
 
@@ -125,7 +137,7 @@ export function searchDemoPosts(query) {
 export function deleteDemoPost(postId) {
   const existing = listDemoPosts();
   const next = existing.filter((row) => row?.id !== postId);
-  window.localStorage.setItem(DEMO_POSTS_KEY, JSON.stringify(next));
+  window.localStorage.setItem(postStore().key, JSON.stringify(next));
 }
 
 // Demo discussions (demo mode only). demo-2 has an official LGU reply; demo-1 has none yet.
@@ -165,5 +177,6 @@ const DEMO_DISCUSSIONS = [
 ];
 
 export function listDemoDiscussions(postId) {
-  return DEMO_DISCUSSIONS.filter((row) => row.post_id === postId);
+  const rows = isMockData() ? getMockData().discussions : DEMO_DISCUSSIONS;
+  return rows.filter((row) => row.post_id === postId);
 }

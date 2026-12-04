@@ -1313,6 +1313,21 @@ Not done (needs people or a backend):
 - Moderated usability test: 5 citizens (Compact, Android-heavy) plus 2 LGU staff (Expanded). Tasks: write a post with a photo and location, find an issue near you and raise it, check the status of your post, compare two services on City performance.
 - Track the metrics: time to first post, raise rate per view, share of posts with location and photo, and the percentage of navigations over 400 ms (target under 5%).
 
+**Status: automated part started.** `tests/e2e/verification.spec.js` checks 12 main pages on the §12.21 matrix: Android Chrome 360 px, iPhone Safari 390×844, the Facebook in-app browser (iOS user agent), phone landscape, iPad landscape, desktop Firefox, desktop Safari, 320 px reflow and 1920 px. It uses the Urdaneta mock dataset (`?demo=mock`, `src/data/mock/`). Each page must load without uncaught errors, fit the screen, and have exactly one `<h1>` and one `<main>`. The core loop (read, open, raise) and the skip link are also tested. 208 tests pass; the keyboard skip-link test is skipped on Safari and touch devices, where Tab does not reach links by default.
+
+Fixed by this pass:
+- **WebKit overflow:** on iPhone Safari and in the Facebook in-app browser, every page with a list of post cards was 41 px wider than the screen. WebKit let the status track or byline widen the card's grid column, so the card now has a shrinkable column.
+- **Reflow at 320 px:** Explore was 67 px too wide at 320 px (the same as 400% zoom). The page and its section grids grew to fit the Group by control.
+- **Public profiles:** opening someone else's profile crashed when no database was connected (an unguarded follows query).
+- **§12.22 structure:** the post page had no `<h1>`, and there was no "Skip to content" link. Both are added; the skip link targets `#main-content`.
+
+Still to do (needs people or real devices):
+- **Moderated usability tests:** 5 citizens and 2 LGU staff.
+- **Real devices and screen readers:** a mid-range Android phone, an iPhone, Samsung Internet, the real Facebook and Messenger apps, and VoiceOver, TalkBack and NVDA. The automated pass checks structure (landmarks, headings, names), not what a screen reader announces.
+- **Metrics:** need analytics in production.
+- **Text size:** type tokens are in px, so the browser's default font-size setting does not enlarge text. Page zoom works and 320 px reflow passes. Moving the scale to rem is a follow-up.
+- **Keyboard shortcuts** (§12.22: `/`, `n`, `j`/`k`, `r`) are not built.
+
 ### 13.2 Guardrails (so it stays consistent)
 
 - **Stylelint** (`stylelint-declaration-strict-value` or equivalent rules) in CI:

@@ -62,7 +62,7 @@ export default function ProfilePage({ setPage, tab: propTab }) {
 
   useEffect(() => {
     let mounted = true;
-    if (isOwnProfile || !profile?.id || !session?.user?.id) return;
+    if (isOwnProfile || !supabase || !profile?.id || !session?.user?.id) return;
 
     supabase
       .from('follows')
