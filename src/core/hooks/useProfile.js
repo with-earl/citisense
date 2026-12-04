@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@core/lib/supabase.js';
 import { useAuth } from '@core/context/AuthContext.jsx';
+import { demoFlag, isMockData } from '@core/lib/demoMode.js';
+import { findMockProfile } from '@/data/mock/urdaneta.js';
 
 export function useProfile(userId, options = {}) {
   const { session } = useAuth();
@@ -13,6 +15,15 @@ export function useProfile(userId, options = {}) {
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    // Mock dataset: the signed-in resident and everyone else who posted.
+    if (!supabase && demoFlag('data') && isMockData() && (uid || targetUsername)) {
+      const found = findMockProfile({ id: uid, username: targetUsername });
+      setProfile(found);
+      setError(found ? null : new Error('Profile not found.'));
+      setLoading(false);
+      return;
+    }
+
     if (!supabase || (!uid && !targetUsername)) { 
       setLoading(false); 
       return; 

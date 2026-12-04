@@ -1,6 +1,8 @@
 /* Explore (Hub template, design-audit §10.4 and §11.3): search, city pulse, grouped list. */
 .page {
   display: grid;
+  /* Children may scroll sideways (segmented control) but never widen the page. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
   width: 100%;
   max-width: 960px;
@@ -28,6 +30,7 @@
 
 .section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
 }
 

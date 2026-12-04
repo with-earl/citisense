@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '@core/lib/supabase.js';
+import { demoFlag, isMockData } from '@core/lib/demoMode.js';
+import { getMockData } from '@/data/mock/urdaneta.js';
 import { normalizeIncidentLocationLabel } from '@core/utils/location.js';
 
 function isSchemaMismatch(error) {
@@ -63,7 +65,7 @@ export function useTopicFeedboxes({ autoRefreshMs = 30 * 60 * 1000 } = {}) {
   useEffect(() => {
     let mounted = true;
     if (!supabase) {
-      setTopics([]);
+      setTopics(demoFlag('data') && isMockData() ? getMockData().topics : []);
       setLoading(false);
       setError(null);
       return () => { mounted = false; };

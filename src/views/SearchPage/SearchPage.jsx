@@ -14,6 +14,8 @@ import { useSearch } from '@core/hooks/useSearch.js';
 import { useAuth } from '@core/context/AuthContext.jsx';
 import { useApp } from '@core/context/AppContext.jsx';
 import { supabase } from '@core/lib/supabase.js';
+import { demoFlag, isMockData } from '@core/lib/demoMode.js';
+import { getMockData } from '@/data/mock/urdaneta.js';
 import { mapPosts } from '@core/utils/postMapper.js';
 import { SERVICE_CATEGORIES } from '../../constants/index.js';
 import DateRangePicker from './DateRangePicker.jsx';
@@ -191,6 +193,11 @@ function PeopleResults({ query }) {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    if (!supabase && demoFlag('data') && isMockData()) {
+      const q = query.toLowerCase();
+      setPeople(getMockData().users.filter((u) => u.username.toLowerCase().includes(q)));
+      return;
+    }
     if (!query || !supabase) { setPeople([]); return; }
     setBusy(true);
     supabase

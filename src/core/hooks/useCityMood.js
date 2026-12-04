@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@core/lib/supabase.js';
+import { demoFlag, isMockData } from '@core/lib/demoMode.js';
+import { listDemoPosts } from '@core/services/demoPosts.js';
 import { createEmptyMoodBreakdown, normalizeCityMoodResult, summarizeMoodFromStoredMoodRows } from '@core/utils/mood.js';
 
 const FALLBACK = normalizeCityMoodResult({
@@ -65,6 +67,14 @@ export function useCityMood({ days = 7 } = {}) {
     }
 
     let mounted = true;
+    if (!supabase && demoFlag('data') && isMockData()) {
+      const cutoff = Date.now() - days * 86_400_000;
+      const rows = listDemoPosts().filter((row) => Date.parse(row.created_at) >= cutoff);
+      const summary = summarizeMoodFromStoredMoodRows(rows, { minTotal: 1, minShare: 0 });
+      setData(normalizeCityMoodResult({ ...summary }));
+      setLoading(false);
+      return;
+    }
     if (!supabase) { setLoading(false); return; }
 
     supabase
