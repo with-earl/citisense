@@ -1,21 +1,11 @@
 import { StatusIcon } from '@/components/ui/icons.js';
+import { STATUS_STEPS, getStatusMeta } from '@core/utils/status.js';
 import styles from './StatusTrack.module.css';
 
 // The four steps every post moves through. On hold and Dismissed branch off a step.
-const STEPS = ['Under review', 'Verified', 'In progress', 'Resolved'];
+const STEPS = STATUS_STEPS;
 
-const STATUS = {
-  'Under Review': { key: 'under_review', label: 'Under review', step: 0 },
-  Verified: { key: 'verified', label: 'Verified', step: 1 },
-  'In Progress': { key: 'in_progress', label: 'In progress', step: 2 },
-  'On Hold': { key: 'on_hold', label: 'On hold', step: 2 },
-  Resolved: { key: 'resolved', label: 'Resolved', step: 3 },
-  Dismissed: { key: 'dismissed', label: 'Dismissed', step: 0 },
-};
-
-export function getStatusMeta(status) {
-  return STATUS[status] ?? STATUS['Under Review'];
-}
+export { getStatusMeta };
 
 /** Pill with the status icon and label, in the status colour. */
 export function StatusBadge({ status, size = 'sm' }) {
@@ -50,6 +40,7 @@ export default function StatusTrack({ status, sla, slaLate = false, onClick }) {
           return (
             <span
               key={step}
+              style={{ '--i': index }}
               className={[
                 styles.dot,
                 done ? styles.dotDone : '',

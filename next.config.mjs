@@ -6,6 +6,14 @@ const nextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
+  // Post photos live in Supabase Storage; next/image serves them resized (design-audit §12.3).
+  images: {
+    remotePatterns: [{ protocol: 'https', hostname: '*.supabase.co', pathname: '/storage/v1/object/public/**' }],
+  },
+  // Feedbox became part of Explore (design-audit §10); keep old links working.
+  async redirects() {
+    return [{ source: '/feedbox', destination: '/explore', permanent: false }];
+  },
   async headers() {
     return [
       {

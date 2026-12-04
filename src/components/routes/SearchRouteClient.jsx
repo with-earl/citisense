@@ -32,18 +32,11 @@ export default function SearchRouteClient() {
     verification: verif,
     resolution:   resol,
     category,
-    citizenFrom:  'anyone',
   }), [ds, de, from, type, category, verif, resol]);
 
-  const searchData = SearchPage({ initialQuery: query, initialFilters, initialTab: tab });
-
   return (
-    <CitizenLayoutShell
-      routeKey="search"
-      backgroundless
-      customAside={searchData.aside}
-    >
-      {searchData.feed}
+    <CitizenLayoutShell routeKey="search" backgroundless hideAside>
+      <SearchPage initialQuery={query} initialFilters={initialFilters} initialTab={tab} />
     </CitizenLayoutShell>
   );
 }

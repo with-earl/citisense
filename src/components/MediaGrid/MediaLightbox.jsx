@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Image from 'next/image';
 import { IconClose, IconPlay } from '@/components/ui/icons.js';
 import { inferMediaType, normalizeMediaItems } from '@core/utils/mediaGrid.js';
+import { canOptimize } from '@core/utils/image.js';
 import Dialog from '../ui/Dialog.jsx';
 import styles from './MediaLightbox.module.css';
 
@@ -136,9 +138,13 @@ export default function MediaLightbox({
             )}
           </div>
         ) : (
-          <img
+          <Image
             className={[styles.media, zoom > MIN_ZOOM ? styles.mediaZoomed : styles.mediaZoomable].join(' ')}
             src={activeItem.src}
+            width={2048}
+            height={1536}
+            sizes="100vw"
+            unoptimized={!canOptimize(activeItem.src)}
             alt={`Image ${activeIndex + 1} of ${mediaItems.length}`}
             draggable="false"
             onWheel={handleWheel}
@@ -175,7 +181,7 @@ export default function MediaLightbox({
                   <div className={styles.thumbnailPlayIcon}><IconPlay size={16} /></div>
                 </div>
               ) : (
-                <img className={styles.thumbnailMedia} src={item.src} alt={`Thumbnail ${thumbIndex + 1}`} />
+                <Image className={styles.thumbnailMedia} src={item.src} alt={`Thumbnail ${thumbIndex + 1}`} width={96} height={96} unoptimized={!canOptimize(item.src)} />
               )}
             </button>
           ))}

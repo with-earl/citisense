@@ -19,15 +19,15 @@ test.describe('guest', () => {
   });
 
   test('member-only URL redirects and asks to sign in', async ({ page }) => {
-    await open(page, '/feedbox');
-    await expect(page).not.toHaveURL(/\/feedbox$/);
+    await open(page, '/explore');
+    await expect(page).not.toHaveURL(/\/explore$/);
     await expect(dialogs(page)).toHaveCount(1);
   });
 
   test('policies are readable outside sign-up', async ({ page }) => {
     await open(page, '/agreement');
     await expect(page).toHaveURL(/\/agreement$/);
-    await expect(page.getByRole('heading', { name: 'Privacy Policy and User Agreement' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Privacy policy and user agreement' })).toBeVisible();
   });
 });
 
@@ -38,26 +38,27 @@ test.describe('phone navigation', () => {
   test('bottom tab bar reaches every primary destination', async ({ page }) => {
     await open(page, '/feed/for-you');
     const tabs = page.locator('nav[aria-label=Primary]:visible button');
-    await expect(tabs).toHaveText(['Feed', 'Feedbox', 'LGU', 'Track', 'You']);
+    await expect(tabs).toHaveText(['Feed', 'Explore', 'Track', /Alerts/, 'You']);
     await expect(page.locator('nav[aria-label=Primary]:visible [aria-current=page]')).toHaveText('Feed');
 
     for (const [tab, path, title] of [
-      ['Feedbox', '/feedbox', 'Feedbox · CitiSense'],
-      ['LGU', '/lgu', 'LGU Performance · CitiSense'],
+      ['Explore', '/explore', 'Explore · CitiSense'],
       ['Track', '/track', 'Track · CitiSense'],
+      [/^Alerts/, '/notifications', 'Notifications · CitiSense'],
       ['You', '/profile', 'Your profile · CitiSense'],
     ]) {
-      await page.locator('nav[aria-label=Primary]:visible').getByRole('button', { name: tab, exact: true }).click();
+      await page.locator('nav[aria-label=Primary]:visible').getByRole('button', { name: tab, exact: typeof tab === 'string' }).click();
       await expect(page).toHaveURL(new RegExp(`${path}$`));
       await expect(page).toHaveTitle(title);
     }
   });
 
-  test('top bar: search, write and notifications', async ({ page }) => {
+  test('top bar: search and write; alerts live in the tab bar', async ({ page }) => {
     await open(page, '/feed/for-you');
-    for (const name of ['Search', 'Write feedback', 'Notifications']) {
+    for (const name of ['Search', 'Write feedback']) {
       await expect(page.getByRole('button', { name, exact: true }).first()).toBeVisible();
     }
+    await expect(page.locator('header').getByRole('button', { name: /^Notifications/ })).toBeHidden();
     await page.getByRole('button', { name: 'Search', exact: true }).first().click();
     await expect(page).toHaveURL(/\/search/);
     const input = page.locator('header input');
@@ -90,11 +91,11 @@ test.describe('desktop navigation', () => {
   test.beforeEach(async ({ page }) => asCitizen(page));
 
   test('same-route click and navigation never show a full-screen splash', async ({ page }) => {
-    await open(page, '/feedbox');
-    await page.getByRole('button', { name: 'Feedbox', exact: true }).click();
+    await open(page, '/explore');
+    await page.locator('header').getByRole('button', { name: 'Explore', exact: true }).click();
     await page.waitForTimeout(1000);
     await expect(page.locator('[role=status][aria-label=Loading]')).toHaveCount(0);
-    await page.getByRole('button', { name: 'LGU Performance', exact: true }).click();
+    await page.getByRole('button', { name: /City performance/ }).click();
     await expect(page.locator('[role=status][aria-label=Loading]')).toHaveCount(0);
     await expect(page).toHaveURL(/\/lgu$/);
   });
@@ -109,7 +110,7 @@ test.describe('desktop navigation', () => {
   test('every route has its own title', async ({ page }) => {
     for (const [path, title] of [
       ['/feed/for-you', 'Feed · CitiSense'],
-      ['/feedbox', 'Feedbox · CitiSense'],
+      ['/explore', 'Explore · CitiSense'],
       ['/notifications', 'Notifications · CitiSense'],
       ['/write', 'Write feedback · CitiSense'],
       ['/profile/settings', 'Settings and support · CitiSense'],
@@ -138,10 +139,10 @@ for (const width of [834, 1024]) {
     test('rail holds Write and every destination; header is not crowded', async ({ page }) => {
       await open(page, '/feed/for-you');
       const rail = page.locator('nav[aria-label=Primary]:visible');
-      await expect(rail.getByRole('button')).toHaveText(['Write', 'Feed', 'Feedbox', 'LGU', 'Track', 'You']);
+      await expect(rail.getByRole('button')).toHaveText(['Write', 'Feed', 'Explore', 'Track', /Alerts/, 'You']);
       await expect(rail.locator('[aria-current=page]')).toHaveText('Feed');
       // Header keeps search, notifications and the profile menu only.
-      await expect(page.getByRole('button', { name: 'LGU Performance', exact: true })).toBeHidden();
+      await expect(page.locator('header').getByRole('button', { name: 'Explore', exact: true })).toBeHidden();
       await expect(page.locator('header').getByRole('button', { name: 'Track', exact: true })).toBeHidden();
       await expect(page.locator('header input')).toBeVisible();
       // Feed sub-tabs replace the header's Feed menu.
@@ -159,11 +160,11 @@ for (const width of [834, 1024]) {
 
     test('rail is keyboard operable', async ({ page }) => {
       await open(page, '/feed/for-you');
-      const feedbox = page.locator('nav[aria-label=Primary]:visible').getByRole('button', { name: 'Feedbox', exact: true });
-      await feedbox.focus();
-      await expect(feedbox).toHaveCSS('outline-style', 'solid');
+      const explore = page.locator('nav[aria-label=Primary]:visible').getByRole('button', { name: 'Explore', exact: true });
+      await explore.focus();
+      await expect(explore).toHaveCSS('outline-style', 'solid');
       await page.keyboard.press('Enter');
-      await expect(page).toHaveURL(/\/feedbox$/);
+      await expect(page).toHaveURL(/\/explore$/);
     });
   });
 }

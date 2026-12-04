@@ -34,5 +34,5 @@
 }
 
 .tab[data-state='active'] .label::after {
-  background: var(--ui-accent);
+  background: var(--brand-fill);
 }

@@ -6,7 +6,7 @@
 }
 
 .cardWrap {
-  background: #fff;
+  background: var(--surface);
 }
 
 .feedCardNoRadius {
@@ -107,7 +107,7 @@
 }
 
 .miniIconBtn:hover {
-  background: rgba(59, 130, 246, 0.08);
+  background: var(--brand-tint);
   color: var(--ui-accent);
 }
 
@@ -151,7 +151,7 @@
 }
 
 .iconBtn:hover {
-  background: rgba(59, 130, 246, 0.08);
+  background: var(--brand-tint);
   color: var(--ui-accent);
 }
 
@@ -163,7 +163,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--brand);
+  background: var(--brand-fill);
   color: var(--on-brand);
   font: var(--text-label);
   font-weight: 600;
@@ -179,7 +179,7 @@
 }
 
 .sendBtn:not(:disabled):hover {
-  background: var(--brand-strong);
+  background: var(--brand-fill-strong);
 }
 
 @media (pointer: coarse) {
@@ -222,8 +222,8 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: rgba(15, 23, 42, 0.7);
-  color: #fff;
+  background: var(--scrim);
+  color: var(--on-brand);
   border: none;
   display: flex;
   align-items: center;
@@ -236,8 +236,8 @@
   align-items: center;
   justify-content: space-between;
   padding: 10px 12px;
-  background: rgba(59, 130, 246, 0.07);
-  border: 1px solid rgba(59, 130, 246, 0.14);
+  background: var(--brand-tint);
+  border: 1px solid color-mix(in srgb, var(--brand) 14%, transparent);
   border-radius: 10px;
   font-size: 13px;
   color: var(--ui-text-muted);
@@ -255,67 +255,56 @@
   display: flex;
 }
 
-/* Stats & Filter Row */
+/* Section headings: Official response, Discussion */
 .statsRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  padding: 0 20px;
-  border-bottom: 1px solid var(--ui-border);
-  background: #fff;
-  min-height: var(--header-h);
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
 }
 
-.statsLeft {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--ui-text);
+.sectionTitle {
+  margin: 0;
+  color: var(--ink-1);
+  font: var(--text-title-3);
 }
 
-.statsRight {
+.sectionCount {
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.officialSection {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.officialSection > .sectionTitle {
+  padding-inline: var(--space-5);
+}
+
+.officialEmpty {
   display: flex;
-  align-items: center;
-  gap: 20px;
-  height: var(--header-h);
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: 0 var(--space-5) var(--space-4);
+  color: var(--ink-3);
 }
 
-.filterBtn {
-  position: relative;
-  height: 100%;
-  padding: 0;
-  background: none;
-  border: none;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--ui-text-muted);
-  cursor: pointer;
-  transition: color 0.2s;
-  display: flex;
-  align-items: center;
+.officialEmpty p {
+  margin: 0;
+  font: var(--text-body);
 }
 
-.filterBtn::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  border-radius: 999px;
-  background: transparent;
-}
-
-.filterBtnActive {
-  color: var(--ui-accent);
-  font-weight: 800;
-}
-
-.filterBtnActive::after {
-  background: var(--ui-accent);
-}
-
-.filterBtn:hover {
-  color: var(--ui-text);
+.slaLate {
+  color: var(--danger);
 }
 
 /* Thread Styling */
@@ -323,13 +312,13 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .discussionCard {
   padding: 18px 20px 16px;
   border-bottom: 1px solid var(--ui-border-subtle);
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .discussionHeader {
@@ -351,7 +340,6 @@
   min-width: 0;
 }
 
-.badge,
 .badgePinned {
   min-height: 20px;
   padding: 0 8px;
@@ -362,14 +350,9 @@
   font-weight: 800;
 }
 
-.badge {
-  background: rgba(59, 130, 246, 0.1);
-  color: var(--ui-accent);
-}
-
 .badgePinned {
-  background: rgba(245, 158, 11, 0.12);
-  color: #b45309;
+  background: var(--brand-tint);
+  color: var(--brand);
 }
 
 .discussionTime {
@@ -415,7 +398,7 @@
   padding: 0 10px;
   border-radius: 999px;
   border: 1px solid var(--ui-border);
-  background: #ffffff;
+  background: var(--surface);
   color: var(--ui-text-muted);
   display: inline-flex;
   align-items: center;
@@ -430,14 +413,14 @@
 }
 
 .discussionRaiseButton:hover {
-  border-color: rgba(37, 99, 235, 0.18);
+  border-color: color-mix(in srgb, var(--brand) 18%, transparent);
   color: var(--ui-accent);
 }
 
 .discussionRaiseButtonActive {
-  background: var(--ui-accent);
+  background: var(--brand-fill);
   border-color: var(--ui-accent);
-  color: #ffffff;
+  color: var(--on-brand);
 }
 
 .replyList {
@@ -541,7 +524,7 @@
   overflow: hidden;
   border-radius: var(--radius-lg);
   border: 1px solid var(--ui-border);
-  background: #f8fafc;
+  background: var(--surface);
 }
 
 .mediaAttachment img,
@@ -576,7 +559,7 @@
   gap: 12px;
   padding: 16px 20px;
   border-bottom: 1px solid var(--ui-border-subtle);
-  background: #fff;
+  background: var(--surface);
 }
 
 .avatar {
@@ -650,7 +633,7 @@
 }
 
 .actionBtnDanger:hover {
-  color: #dc2626;
+  color: var(--danger);
 }
 
 .likeMeta {
@@ -681,9 +664,9 @@
   border: 1px solid var(--ui-border);
   border-radius: 16px;
   color: var(--ui-destructive);
-  border-color: rgba(239, 68, 68, 0.18);
+  border-color: color-mix(in srgb, var(--danger) 18%, transparent);
   background:
-    linear-gradient(180deg, rgba(254, 242, 242, 0.92) 0%, rgba(255, 255, 255, 1) 100%);
+    var(--danger-tint);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -700,7 +683,7 @@
   border-bottom: 1px solid var(--ui-border-subtle);
   border-radius: 0;
   border: none;
-  background: #ffffff;
+  background: var(--surface);
   box-shadow: none;
   display: grid;
   gap: 16px;
@@ -719,9 +702,9 @@
 .threadSkeletonChip {
   background: linear-gradient(
     90deg,
-    rgba(226, 232, 240, 0.78) 0%,
-    rgba(241, 245, 249, 0.95) 50%,
-    rgba(226, 232, 240, 0.78) 100%
+    var(--line) 0%,
+    var(--surface-sunken) 50%,
+    var(--line) 100%
   );
   background-size: 200% 100%;
   animation: discussSkeletonPulse 1.2s ease-in-out infinite;
@@ -791,37 +774,6 @@
   }
 }
 
-.empty {
-  padding: 60px 20px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  color: var(--ui-text-muted);
-  margin: 18px 24px 24px;
-  border: 1px dashed var(--border-strong);
-  border-radius: 8px;
-  background: #f8fafc;
-}
-
-.empty .emptyBee {
-  font-size: 48px;
-  line-height: 1;
-  display: block;
-}
-
-.empty p {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--ui-text);
-  margin: 0;
-}
-
-.empty span {
-  font-size: 14px;
-}
-
 .discussInput {
   min-height: 44px;
   max-height: 130px;
@@ -832,15 +784,6 @@
 
 .attachInput {
   border-radius: 8px;
-}
-
-.emptyCompact {
-  margin: 0;
-  border: none;
-  border-radius: 0;
-  background: transparent;
-  min-height: 260px;
-  justify-content: center;
 }
 
 @keyframes discussSpin {
@@ -856,7 +799,7 @@
   display: grid;
   place-items: center;
   padding: 18px;
-  background: rgba(15, 23, 42, 0.34);
+  background: var(--scrim);
 }
 
 .reportModalCard {
@@ -864,8 +807,8 @@
   max-height: min(78vh, 720px);
   overflow: hidden;
   border-radius: 20px;
-  border: 1px solid rgba(219, 228, 239, 0.94);
-  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid var(--line);
+  background: var(--surface);
   box-shadow: 0 24px 80px rgba(15, 23, 42, 0.24);
   display: flex;
   flex-direction: column;
@@ -879,8 +822,8 @@
   gap: 12px;
   border-bottom: 1px solid var(--ui-border);
   background:
-    radial-gradient(circle at 12% 0%, rgba(239, 68, 68, 0.08), transparent 54%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.96));
+    radial-gradient(circle at 12% 0%, var(--danger-tint), transparent 54%),
+    linear-gradient(180deg, var(--surface), var(--surface));
 }
 
 .reportModalTitle {
@@ -902,7 +845,7 @@
   height: 36px;
   border-radius: 999px;
   border: 1px solid var(--ui-border);
-  background: rgba(255, 255, 255, 0.86);
+  background: var(--surface);
   color: var(--ui-text-muted);
   display: inline-flex;
   align-items: center;
@@ -952,9 +895,9 @@
 }
 
 .reportReasonBtnActive {
-  background: rgba(239, 68, 68, 0.1);
-  border-color: rgba(239, 68, 68, 0.22);
-  color: #b91c1c;
+  background: var(--danger-tint);
+  border-color: color-mix(in srgb, var(--danger) 22%, transparent);
+  color: var(--danger);
 }
 
 .reportField {
@@ -974,7 +917,7 @@
   padding: 12px 14px;
   border-radius: 14px;
   border: 1px solid var(--ui-border);
-  background: #ffffff;
+  background: var(--surface);
   color: var(--ui-text);
   font: inherit;
   resize: vertical;
@@ -982,14 +925,14 @@
 }
 
 .reportField textarea:focus {
-  border-color: rgba(239, 68, 68, 0.32);
+  border-color: color-mix(in srgb, var(--danger) 32%, transparent);
   box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.08);
 }
 
 .reportModalError {
   font-size: 13px;
   font-weight: 600;
-  color: #b91c1c;
+  color: var(--danger);
 }
 
 .reportModalSuccess {
@@ -997,7 +940,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #166534;
+  color: var(--status-resolved);
   font-size: 14px;
   font-weight: 700;
 }
@@ -1005,7 +948,7 @@
 .reportModalFooter {
   padding: 14px 18px 18px;
   border-top: 1px solid var(--ui-border);
-  background: rgba(248, 250, 252, 0.92);
+  background: var(--surface);
   display: flex;
   justify-content: flex-end;
   gap: 10px;
@@ -1023,14 +966,14 @@
 
 .reportModalGhost {
   border: 1px solid var(--ui-border);
-  background: #ffffff;
+  background: var(--surface);
   color: var(--ui-text-muted);
 }
 
 .reportModalPrimary {
   border: 1px solid transparent;
-  background: #ef4444;
-  color: #ffffff;
+  background: var(--danger-fill);
+  color: var(--on-brand);
 }
 
 .reportModalPrimary:disabled,
@@ -1098,8 +1041,7 @@
   }
 
   .threadLoading,
-  .threadError,
-  .empty {
+  .threadError {
     margin-left: 14px;
     margin-right: 14px;
   }
@@ -1110,5 +1052,26 @@
 
   .composerHint {
     display: none;
+  }
+}
+
+/* Phones: the composer stays reachable at the bottom, above the tab bar (§11.3). */
+@media (max-width: 767px) {
+  .composerCard {
+    position: sticky;
+    bottom: env(safe-area-inset-bottom);
+    z-index: 2;
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+  }
+
+  :global([data-has-tabbar='true']) .composerCard {
+    bottom: calc(var(--mobile-tabbar-h) + env(safe-area-inset-bottom));
+  }
+
+  .statsRow,
+  .officialSection > .sectionTitle,
+  .officialEmpty {
+    padding-inline: var(--space-4);
   }
 }

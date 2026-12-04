@@ -1,9 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { IconAttach, IconClose, IconFlag, IconRaise, IconSend } from '@/components/ui/icons.js';
-import FeedCard from '../../components/FeedCard/FeedCard.jsx';
+import Image from 'next/image';
+import { IconAttach, IconClose, IconDiscuss, IconFlag, IconOfficial, IconRaise, IconSend } from '@/components/ui/icons.js';
+import FeedCard, { getReplySla } from '../../components/FeedCard/FeedCard.jsx';
+import ResolvedMoment from '../../components/ResolvedMoment/ResolvedMoment.jsx';
 import Avatar from '../../components/ui/Avatar.jsx';
 import Dialog, { DialogTitle } from '../../components/ui/Dialog.jsx';
+import EmptyState from '../../components/ui/EmptyState.jsx';
 import ErrorState from '../../components/ui/ErrorState.jsx';
+import SegmentedControl from '../../components/ui/SegmentedControl.jsx';
 import { useAuth } from '@core/context/AuthContext.jsx';
 import { postDiscuss, setDiscussionRaise } from '@core/services/posts.js';
 import { filterAllowedMedia, uploadMediaFiles } from '@core/services/media.js';
@@ -13,6 +17,7 @@ import { fetchUserRaisedDiscussionKeys, getDiscussionRaiseKey } from '@core/serv
 import { fetchUserReportedEntityKeys } from '@core/services/reportState.js';
 import { useDiscussions } from '@core/hooks/useDiscussions.js';
 import { formatCount, formatTime } from '@core/utils/format.js';
+import { canOptimize } from '@core/utils/image.js';
 import feedCardStyles from '../../components/FeedCard/FeedCard.module.css';
 import styles from './DiscussPage.module.css';
 
@@ -36,21 +41,6 @@ function makeAttachment(file) {
   };
 }
 
-function formatDiscussionTimestamp(value) {
-  if (!value) return '';
-  const timestamp = Date.parse(value);
-  if (!Number.isFinite(timestamp)) return '';
-
-  const diff = Date.now() - timestamp;
-  if (diff < 24 * 60 * 60 * 1000) return formatTime(value);
-
-  const date = new Date(timestamp);
-  const day = date.toLocaleDateString('en-GB', { day: '2-digit' });
-  const month = date.toLocaleDateString('en-GB', { month: 'short' });
-  const year = date.toLocaleDateString('en-GB', { year: '2-digit' });
-  return `${day} ${month} '${year}`;
-}
-
 function buildDiscussionGroups(items, sortMode = 'popular') {
   const byId = new Map(items.map((item) => [String(item.id), item]));
   const byParent = new Map();
@@ -72,7 +62,7 @@ function buildDiscussionGroups(items, sortMode = 'popular') {
         {
           ...node,
           replyTarget,
-          displayTime: formatDiscussionTimestamp(node.createdAt),
+          displayTime: formatTime(node.createdAt),
         },
         ...getReplies(node.id),
       ];
@@ -81,11 +71,10 @@ function buildDiscussionGroups(items, sortMode = 'popular') {
 
   return items
     .filter((item) => !item.parentId)
-    .filter((item) => (sortMode === 'lgu-response' ? item.isPinned || item.isAdmin : true))
     .map((item) => ({
       ...item,
       replies: getReplies(item.id),
-      displayTime: formatDiscussionTimestamp(item.createdAt),
+      displayTime: formatTime(item.createdAt),
     }))
     .sort((left, right) => {
       if (left.isPinned !== right.isPinned) return left.isPinned ? -1 : 1;
@@ -95,6 +84,11 @@ function buildDiscussionGroups(items, sortMode = 'popular') {
       }
       return Date.parse(right.createdAt ?? '') - Date.parse(left.createdAt ?? '');
     });
+}
+
+function AuthorAvatar({ author }) {
+  const isImage = author.bg?.startsWith?.('/avatars/') || author.bg?.startsWith?.('http');
+  return <Avatar size="md" name={author.fullName} src={isImage ? author.bg : undefined} bg={isImage ? undefined : author.bg} decorative />;
 }
 
 function getDiscussionEntityType(entry) {
@@ -234,7 +228,7 @@ export default function DiscussPage({ post, onBack, hideComposer = false, onRepl
   const [refresh, setRefresh] = useState(0);
   const [parentId, setParentId] = useState(null);
   const [reportEntry, setReportEntry] = useState(null);
-  const [sortMode, setSortMode] = useState('lgu-response');
+  const [sortMode, setSortMode] = useState('popular');
   const [expandedReplies, setExpandedReplies] = useState({});
   const [raisedEntryKeys, setRaisedEntryKeys] = useState(() => new Set());
   const [entryLikeOverrides, setEntryLikeOverrides] = useState({});
@@ -246,7 +240,11 @@ export default function DiscussPage({ post, onBack, hideComposer = false, onRepl
     return discussions.find(d => d.id === parentId) ?? null;
   }, [discussions, parentId]);
 
-  const discussionGroups = useMemo(() => buildDiscussionGroups(discussions, sortMode), [discussions, sortMode]);
+  const allGroups = useMemo(() => buildDiscussionGroups(discussions, sortMode), [discussions, sortMode]);
+  // Official LGU replies are pinned in their own section above the discussion (§11.3).
+  const officialGroups = allGroups.filter((group) => group.isPinned || group.isAdmin);
+  const discussionGroups = allGroups.filter((group) => !(group.isPinned || group.isAdmin));
+  const sla = getReplySla(post);
   const activeDiscussionCount = discussionGroups.length;
   const allTopLevelDiscussionCount = useMemo(
     () => discussions.filter((discussion) => !discussion.parentId).length,
@@ -380,6 +378,160 @@ export default function DiscussPage({ post, onBack, hideComposer = false, onRepl
 
   if (!post) return null;
 
+  function renderGroup(discussion) {
+    const visibleReplyCount = getVisibleReplyCount(discussion);
+    const visibleReplies = discussion.replies.slice(0, visibleReplyCount);
+    const hiddenReplyCount = Math.max(0, discussion.replies.length - visibleReplyCount);
+    const showMoreCount = Math.min(DEFAULT_VISIBLE_REPLIES, hiddenReplyCount);
+    const discussionRaised = isEntryRaised(discussion);
+    const discussionLikes = getEntryLikes(discussion);
+    const discussionReported = isEntryReported(discussion);
+
+    return (
+      <article key={discussion.id} className={styles.discussionCard}>
+        <div className={styles.discussionHeader}>
+          <AuthorAvatar author={discussion.author} />
+          <div className={styles.discussionHeaderMeta}>
+            <div className={styles.discussionAuthorRow}>
+              <span className={styles.name}>{discussion.author.fullName}</span>
+                            {discussion.isPinned || discussion.isAdmin ? <span className={styles.badgePinned}>Official</span> : null}
+            </div>
+            <div className={styles.discussionTime}>{discussion.displayTime}</div>
+          </div>
+        </div>
+
+        <div className={styles.discussionBody}>{discussion.body}</div>
+
+        {!!discussion.imageUrl && (
+          isImage(discussion.imageUrl) ? (
+            <a className={styles.mediaAttachment} href={discussion.imageUrl} target="_blank" rel="noreferrer">
+              <Image src={discussion.imageUrl} alt="" width={1200} height={900} sizes="(max-width: 768px) 100vw, 600px" unoptimized={!canOptimize(discussion.imageUrl)} />
+            </a>
+          ) : isVideo(discussion.imageUrl) ? (
+            <div className={styles.mediaAttachment}>
+              <video src={discussion.imageUrl} controls playsInline preload="metadata" />
+            </div>
+          ) : (
+            <a className={styles.attachment} href={discussion.imageUrl} target="_blank" rel="noreferrer">
+              {discussion.imageUrl}
+            </a>
+          )
+        )}
+
+        <div className={styles.discussionFooter}>
+          <span className={styles.replyCountLabel}>{discussion.replies.length} {discussion.replies.length === 1 ? 'reply' : 'replies'}</span>
+          <span className={styles.footerDivider} aria-hidden="true" />
+          <button
+            type="button"
+            className={`${styles.discussionRaiseButton} ${discussionRaised ? styles.discussionRaiseButtonActive : ''}`}
+            onClick={() => handleRaiseEntry(discussion)}
+          >
+            <IconRaise size={16} weight={discussionRaised ? 'fill' : 'regular'} />
+            <span>{formatCount(discussionLikes)}</span>
+          </button>
+          <button type="button" className={styles.actionBtn} onClick={() => setParentId(discussion.id)}>
+            Reply
+          </button>
+          {session?.user?.id !== discussion.userId ? (
+            <button
+              type="button"
+              className={`${styles.actionBtn} ${styles.actionBtnDanger}`}
+              onClick={() => setReportEntry(discussion)}
+              disabled={discussionReported}
+            >
+              {discussionReported ? 'Reported' : 'Report'}
+            </button>
+          ) : null}
+        </div>
+
+        {visibleReplies.length > 0 ? (
+          <div className={styles.replyList}>
+            {visibleReplies.map((reply) => {
+              const replyRaised = isEntryRaised(reply);
+              const replyLikes = getEntryLikes(reply);
+              const replyReported = isEntryReported(reply);
+              return (
+                <div key={reply.id} className={styles.replyCard}>
+                  <div className={styles.replyHeader}>
+                    <AuthorAvatar author={reply.author} />
+                    <div className={styles.replyMeta}>
+                      <div className={styles.replyNames}>
+                        <span className={styles.replyAuthor}>{reply.author.fullName}</span>
+                        {reply.replyTarget ? (
+                          <>
+                            <span className={styles.replyArrow} aria-hidden="true">&gt;</span>
+                            <span className={styles.replyTarget}>{reply.replyTarget}</span>
+                          </>
+                        ) : null}
+                      </div>
+                      <div className={styles.replyTime}>{reply.displayTime}</div>
+                    </div>
+                  </div>
+                  <div className={styles.replyBody}>{reply.body}</div>
+                  {!!reply.imageUrl && (
+                    isImage(reply.imageUrl) ? (
+                      <a className={styles.mediaAttachment} href={reply.imageUrl} target="_blank" rel="noreferrer">
+                        <Image src={reply.imageUrl} alt="" width={1200} height={900} sizes="(max-width: 768px) 100vw, 600px" unoptimized={!canOptimize(reply.imageUrl)} />
+                      </a>
+                    ) : isVideo(reply.imageUrl) ? (
+                      <div className={styles.mediaAttachment}>
+                        <video src={reply.imageUrl} controls playsInline preload="metadata" />
+                      </div>
+                    ) : (
+                      <a className={styles.attachment} href={reply.imageUrl} target="_blank" rel="noreferrer">
+                        {reply.imageUrl}
+                      </a>
+                    )
+                  )}
+                  <div className={styles.replyFooter}>
+                    <button
+                      type="button"
+                      className={`${styles.discussionRaiseButton} ${replyRaised ? styles.discussionRaiseButtonActive : ''}`}
+                      onClick={() => handleRaiseEntry(reply)}
+                    >
+                      <IconRaise size={16} weight={replyRaised ? 'fill' : 'regular'} />
+                      <span>{formatCount(replyLikes)}</span>
+                    </button>
+                    <button type="button" className={styles.actionBtn} onClick={() => setParentId(reply.id)}>
+                      Reply
+                    </button>
+                    {session?.user?.id !== reply.userId ? (
+                      <button
+                        type="button"
+                        className={`${styles.actionBtn} ${styles.actionBtnDanger}`}
+                        onClick={() => setReportEntry(reply)}
+                        disabled={replyReported}
+                      >
+                        {replyReported ? 'Reported' : 'Report'}
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : null}
+
+        {discussion.replies.length > 0 ? (
+          <div className={`${styles.replyToggleRow} ${visibleReplyCount > 0 ? styles.replyToggleRowIndented : ''}`}>
+            {showMoreCount > 0 ? (
+              <button type="button" className={styles.replyToggleBtn} onClick={() => handleShowMoreReplies(discussion)}>
+                {visibleReplyCount > 0
+                  ? `Show ${showMoreCount} more ${showMoreCount === 1 ? 'reply' : 'replies'}`
+                  : `Show ${showMoreCount} ${showMoreCount === 1 ? 'reply' : 'replies'}`}
+              </button>
+            ) : null}
+            {visibleReplyCount > 0 ? (
+              <button type="button" className={styles.replyToggleBtn} onClick={() => handleCollapseReplies(discussion)}>
+                Collapse replies
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+      </article>
+    );
+  }
+
   return (
     <div className={styles.container}>
       <div className={styles.cardWrap}>
@@ -391,34 +543,37 @@ export default function DiscussPage({ post, onBack, hideComposer = false, onRepl
         />
       </div>
 
-      <section className={styles.discussSection}>
+      {post.status === 'Resolved' && session?.user?.id && session.user.id === post.userId ? (
+        <ResolvedMoment postId={post.id} />
+      ) : null}
+
+      <section className={styles.officialSection} aria-labelledby="official-response-title">
+        <h2 id="official-response-title" className={styles.sectionTitle}>Official response</h2>
+        {!loading && !discussionsError && officialGroups.length === 0 ? (
+          <div className={styles.officialEmpty}>
+            <IconOfficial size={20} aria-hidden="true" />
+            <p>
+              No official response yet.
+              {sla ? <span className={sla.late ? styles.slaLate : undefined}> {sla.text}.</span> : null}
+            </p>
+          </div>
+        ) : null}
+        {!loading && officialGroups.length > 0 ? (
+          <div className={styles.thread}>{officialGroups.map(renderGroup)}</div>
+        ) : null}
+      </section>
+
+      <section className={styles.discussSection} aria-labelledby="discussion-title">
         <div className={styles.statsRow}>
-          <div className={styles.statsLeft}>
-            <strong>{activeDiscussionCount} {activeDiscussionCount === 1 ? 'discussion' : 'discussions'}</strong>
-          </div>
-          <div className={styles.statsRight}>
-            <button
-              type="button"
-              className={`${styles.filterBtn} ${sortMode === 'lgu-response' ? styles.filterBtnActive : ''}`}
-              onClick={() => setSortMode('lgu-response')}
-            >
-              LGU Response
-            </button>
-            <button
-              type="button"
-              className={`${styles.filterBtn} ${sortMode === 'popular' ? styles.filterBtnActive : ''}`}
-              onClick={() => setSortMode('popular')}
-            >
-              Popular
-            </button>
-            <button
-              type="button"
-              className={`${styles.filterBtn} ${sortMode === 'recent' ? styles.filterBtnActive : ''}`}
-              onClick={() => setSortMode('recent')}
-            >
-              Recent
-            </button>
-          </div>
+          <h2 id="discussion-title" className={styles.sectionTitle}>
+            Discussion{activeDiscussionCount > 0 ? <span className={styles.sectionCount}> {activeDiscussionCount}</span> : null}
+          </h2>
+          <SegmentedControl
+            label="Sort discussion"
+            items={[{ value: 'popular', label: 'Popular' }, { value: 'recent', label: 'Recent' }]}
+            value={sortMode}
+            onChange={setSortMode}
+          />
         </div>
 
         <div className={styles.thread}>
@@ -426,175 +581,15 @@ export default function DiscussPage({ post, onBack, hideComposer = false, onRepl
           {!loading && discussionsError && (
             <ErrorState title="Couldn't load the discussion." onRetry={() => setRefresh((prev) => prev + 1)} />
           )}
-
-          {!loading && discussionGroups.map((discussion) => {
-            const visibleReplyCount = getVisibleReplyCount(discussion);
-            const visibleReplies = discussion.replies.slice(0, visibleReplyCount);
-            const hiddenReplyCount = Math.max(0, discussion.replies.length - visibleReplyCount);
-            const showMoreCount = Math.min(DEFAULT_VISIBLE_REPLIES, hiddenReplyCount);
-            const discussionRaised = isEntryRaised(discussion);
-            const discussionLikes = getEntryLikes(discussion);
-            const discussionReported = isEntryReported(discussion);
-
-            return (
-              <article key={discussion.id} className={styles.discussionCard}>
-                <div className={styles.discussionHeader}>
-                  <div className={styles.avatar} style={(discussion.author.bg?.startsWith?.('/avatars/') || discussion.author.bg?.startsWith?.('http')) ? { backgroundImage: `url(${discussion.author.bg})` } : { background: discussion.author.bg }}>
-                    {!(discussion.author.bg?.startsWith?.('/avatars/') || discussion.author.bg?.startsWith?.('http')) ? discussion.author.initials : null}
-                  </div>
-                  <div className={styles.discussionHeaderMeta}>
-                    <div className={styles.discussionAuthorRow}>
-                      <span className={styles.name}>{discussion.author.fullName}</span>
-                      {discussion.isAdmin ? <span className={styles.badge}>Admin</span> : null}
-                      {discussion.isPinned ? <span className={styles.badgePinned}>LGU Response</span> : null}
-                    </div>
-                    <div className={styles.discussionTime}>{discussion.displayTime}</div>
-                  </div>
-                </div>
-
-                <div className={styles.discussionBody}>{discussion.body}</div>
-
-                {!!discussion.imageUrl && (
-                  isImage(discussion.imageUrl) ? (
-                    <a className={styles.mediaAttachment} href={discussion.imageUrl} target="_blank" rel="noreferrer">
-                      <img src={discussion.imageUrl} alt="" />
-                    </a>
-                  ) : isVideo(discussion.imageUrl) ? (
-                    <div className={styles.mediaAttachment}>
-                      <video src={discussion.imageUrl} controls playsInline preload="metadata" />
-                    </div>
-                  ) : (
-                    <a className={styles.attachment} href={discussion.imageUrl} target="_blank" rel="noreferrer">
-                      {discussion.imageUrl}
-                    </a>
-                  )
-                )}
-
-                <div className={styles.discussionFooter}>
-                  <span className={styles.replyCountLabel}>{discussion.replies.length} {discussion.replies.length === 1 ? 'reply' : 'replies'}</span>
-                  <span className={styles.footerDivider} aria-hidden="true" />
-                  <button
-                    type="button"
-                    className={`${styles.discussionRaiseButton} ${discussionRaised ? styles.discussionRaiseButtonActive : ''}`}
-                    onClick={() => handleRaiseEntry(discussion)}
-                  >
-                    <IconRaise size={16} weight={discussionRaised ? 'fill' : 'regular'} />
-                    <span>{formatCount(discussionLikes)}</span>
-                  </button>
-                  <button type="button" className={styles.actionBtn} onClick={() => setParentId(discussion.id)}>
-                    Reply
-                  </button>
-                  {session?.user?.id !== discussion.userId ? (
-                    <button
-                      type="button"
-                      className={`${styles.actionBtn} ${styles.actionBtnDanger}`}
-                      onClick={() => setReportEntry(discussion)}
-                      disabled={discussionReported}
-                    >
-                      {discussionReported ? 'Reported' : 'Report'}
-                    </button>
-                  ) : null}
-                </div>
-
-                {visibleReplies.length > 0 ? (
-                  <div className={styles.replyList}>
-                    {visibleReplies.map((reply) => {
-                      const replyRaised = isEntryRaised(reply);
-                      const replyLikes = getEntryLikes(reply);
-                      const replyReported = isEntryReported(reply);
-                      return (
-                        <div key={reply.id} className={styles.replyCard}>
-                          <div className={styles.replyHeader}>
-                            <div className={styles.avatar} style={(reply.author.bg?.startsWith?.('/avatars/') || reply.author.bg?.startsWith?.('http')) ? { backgroundImage: `url(${reply.author.bg})` } : { background: reply.author.bg }}>
-                              {!(reply.author.bg?.startsWith?.('/avatars/') || reply.author.bg?.startsWith?.('http')) ? reply.author.initials : null}
-                            </div>
-                            <div className={styles.replyMeta}>
-                              <div className={styles.replyNames}>
-                                <span className={styles.replyAuthor}>{reply.author.fullName}</span>
-                                {reply.replyTarget ? (
-                                  <>
-                                    <span className={styles.replyArrow} aria-hidden="true">&gt;</span>
-                                    <span className={styles.replyTarget}>{reply.replyTarget}</span>
-                                  </>
-                                ) : null}
-                              </div>
-                              <div className={styles.replyTime}>{reply.displayTime}</div>
-                            </div>
-                          </div>
-                          <div className={styles.replyBody}>{reply.body}</div>
-                          {!!reply.imageUrl && (
-                            isImage(reply.imageUrl) ? (
-                              <a className={styles.mediaAttachment} href={reply.imageUrl} target="_blank" rel="noreferrer">
-                                <img src={reply.imageUrl} alt="" />
-                              </a>
-                            ) : isVideo(reply.imageUrl) ? (
-                              <div className={styles.mediaAttachment}>
-                                <video src={reply.imageUrl} controls playsInline preload="metadata" />
-                              </div>
-                            ) : (
-                              <a className={styles.attachment} href={reply.imageUrl} target="_blank" rel="noreferrer">
-                                {reply.imageUrl}
-                              </a>
-                            )
-                          )}
-                          <div className={styles.replyFooter}>
-                            <button
-                              type="button"
-                              className={`${styles.discussionRaiseButton} ${replyRaised ? styles.discussionRaiseButtonActive : ''}`}
-                              onClick={() => handleRaiseEntry(reply)}
-                            >
-                              <IconRaise size={16} weight={replyRaised ? 'fill' : 'regular'} />
-                              <span>{formatCount(replyLikes)}</span>
-                            </button>
-                            <button type="button" className={styles.actionBtn} onClick={() => setParentId(reply.id)}>
-                              Reply
-                            </button>
-                            {session?.user?.id !== reply.userId ? (
-                              <button
-                                type="button"
-                                className={`${styles.actionBtn} ${styles.actionBtnDanger}`}
-                                onClick={() => setReportEntry(reply)}
-                                disabled={replyReported}
-                              >
-                                {replyReported ? 'Reported' : 'Report'}
-                              </button>
-                            ) : null}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : null}
-
-                {discussion.replies.length > 0 ? (
-                  <div className={`${styles.replyToggleRow} ${visibleReplyCount > 0 ? styles.replyToggleRowIndented : ''}`}>
-                    {showMoreCount > 0 ? (
-                      <button type="button" className={styles.replyToggleBtn} onClick={() => handleShowMoreReplies(discussion)}>
-                        {visibleReplyCount > 0
-                          ? `Show ${showMoreCount} more ${showMoreCount === 1 ? 'reply' : 'replies'}`
-                          : `Show ${showMoreCount} ${showMoreCount === 1 ? 'reply' : 'replies'}`}
-                      </button>
-                    ) : null}
-                    {visibleReplyCount > 0 ? (
-                      <button type="button" className={styles.replyToggleBtn} onClick={() => handleCollapseReplies(discussion)}>
-                        Collapse replies
-                      </button>
-                    ) : null}
-                  </div>
-                ) : null}
-              </article>
-            );
-          })}
+          {!loading && discussionGroups.map(renderGroup)}
         </div>
 
         {!loading && !discussionsError && discussionGroups.length === 0 && (
-          <div className={`${styles.empty} ${hideComposer ? styles.emptyCompact : ''}`}>
-            <span className={styles.emptyBee} role="img" aria-label="Bee">
-              🐝
-            </span>
-            <p>{sortMode === 'lgu-response' ? 'No LGU response yet' : 'No discussion yet'}</p>
-            <span>{sortMode === 'lgu-response' ? 'Official responses from administrators will appear here.' : 'Be the first to add useful context for this feedback.'}</span>
-          </div>
+          <EmptyState
+            icon={IconDiscuss}
+            title="No discussion yet"
+            message="Be the first to add useful context."
+          />
         )}
       </section>
 
@@ -813,7 +808,7 @@ export function DiscussionComposer({ postId, replyingTo, onSent, onCancelReply }
                 {item.type === 'video' ? (
                   <video src={item.url} muted playsInline preload="metadata" />
                 ) : (
-                  <img src={item.url} alt="" />
+                  <Image src={item.url} alt="" width={160} height={160} unoptimized />
                 )}
                 <button type="button" onClick={() => removeAttachment(item.id)} aria-label="Remove attachment">
                   <IconClose size={16} />

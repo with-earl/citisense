@@ -4,7 +4,7 @@
   padding: var(--space-1);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  background: var(--surface);
+  background: var(--surface-raised);
   color: var(--ink-1);
   box-shadow: var(--elevation-2);
   transform-origin: top left;
@@ -32,7 +32,8 @@
 }
 
 .item[data-highlighted] {
-  background: var(--surface-sunken);
+  /* A step away from the panel in either theme. */
+  background: color-mix(in srgb, var(--ink-1) 8%, var(--surface-raised));
 }
 
 .itemActive {

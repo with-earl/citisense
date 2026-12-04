@@ -17,7 +17,7 @@
 }
 
 .card {
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--ui-border);
   border-radius: var(--radius-lg);
   margin: 16px 0 0;

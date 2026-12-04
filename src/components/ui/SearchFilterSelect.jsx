@@ -24,6 +24,8 @@ export default function SearchFilterSelect({
   variant = 'default',
   autoFocus = false,
   searchable = true,
+  invalid = false,
+  describedBy,
 }) {
   const isSelectOnly = variant === 'flat' || !searchable;
   const listId = useId();
@@ -151,6 +153,8 @@ export default function SearchFilterSelect({
     'aria-haspopup': 'listbox',
     'aria-activedescendant': open && activeIndex >= 0 ? optionId(activeIndex) : undefined,
     'aria-label': label ?? placeholder,
+    'aria-invalid': invalid || undefined,
+    'aria-describedby': describedBy,
     'aria-disabled': disabled || undefined,
     onKeyDown: handleKeyDown,
   };

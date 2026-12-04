@@ -4,7 +4,7 @@ const DEFAULT_DEMO_POSTS = [
   {
     id: 'demo-1',
     content: 'The street lights along Main Street have been out for a week now. It\'s becoming a safety concern for pedestrians at night. Please address this issue urgently.',
-    service: 'Street Lighting',
+    service: 'Infrastructure',
     location: 'Main Street',
     barangay: 'Barangay 1',
     type: 'complaint',
@@ -21,12 +21,14 @@ const DEFAULT_DEMO_POSTS = [
   {
     id: 'demo-2',
     content: 'I suggest adding more trash bins in the public park near the city hall. During weekends, the area gets crowded and trash accumulates quickly.',
-    service: 'Waste Management',
+    service: 'Environment',
     location: 'City Hall Park',
     barangay: 'Barangay 3',
     type: 'suggestion',
     status: 'In Progress',
+    is_verified_post: true,
     created_at: new Date(Date.now() - 86400000 * 5).toISOString(),
+    updated_at: new Date(Date.now() - 86400000 * 4).toISOString(),
     user_id: 'demo-user-2',
     profiles: {
       username: 'mark_citizen',
@@ -38,11 +40,12 @@ const DEFAULT_DEMO_POSTS = [
   {
     id: 'demo-3',
     content: 'I want to commend the city maintenance team for the quick response to the pothole repair on Oak Avenue. The road is now smooth and safe for motorists. Great job!',
-    service: 'Road Maintenance',
+    service: 'Infrastructure',
     location: 'Oak Avenue',
     barangay: 'Barangay 2',
     type: 'compliment',
     status: 'Resolved',
+    is_verified_post: true,
     created_at: new Date(Date.now() - 86400000 * 7).toISOString(),
     user_id: 'demo-user-3',
     profiles: {
@@ -50,7 +53,28 @@ const DEFAULT_DEMO_POSTS = [
       avatar: '/avatars/avatar_3.png'
     },
     raises_count: 25,
-    shares_count: 12
+    shares_count: 12,
+    image_url: '/box.jpg'
+  },
+  {
+    // The demo citizen's own post, resolved, so the Resolved moment can be seen.
+    id: 'demo-4',
+    content: 'The water pump at the health centre has been broken since Monday. Patients have to bring their own water.',
+    service: 'Health',
+    location: 'Health Centre',
+    barangay: 'Barangay 4',
+    type: 'complaint',
+    status: 'resolved',
+    is_verified_post: true,
+    created_at: new Date(Date.now() - 86400000 * 9).toISOString(),
+    updated_at: new Date(Date.now() - 86400000 * 8).toISOString(),
+    user_id: 'demo-citizen',
+    profiles: {
+      username: 'demo_citizen',
+      avatar: '/avatars/avatar_1.png'
+    },
+    raises_count: 6,
+    shares_count: 1
   }
 ];
 
@@ -102,4 +126,44 @@ export function deleteDemoPost(postId) {
   const existing = listDemoPosts();
   const next = existing.filter((row) => row?.id !== postId);
   window.localStorage.setItem(DEMO_POSTS_KEY, JSON.stringify(next));
+}
+
+// Demo discussions (demo mode only). demo-2 has an official LGU reply; demo-1 has none yet.
+const DEMO_DISCUSSIONS = [
+  {
+    id: 'demo-d1',
+    post_id: 'demo-1',
+    user_id: 'demo-user-2',
+    parent_id: null,
+    body: 'Same on the corner near the bakery. It has been dark for days.',
+    likes_count: 4,
+    created_at: new Date(Date.now() - 86400000).toISOString(),
+    profiles: { username: 'mark_citizen', avatar: '/avatars/avatar_2.png' },
+  },
+  {
+    id: 'demo-d2',
+    post_id: 'demo-2',
+    user_id: 'demo-lgu',
+    parent_id: null,
+    body: 'Thank you. The General Services Office will place four more bins in the park by Friday.',
+    likes_count: 6,
+    is_admin: true,
+    is_pinned: true,
+    created_at: new Date(Date.now() - 86400000 * 3).toISOString(),
+    profiles: { username: 'urdaneta_gso', avatar: '/avatars/avatar_8.png' },
+  },
+  {
+    id: 'demo-d3',
+    post_id: 'demo-2',
+    user_id: 'demo-user-1',
+    parent_id: null,
+    body: 'Good idea. Recycling bins would help too.',
+    likes_count: 2,
+    created_at: new Date(Date.now() - 86400000 * 4).toISOString(),
+    profiles: { username: 'citizen_jane', avatar: '/avatars/avatar_1.png' },
+  },
+];
+
+export function listDemoDiscussions(postId) {
+  return DEMO_DISCUSSIONS.filter((row) => row.post_id === postId);
 }

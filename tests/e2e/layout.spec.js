@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { SMALL_PHONE, PHONE, TABLET, DESKTOP, asCitizen, open, expectNoHorizontalOverflow } from './helpers.js';
 
-const ROUTES = ['/feed/for-you', '/feedbox', '/lgu', '/track', '/write', '/search?q=street', '/notifications', '/profile', '/profile/settings', '/post/demo-1'];
+const ROUTES = ['/feed/for-you', '/explore', '/lgu', '/track', '/write', '/search?q=street', '/notifications', '/profile', '/profile/settings', '/post/demo-1'];
 
 for (const [label, viewport] of [['360', SMALL_PHONE], ['390', PHONE], ['834', TABLET], ['1440', DESKTOP]]) {
   test.describe(`layout at ${label}px`, () => {
@@ -28,16 +28,14 @@ for (const [label, viewport] of [['360', SMALL_PHONE], ['390', PHONE], ['834', T
       expect(clipped).toBe(0);
     });
 
-    test('Write type chips never run into the evidence column', async ({ page }) => {
+    test('Write is one column, at most 600px wide', async ({ page }) => {
       await open(page, '/write');
-      const overlap = await page.evaluate(() => {
-        const chips = [...document.querySelectorAll('button')]
-          .filter((b) => /^(Complaint|Suggestion|Compliment)$/.test(b.textContent.trim()))
-          .map((b) => b.getBoundingClientRect());
-        const heading = [...document.querySelectorAll('h2,h3,strong,p')].find((e) => /Attach evidence/.test(e.textContent)).getBoundingClientRect();
-        return chips.some((r) => r.right > heading.left && r.left < heading.right && r.top < heading.bottom + 120 && r.bottom > heading.top - 10);
-      });
-      expect(overlap).toBe(false);
+      const lefts = await page.evaluate(() => ['Type', 'What happened?', 'Where', 'Service category']
+        .map((text) => [...document.querySelectorAll('form legend, form label, form span')].find((e) => e.textContent.trim() === text))
+        .map((e) => Math.round(e.getBoundingClientRect().left)));
+      expect(new Set(lefts).size, 'every field starts at the same left edge').toBe(1);
+      const formWidth = await page.locator('form').first().evaluate((f) => f.getBoundingClientRect().width);
+      expect(formWidth).toBeLessThanOrEqual(600);
     });
   });
 }

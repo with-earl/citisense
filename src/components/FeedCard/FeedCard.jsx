@@ -100,7 +100,7 @@ function formatSpan(ms) {
 }
 
 /** "Reply due in 1 day" while a complaint waits for review; "Reply overdue by 2 days" once late. */
-function getReplySla(post) {
+export function getReplySla(post) {
   if (post?.type !== 'complaint' || post?.status !== 'Under Review') return null;
   const createdAt = Date.parse(post?.raw?.created_at ?? post?.created_at ?? '');
   if (!Number.isFinite(createdAt)) return null;
@@ -122,7 +122,16 @@ function formatBarangay(value) {
   return /^(barangay|brgy)/i.test(name) ? name : `Brgy. ${name}`;
 }
 
-function Caption({ content, onOpenDiscuss, isFullView }) {
+// Wrap each match of the search query in <mark> (design-audit §12.18).
+function highlightText(text, query) {
+  const term = String(query ?? '').trim();
+  if (!term) return text;
+  const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = new RegExp(`(${escaped})`, 'gi');
+  return text.split(pattern).map((piece, i) => (i % 2 === 1 ? <mark key={i} className={styles.highlight}>{piece}</mark> : piece));
+}
+
+function Caption({ content, onOpenDiscuss, isFullView, highlight }) {
   const [expanded, setExpanded] = useState(isFullView);
   const [isClamped, setIsClamped] = useState(false);
   const captionRef = useRef(null);
@@ -139,7 +148,7 @@ function Caption({ content, onOpenDiscuss, isFullView }) {
 
   const renderedContent = parts.map((part, i) => {
     const match = part.match(/\[(.*?)\]\((.*?)\)/);
-    if (!match) return part;
+    if (!match) return <span key={i}>{highlightText(part, highlight)}</span>;
     const [, text, url] = match;
     const isPostLink = url.includes('/post/');
 
@@ -277,6 +286,7 @@ const FeedCard = forwardRef(({
   onDeleted,
   isFullView = false,
   isDiscussMode = false,
+  highlight,
   className = '',
 }, ref) => {
   const { requireAuth, session } = useAuth() ?? {};
@@ -289,6 +299,8 @@ const FeedCard = forwardRef(({
 
   const [raised, setRaised] = useState(!!post.raisedByMe);
   const [raiseCount, setRaiseCount] = useState(post.raises ?? 0);
+  // Plays the Raise lift once after a tap, never on load (design-audit §13.1, Phase 6).
+  const [raisePulse, setRaisePulse] = useState(false);
   const [bookmarked, setBookmarked] = useState(() => isBookmarkedPost(post.id));
   const [reaction, setReaction] = useState(post.myReaction || null);
   const [reactCount, setReactCount] = useState(post.reacts ?? 0);
@@ -361,6 +373,7 @@ const FeedCard = forwardRef(({
       const before = raiseCount;
       setRaised(next);
       setRaiseCount(next ? before + 1 : Math.max(0, before - 1));
+      if (next) setRaisePulse(true);
 
       const result = next
         ? await raisePost(post.id, currentUserId)
@@ -615,7 +628,7 @@ const FeedCard = forwardRef(({
         ) : null}
       </div>
 
-      <Caption content={post.content} onOpenDiscuss={() => openDiscuss?.(post)} isFullView={isFullView} />
+      <Caption content={post.content} onOpenDiscuss={() => openDiscuss?.(post)} isFullView={isFullView} highlight={highlight} />
 
       {isFullView && (post.feedbackNo || moodSummary) ? (
         <p className={styles.fullMeta}>
@@ -639,6 +652,8 @@ const FeedCard = forwardRef(({
           className={`${styles.action} ${styles.raise}`}
           onClick={toggleRaise}
           aria-pressed={raised}
+          data-pulse={raisePulse || undefined}
+          onAnimationEnd={() => setRaisePulse(false)}
         >
           <IconRaise size={20} weight={raised ? 'fill' : 'regular'} aria-hidden="true" />
           <span className={styles.label}>{raised ? 'Raised' : 'Raise'}</span>

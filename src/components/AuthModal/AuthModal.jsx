@@ -3,7 +3,8 @@ import { IconBack, IconClose, IconEmail, IconHidePassword, IconPassword, IconSho
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@core/context/AuthContext.jsx';
 import { consumeAuthModalFlash, resetPassword, sendSignupOtp } from '@core/services/auth.js';
-import Dialog, { DialogTitle } from '../ui/Dialog.jsx';
+import Dialog from '../ui/Dialog.jsx';
+import { POLICY_UPDATED, PrivacyPolicyText, UserAgreementText } from '../LegalText/LegalText.jsx';
 import styles from './AuthModal.module.css';
 
 const OTP_DURATION_SECONDS = 5 * 60;
@@ -24,7 +25,7 @@ function ModalHeader({ onClose }) {
     <div className={styles.header}>
       <div className={styles.brandLockup}>
         <div className={styles.brandMark}>citisense</div>
-        <div className={styles.brandSub}>Citizen Feedback Platform</div>
+        <div className={styles.brandSub}>Citizen feedback platform</div>
       </div>
       <button className={styles.closeBtn} onClick={onClose} aria-label="Close">
         <IconClose size={20} />
@@ -33,28 +34,32 @@ function ModalHeader({ onClose }) {
   );
 }
 
-function SplitModal({ children, className = '', onClose, label }) {
+// One auth flow, two presentations (design-audit §11.3): a 440 px dialog when an
+// action needs an account (full screen on phones), or the /auth page itself.
+function Frame({ page, children, className = '', onClose, label }) {
+  if (page) {
+    return (
+      <main className={styles.page}>
+        <div className={`${styles.pageCard} ${className}`.trim()}>
+          <h1 className="visually-hidden">{label}</h1>
+          {children}
+        </div>
+      </main>
+    );
+  }
   return (
     <Dialog
       onClose={onClose}
       overlayClassName={styles.overlay}
-      className={`${styles.modal} ${styles.splitModal} ${className}`.trim()}
+      className={`${styles.modal} ${className}`.trim()}
       label={label}
     >
-      <aside className={styles.meshPanel} aria-hidden="true">
-        <p className={styles.meshText}>
-          <span className={styles.meshLine}>Speak up.</span>
-          <span className={`${styles.meshLine} ${styles.meshLineNowrap}`}>Shape your city.</span>
-        </p>
-      </aside>
-      <section className={styles.modalContentPane}>
-        {children}
-      </section>
+      {children}
     </Dialog>
   );
 }
 
-export default function AuthModal() {
+export default function AuthModal({ presentation = 'dialog', initialTab }) {
   const router = useRouter();
   const {
     modalOpen,
@@ -63,10 +68,14 @@ export default function AuthModal() {
     handleSignIn,
     handleVerifySignupOtp,
     handleGoogleSignIn,
-    closeModal,
+    closeModal: closeDialog,
     continueAsGuest,
     openModal,
+    isAuthenticated,
   } = useAuth();
+  const isPage = presentation === 'page';
+  const active = isPage || modalOpen;
+  const closeModal = isPage ? () => router.push('/') : closeDialog;
 
   const [tab, setTab] = useState('login');
   const [view, setView] = useState('main');
@@ -87,8 +96,12 @@ export default function AuthModal() {
   const isCreate = tab === 'create';
 
   useEffect(() => {
-    if (modalOpen) {
-      setTab(modalTab ?? 'login');
+    if (isPage && isAuthenticated) router.replace('/feed');
+  }, [isAuthenticated, isPage, router]);
+
+  useEffect(() => {
+    if (active) {
+      setTab((isPage ? initialTab : modalTab) ?? 'login');
       setView('main');
       setEmail('');
       setPassword('');
@@ -101,15 +114,15 @@ export default function AuthModal() {
       setBusy(false);
       setGoogleBusy(false);
     }
-  }, [modalMessage, modalOpen, modalTab]);
+  }, [active, initialTab, isPage, modalMessage, modalTab]);
 
   useEffect(() => {
-    if (modalOpen) return;
+    if (active) return;
 
     const flash = consumeAuthModalFlash();
     if (!flash?.message) return;
     openModal(flash.tab ?? 'login', flash.message);
-  }, [modalOpen, openModal]);
+  }, [active, openModal]);
 
 
   useEffect(() => {
@@ -123,7 +136,7 @@ export default function AuthModal() {
   }, [otpSecondsLeft, view]);
 
   useEffect(() => {
-    if (!modalOpen) return;
+    if (!active) return;
 
     if (view === 'otp') {
       otpRefs.current[0]?.focus();
@@ -141,9 +154,9 @@ export default function AuthModal() {
     }
 
     emailRef.current?.focus();
-  }, [modalOpen, tab, view]);
+  }, [active, tab, view]);
 
-  if (!modalOpen) return null;
+  if (!active) return null;
 
   async function submit(e) {
     e.preventDefault();
@@ -306,7 +319,7 @@ export default function AuthModal() {
   if (legalView) {
     const isTerms = legalView === 'terms';
     return (
-      <Dialog onClose={closeModal} overlayClassName={styles.overlay} className={`${styles.modal} ${styles.legalModal}`}>
+      <Frame page={isPage} onClose={closeModal} className={styles.legalModal} label={isTerms ? 'User agreement' : 'Privacy policy'}>
           <ModalHeader onClose={closeModal} />
 
           <button className={styles.backBtn} onClick={() => setLegalView(null)}>
@@ -315,61 +328,18 @@ export default function AuthModal() {
           </button>
 
           <div className={styles.legalDoc}>
-            <p className={styles.legalKicker}>CitiSense policy</p>
-            <DialogTitle asChild><h2>{isTerms ? 'User Agreement' : 'Privacy Policy'}</h2></DialogTitle>
-            <p className={styles.legalUpdated}>Last updated: May 1, 2026. This notice explains the expected rules for using CitiSense and how account and civic feedback data are handled in the platform.</p>
+            <h2>{isTerms ? 'User agreement' : 'Privacy policy'}</h2>
+            <p className={styles.legalUpdated}>{POLICY_UPDATED}</p>
 
-            {isTerms ? (
-              <>
-                <h3>Purpose of CitiSense</h3>
-                <p>CitiSense is a citizen feedback platform for reporting public service concerns, infrastructure issues, sanitation matters, safety observations, transportation problems, and other community concerns that may need review by authorized personnel.</p>
-                <h3>Account responsibility</h3>
-                <p>You are responsible for the activity made through your account. Use accurate registration details, keep your login credentials private, and notify the platform administrator if you believe your account has been accessed without permission.</p>
-                <h3>Acceptable use</h3>
-                <p>Submit feedback in good faith and keep discussions factual, respectful, and relevant to civic service delivery. Do not use CitiSense to harass others, impersonate another person, upload malicious content, advertise unrelated services, or disrupt the platform.</p>
-                <h3>Feedback accuracy</h3>
-                <p>You should provide information that is true to the best of your knowledge. Reports may include descriptions, categories, images, locations, and discussion replies. False, misleading, duplicate, or abusive reports may be limited, reclassified, hidden, or removed.</p>
-                <h3>Privacy and safety</h3>
-                <p>Do not post sensitive personal information such as government ID numbers, private addresses, phone numbers, medical details, financial details, passwords, or information about minors unless it is necessary and appropriate for the concern being reported.</p>
-                <h3>Moderation and administrative action</h3>
-                <p>Authorized administrators may review submissions, update statuses, assign categories, moderate discussions, restrict abusive accounts, and remove content that violates this agreement or creates safety, privacy, legal, or operational risks.</p>
-                <h3>Platform information</h3>
-                <p>Status labels, analytics, counts, and summaries are provided to help citizens and administrators monitor feedback activity. They are not a substitute for official notices, emergency channels, or legally certified government records.</p>
-                <h3>Emergency use</h3>
-                <p>CitiSense is not an emergency response system. If there is immediate danger, a crime in progress, a medical emergency, fire, disaster, or another urgent threat, contact the appropriate emergency hotline or local authority directly.</p>
-                <h3>Changes to this agreement</h3>
-                <p>The platform may update this agreement when features, policies, or legal requirements change. Continued use of CitiSense after updates means you accept the revised terms.</p>
-              </>
-            ) : (
-              <>
-                <h3>Information we collect</h3>
-                <p>CitiSense may collect account details such as email address, username, display name, avatar or profile image, authentication provider, and account setup status. It may also collect feedback posts, categories, descriptions, images, location details you provide, discussion replies, reactions, bookmarks, reports, and related timestamps.</p>
-                <h3>How we use information</h3>
-                <p>Information is used to create and secure accounts, receive and organize civic feedback, show relevant public discussions, support moderation, route concerns by category, provide status updates, generate platform analytics, and help administrators understand recurring community issues.</p>
-                <h3>Public visibility</h3>
-                <p>Feedback posts, discussion content, usernames, avatars, public profile details, reaction counts, and status information may be visible to other users. Avoid including private or sensitive personal data in posts, comments, images, or location descriptions.</p>
-                <h3>Administrative access</h3>
-                <p>Authorized administrators may access feedback details, account identifiers, reports, moderation records, and platform activity needed to operate CitiSense, respond to concerns, investigate abuse, and maintain the integrity of the civic feedback space.</p>
-                <h3>Service providers and storage</h3>
-                <p>CitiSense uses Supabase for authentication, database, storage, and access control services. Data may be processed through the infrastructure used by the platform to provide login, file upload, database, security, and application functions.</p>
-                <h3>Security measures</h3>
-                <p>The platform uses authentication controls, database policies, role-based access, and administrative permissions to reduce unauthorized access. No online service can guarantee absolute security, so users should also protect their credentials and avoid posting sensitive information.</p>
-                <h3>Data retention</h3>
-                <p>Account and feedback data may be retained while your account exists, while a report remains relevant to public service review, or as needed for moderation, audit, security, backup, or legal purposes. Deleted content may persist temporarily in backups or logs.</p>
-                <h3>Your choices</h3>
-                <p>You may update available profile settings, choose what information to include in feedback, and request help with account or privacy concerns through the platform administrator. Some information may need to be retained if required for security, abuse prevention, or public service documentation.</p>
-                <h3>Policy updates</h3>
-                <p>This policy may be updated when CitiSense changes features, data practices, service providers, or legal requirements. The updated version will apply once posted in the platform.</p>
-              </>
-            )}
+            {isTerms ? <UserAgreementText /> : <PrivacyPolicyText />}
           </div>
-      </Dialog>
+      </Frame>
     );
   }
 
   if (view === 'forgot' || view === 'forgotSent') {
     return (
-        <SplitModal onClose={closeModal} label="Reset password">
+        <Frame page={isPage} onClose={closeModal} label="Reset password">
           <ModalHeader onClose={closeModal} />
 
           <div className={styles.backRow}>
@@ -415,13 +385,13 @@ export default function AuthModal() {
               </form>
             </>
           )}
-        </SplitModal>
+        </Frame>
     );
   }
 
   if (view === 'otp') {
     return (
-        <SplitModal onClose={closeModal} label="Verify your email">
+        <Frame page={isPage} onClose={closeModal} label="Verify your email">
           <ModalHeader onClose={closeModal} />
 
           <div className={styles.backRow}>
@@ -478,19 +448,19 @@ export default function AuthModal() {
           <button className={styles.resendCodeBtn} type="button" onClick={resendOtp} disabled={busy}>
             {otpSecondsLeft <= 0 ? 'Send new code' : 'Resend code'}
           </button>
-        </SplitModal>
+        </Frame>
     );
   }
 
   return (
-      <SplitModal onClose={closeModal} label="Log in or sign up">
+      <Frame page={isPage} onClose={closeModal} label="Log in or sign up">
         <ModalHeader onClose={closeModal} />
 
 
 
         <div className={styles.tabs}>
           <button type="button" className={`${styles.tabBtn} ${tab === 'login' ? styles.active : ''}`} onClick={() => switchTab('login')}>
-            Login
+            Log in
           </button>
           <button type="button" className={`${styles.tabBtn} ${tab === 'create' ? styles.active : ''}`} onClick={() => switchTab('create')}>
             Sign up
@@ -505,7 +475,7 @@ export default function AuthModal() {
               <input
                 className={styles.field}
                 type={tab === 'login' || isCreate ? 'text' : 'email'}
-                placeholder={tab === 'login' ? 'Enter email or username' : 'citisense@email.com'}
+                placeholder={tab === 'login' ? 'Email or username' : 'you@example.com'}
                 value={email}
                 onChange={e => setEmail(e.target.value)}
                 ref={emailRef}
@@ -537,7 +507,7 @@ export default function AuthModal() {
                 <span className={styles.label}>Password</span>
                 {tab === 'login' && (
                   <button type="button" className={styles.forgotLink} onClick={() => { setView('forgot'); setError(''); }}>
-                    Forgot?
+                    Forgot password?
                   </button>
                 )}
               </span>
@@ -566,7 +536,7 @@ export default function AuthModal() {
             type="submit" 
             disabled={busy || (isCreate && !acceptedTerms)}
           >
-            {busy ? 'Please wait...' : isCreate ? 'Continue' : 'Login'}
+            {busy ? 'Please wait…' : isCreate ? 'Continue' : 'Log in'}
           </button>
         </form>
 
@@ -585,6 +555,6 @@ export default function AuthModal() {
         <button className={styles.guestBtn} onClick={continueAsGuest}>
           Continue without an account
         </button>
-      </SplitModal>
+      </Frame>
   );
 }

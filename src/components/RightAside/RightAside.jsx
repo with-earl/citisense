@@ -1,8 +1,6 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 import FeedAside from './FeedAside.jsx';
-import FeedboxAside from './FeedboxAside.jsx';
-import SearchAside from './SearchAside.jsx';
 import TrackAside from './TrackAside.jsx';
 import DiscussAside from './DiscussAside.jsx';
 import SetupAside from './SetupAside.jsx';
@@ -19,12 +17,6 @@ export default function RightAside(props) {
   switch (page) {
     case 'feed':
       content = <FeedAside {...props} />;
-      break;
-    case 'search':
-      content = <SearchAside {...props} />;
-      break;
-    case 'feedbox':
-      content = <FeedboxAside {...props} />;
       break;
     case 'track':
       content = <TrackAside {...props} />;

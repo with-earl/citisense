@@ -1,6 +1,8 @@
 import { useMemo, useState, useEffect, useRef } from 'react';
+import Image from 'next/image';
 import { IconBack, IconDelete, IconDisclosure, IconPlay } from '@/components/ui/icons.js';
 import { normalizeMediaItems } from '@core/utils/mediaGrid.js';
+import { canOptimize } from '@core/utils/image.js';
 import MediaLightbox from './MediaLightbox.jsx';
 import styles from './MediaGrid.module.css';
 
@@ -62,11 +64,10 @@ export default function MediaCarousel({
       aria-label={total === 1 ? 'Attached media' : `Attached media, ${activeIndex + 1} of ${total}`}
     >
       <div className={styles.carouselContent}>
-        <div 
-          className={styles.blurBg} 
-          style={{ backgroundImage: `url(${activeItem.src})` }} 
-          aria-hidden="true" 
-        />
+        {/* A 64 px copy is enough under a 120 px blur; the full photo loads once, below. */}
+        {activeItem.type !== 'video' ? (
+          <Image className={styles.blurBg} src={activeItem.src} alt="" fill sizes="64px" unoptimized={!canOptimize(activeItem.src)} aria-hidden="true" />
+        ) : null}
         
         <div className={styles.carouselMediaButton}>
           {activeItem.type === 'video' ? (
@@ -95,10 +96,14 @@ export default function MediaCarousel({
             </div>
           ) : (
             <button type="button" className={styles.imageWrapper} onClick={handleFullscreen} aria-label="View photo full screen">
-              <img 
+              <Image
                 ref={imageRef}
-                className={[styles.media, styles.clickable].join(' ')} 
+                className={[styles.media, styles.clickable].join(' ')}
                 src={activeItem.src}
+                width={1600}
+                height={1200}
+                sizes="(max-width: 768px) 100vw, 680px"
+                unoptimized={!canOptimize(activeItem.src)}
                 alt={total > 1 ? `${alt} (${activeIndex + 1} of ${total})` : alt}
                 onLoad={(event) => {
                   const { naturalWidth: w, naturalHeight: h } = event.currentTarget;

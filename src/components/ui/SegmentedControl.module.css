@@ -1,0 +1,52 @@
+/* SegmentedControl (design-audit §11.1). Nested corners: 10 px track, 4 px padding, 6 px segments. */
+.list {
+  display: flex;
+  gap: var(--space-1);
+  max-width: 100%;
+  padding: var(--space-1);
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+  scrollbar-width: none;
+}
+
+.item {
+  display: inline-flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-3);
+  font: var(--text-label);
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.item:hover {
+  color: var(--ink-1);
+}
+
+.item[data-state='active'] {
+  background: var(--surface);
+  color: var(--brand);
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+
+.count {
+  color: var(--ink-3);
+  font: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (pointer: coarse) {
+  .item {
+    min-height: 44px;
+  }
+}

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { IconAttach, IconCategory, IconComplaint, IconCompliment, IconEdit, IconError, IconGallery, IconInfo, IconLocation, IconSuccess, IconSuggestion } from '@/components/ui/icons.js';
-import PageSectionHeader from '../ui/PageSectionHeader.jsx';
+import { IconAttach, IconCategory, IconComplaint, IconCompliment, IconError, IconGallery, IconInfo, IconLocation, IconSuccess, IconSuggestion } from '@/components/ui/icons.js';
+import Button from '../ui/Button.jsx';
 import { useAuth } from '@core/context/AuthContext.jsx';
 import { routes } from '@core/lib/navigation/routes.js';
 import { SERVICE_CATEGORY_OPTIONS, URDANETA_BARANGAYS } from '../../constants/index.js';
@@ -9,11 +9,10 @@ import { clearFeedbackDraft, loadFeedbackDraft, saveFeedbackDraft } from '@core/
 import { deleteDraftMediaItems, loadDraftMediaItems, saveDraftMediaItems } from '@core/services/draftMediaStore.js';
 import { createFeedbackPost } from '@core/services/posts.js';
 import { filterAllowedMedia, uploadMediaFiles } from '@core/services/media.js';
-import { dedupeMediaItems, getMediaGridModel, inferMediaType } from '@core/utils/mediaGrid.js';
+import { dedupeMediaItems, getMediaGridModel } from '@core/utils/mediaGrid.js';
 import SearchFilterSelect from '../ui/SearchFilterSelect.jsx';
 import MediaCarousel from '../MediaGrid/MediaCarousel.jsx';
 import { queueToastAfterNavigation } from '../Toast/Toast.jsx';
-import { showToast } from '../Toast/Toast.jsx';
 import Dialog, { DialogTitle } from '../ui/Dialog.jsx';
 import { supabase } from '@core/lib/supabase.js';
 import { normalizeIncidentLocationLabel } from '@core/utils/location.js';
@@ -25,9 +24,9 @@ import styles from '../../views/WriteFeedbackPage/WriteFeedbackPage.module.css';
 const INCIDENT_LOCATION_OPTIONS = URDANETA_BARANGAYS.map((b) => ({ value: b, label: b }));
 
 const TYPES = [
-  { value: 'complaint', label: 'Report an issue', helper: 'A problem that needs review or action.', Icon: IconComplaint },
-  { value: 'suggestion', label: 'Suggest improvement', helper: 'A practical idea for better service.', Icon: IconSuggestion },
-  { value: 'compliment', label: 'Recognize good service', helper: 'Positive feedback worth noting.', Icon: IconCompliment },
+  { value: 'complaint', label: 'Complaint', Icon: IconComplaint },
+  { value: 'suggestion', label: 'Suggestion', Icon: IconSuggestion },
+  { value: 'compliment', label: 'Compliment', Icon: IconCompliment },
 ];
 
 const MAX_MEDIA_ITEMS = 10;
@@ -39,13 +38,18 @@ const INITIAL_FORM = {
   content: '',
 };
 
-function getQualityChecks(form) {
-  return [
-    { label: 'Clear issue or suggestion', done: form.content.trim().length >= 35 },
-    { label: 'Public service selected', done: !!form.service && SERVICE_CATEGORY_OPTIONS.some(opt => opt.value === form.service) },
-    { label: 'Incident location included', done: !!form.barangay && URDANETA_BARANGAYS.includes(form.barangay) },
-    { label: 'Actionable context added', done: form.content.trim().split(/\s+/).length >= 12 },
-  ];
+// Field order on the page; the first invalid one gets focus on submit.
+const FIELD_ORDER = ['type', 'content', 'barangay', 'service'];
+
+/** What is missing and how to fix it (design-audit §12.6). Empty object when the form is ready. */
+export function validateWriteForm({ selectedTypes, form, markedLocation }) {
+  const errors = {};
+  if (selectedTypes.length === 0) errors.type = 'Choose at least one type.';
+  if (!form.content.trim()) errors.content = 'Describe what happened, so staff know what to look at.';
+  if (!URDANETA_BARANGAYS.includes(form.barangay)) errors.barangay = 'Choose where this happened, so the right office gets it.';
+  else if (!markedLocation) errors.barangay = 'Pin the spot on the map, so staff can find it.';
+  if (!SERVICE_CATEGORY_OPTIONS.some((opt) => opt.value === form.service)) errors.service = 'Choose the service this is about.';
+  return errors;
 }
 
 function createLocalMediaItems(files = []) {
@@ -67,36 +71,13 @@ function createDraftId() {
   return `draft-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-function normalizeText(value) {
-  return String(value ?? '').toLowerCase().replace(/[^a-z0-9/ ]+/g, ' ').replace(/\s+/g, ' ').trim();
-}
-
-function getMonthYear(value = new Date()) {
-  const date = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  return `${String(date.getMonth() + 1).padStart(2, '0')}/${date.getFullYear()}`;
-}
-
-function getFeedbackSubject(form) {
-  const content = normalizeText(form.content);
-  const stopWords = new Set(['the', 'and', 'for', 'with', 'that', 'this', 'there', 'here', 'near', 'about', 'issue', 'problem']);
-  const keywords = content
-    .split(' ')
-    .filter((word) => word.length > 3 && !stopWords.has(word))
-    .slice(0, 4)
-    .join(' ');
-
-  return keywords || form.service || 'civic concern';
-}
-
-function CheckRow({ label, done, statusLabel }) {
+function FieldError({ id, children }) {
+  if (!children) return null;
   return (
-    <div className={`${styles.inlineCheckRow} ${done ? styles.inlineCheckDone : ''}`}>
-      <span className={done ? styles.inlineCheckIconDone : styles.inlineCheckIconLoading}>
-        {done ? <IconSuccess size={20} /> : ''}
-      </span>
-      <strong>{label}</strong>
-    </div>
+    <p id={id} className={styles.fieldError}>
+      <IconError size={16} aria-hidden="true" />
+      <span>{children}</span>
+    </p>
   );
 }
 
@@ -131,22 +112,21 @@ export default function FeedbackComposerPage({ setPage }) {
   const [confirmModal, setConfirmModal] = useState(null);
   const [mounted, setMounted] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState(null);
-  const [error, setError] = useState('');
+  const [submitError, setSubmitError] = useState('');
+  const [errors, setErrors] = useState({});
   const [mediaItems, setMediaItems] = useState([]);
 
   const [selectedTypes, setSelectedTypes] = useState([]);
-  const [validationNotice, setValidationNotice] = useState('');
-  const [isPosted, setIsPosted] = useState(false);
   const [mediaDragActive, setMediaDragActive] = useState(false);
 
   const [shouldFocusLocation, setShouldFocusLocation] = useState(false);
   const [markedLocation, setMarkedLocation] = useState(null);
   const [isMarkLocationModalOpen, setIsMarkLocationModalOpen] = useState(false);
-  const validationTimer = useRef(null);
   const mediaRef = useRef(mediaItems);
   const fileInputRef = useRef(null);
+  const formRef = useRef(null);
   const searchParams = useSearchParams();
+  const isEdit = !!searchParams.get('edit');
 
   const shortcutProcessed = useRef(false);
 
@@ -307,92 +287,43 @@ export default function FeedbackComposerPage({ setPage }) {
   }, [searchParams]);
 
 
-  const checks = useMemo(() => getQualityChecks(form), [form]);
-  const score = checks.filter((check) => check.done).length;
-  const canSubmit = form.content.trim().length > 0 && !busy;
-  const canAdvance = form.content.trim().length > 0 && !busy;
-  const selectedType = TYPES.find((type) => type.value === form.type) ?? TYPES[0];
-  const primarySelectedType = selectedTypes.includes('complaint')
-    ? 'complaint'
-    : selectedTypes.includes('suggestion')
-      ? 'suggestion'
-      : selectedTypes.includes('compliment')
-        ? 'compliment'
-        : '';
   const mediaModel = useMemo(() => getMediaGridModel(mediaItems, MAX_MEDIA_ITEMS), [mediaItems]);
-  const displayName = session?.user?.user_metadata?.username || 'citizen';
+
+  // Once an error shows, re-check as the user fixes it so it clears straight away (§12.6).
+  useEffect(() => {
+    setErrors((current) => {
+      if (Object.keys(current).length === 0) return current;
+      const next = validateWriteForm({ selectedTypes, form, markedLocation });
+      return Object.fromEntries(Object.keys(current).filter((key) => next[key]).map((key) => [key, next[key]]));
+    });
+  }, [selectedTypes, form, markedLocation]);
 
   function toggleType(typeValue) {
     setSelectedTypes((current) => {
-      const exists = current.includes(typeValue);
-      if (exists && current.length === 1) {
-        showValidationNotice('At least one feedback type must be selected.');
-        return current;
-      }
-      const next = exists
+      const next = current.includes(typeValue)
         ? current.filter((item) => item !== typeValue)
         : [...current, typeValue];
-      const primary = next.includes('complaint')
-        ? 'complaint'
-        : next.includes('suggestion')
-          ? 'suggestion'
-          : next.includes('compliment')
-            ? 'compliment'
-            : '';
+      // The first selected type in TYPES order is the one shown on the card.
+      const primary = TYPES.find((type) => next.includes(type.value))?.value;
       if (primary) updateField('type', primary);
       return next;
     });
   }
 
-  function showValidationNotice(message, duration = 1500) {
-    setValidationNotice(message);
-    window.clearTimeout(validationTimer.current);
-    if (duration !== null) {
-      validationTimer.current = window.setTimeout(() => {
-        setValidationNotice('');
-      }, duration);
-    }
-  }
-
-  function getNextValidationMessage() {
-    if (selectedTypes.length === 0) return 'Please select at least one feedback type.';
-    if (!form.content.trim()) return 'Please describe what exactly happened.';
-
-    if (!form.service) return 'Please select a service category.';
-    const isServiceValid = SERVICE_CATEGORY_OPTIONS.some((opt) => opt.value === form.service);
-    if (!isServiceValid) return 'Please select a valid service category from the list.';
-
-    if (!form.barangay) return 'Please select an incident location.';
-    const isBarangayValid = URDANETA_BARANGAYS.includes(form.barangay);
-    if (!isBarangayValid) return 'Please select a valid incident location from the list.';
-
-    if (!markedLocation) return 'Please mark the incident location on the map.';
-
-    return '';
-  }
-
   async function handleNext() {
-    const message = getNextValidationMessage();
-    if (message) {
-      showValidationNotice(message);
-      return;
-    }
-
-    const isEdit = !!searchParams.get('edit');
     setBusy(true);
-    showValidationNotice(isEdit ? 'Saving changes...' : 'Posting...', null);
+    setSubmitError('');
 
     try {
       await submit();
-    } catch (err) {
+    } catch {
       setBusy(false);
-      showValidationNotice('Submission failed. Please try again.');
+      setSubmitError("Couldn't send your post. Check your connection and try again.");
     }
   }
 
   function updateField(field, value) {
-    setStatus(null);
-    setError('');
+    setSubmitError('');
     setForm((prev) => ({ ...prev, [field]: value }));
   }
 
@@ -423,9 +354,10 @@ export default function FeedbackComposerPage({ setPage }) {
         mediaItems: persistedMediaItems,
       });
     } catch {
-      clearFeedbackDraft(nextDraft.id);
+      clearFeedbackDraft(draftId);
       setIsSavingDraft(false);
-      showValidationNotice('Draft save failed. Please try again.');
+      setIsDraftModalOpen(false);
+      setSubmitError("Couldn't save the draft. Try again.");
       return;
     }
 
@@ -449,8 +381,8 @@ export default function FeedbackComposerPage({ setPage }) {
     setDraftName('');
     setCurrentDraftId(null);
     setSelectedTypes([]);
-    setStatus(null);
-    setError('');
+    setSubmitError('');
+    setErrors({});
     setMediaItems((current) => {
       current.forEach((item) => {
         if (item.isLocal) URL.revokeObjectURL(item.src);
@@ -513,20 +445,7 @@ export default function FeedbackComposerPage({ setPage }) {
     setPage?.('feed');
   }
 
-  function openPostConfirmModal() {
-    setConfirmModal('post');
-  }
-
-  function confirmPost() {
-    setConfirmModal(null);
-    requireAuth(handleNext, 'Sign in to submit your report.');
-  }
-
   async function submit() {
-    setBusy(true);
-    setError('');
-    setStatus(null);
-
     let uploadedUrls = [];
     const localFiles = mediaItems.filter((item) => item.isLocal && item.file).map((item) => item.file);
     if (localFiles.length > 0) {
@@ -537,7 +456,7 @@ export default function FeedbackComposerPage({ setPage }) {
 
       if (uploadResult.error) {
         setBusy(false);
-        setError(uploadResult.error.message ?? 'Unable to upload media items.');
+        setSubmitError(uploadResult.error.message ?? "Couldn't upload your photos or videos. Try again.");
         return;
       }
       uploadedUrls = uploadResult.data ?? [];
@@ -563,7 +482,7 @@ export default function FeedbackComposerPage({ setPage }) {
       } else {
         if (!supabase) {
           setBusy(false);
-          showValidationNotice('Supabase is not configured.');
+          setSubmitError('Posting is not available right now.');
           return;
         }
 
@@ -581,7 +500,7 @@ export default function FeedbackComposerPage({ setPage }) {
 
         if (error) {
           setBusy(false);
-          showValidationNotice(error.message ?? 'Update failed.');
+          setSubmitError(error.message ?? "Couldn't save your changes. Try again.");
           return;
         }
 
@@ -604,15 +523,12 @@ export default function FeedbackComposerPage({ setPage }) {
           .catch(() => {});
       }
 
-      queueToastAfterNavigation('Feedback updated!', { type: 'success', duration: 2600 });
+      queueToastAfterNavigation('Changes saved', { type: 'success', duration: 2600 });
       window.dispatchEvent(new CustomEvent('citicontrol:trigger-loader'));
+      setPage?.('back');
       window.setTimeout(() => {
-        setPage?.('back');
-        window.setTimeout(() => {
-          window.dispatchEvent(new CustomEvent('citisense:flush-pending-toasts'));
-        }, 220);
-      }, 700);
-
+        window.dispatchEvent(new CustomEvent('citisense:flush-pending-toasts'));
+      }, 220);
       return;
     }
 
@@ -637,7 +553,7 @@ export default function FeedbackComposerPage({ setPage }) {
 
     if (result.error) {
       setBusy(false);
-      showValidationNotice(result.error.message ?? 'Submission failed.');
+      setSubmitError(result.error.message ?? "Couldn't send your post. Try again.");
       return;
     }
 
@@ -646,251 +562,185 @@ export default function FeedbackComposerPage({ setPage }) {
       deleteDraftMediaItems(currentDraftId).catch(() => {});
     }
 
-    queueToastAfterNavigation('Feedback posted!', { type: 'success', duration: 2600 });
+    queueToastAfterNavigation('Posted', { type: 'success', duration: 2600 });
     window.dispatchEvent(new CustomEvent('citicontrol:trigger-loader'));
+    setPage?.('feed');
     window.setTimeout(() => {
-      setPage?.('feed');
-      window.setTimeout(() => {
-        window.dispatchEvent(new CustomEvent('citisense:flush-pending-toasts'));
-      }, 220);
-    }, 700);
+      window.dispatchEvent(new CustomEvent('citisense:flush-pending-toasts'));
+    }, 220);
   }
 
   function handleSubmit(e) {
     e.preventDefault();
+    if (busy) return;
 
-    const message = getNextValidationMessage();
-    if (message) {
-      showValidationNotice(message);
+    const nextErrors = validateWriteForm({ selectedTypes, form, markedLocation });
+    setErrors(nextErrors);
+    const firstInvalid = FIELD_ORDER.find((field) => nextErrors[field]);
+    if (firstInvalid) {
+      const field = formRef.current?.querySelector(`[data-field="${firstInvalid}"]`);
+      (field?.querySelector('input, textarea') ?? field?.querySelector('button'))?.focus();
       return;
     }
 
-    if (busy) return;
-    openPostConfirmModal();
+    requireAuth(handleNext, 'Sign in to post.');
   }
+
+  const errorId = (field) => (errors[field] ? `write-${field}-error` : undefined);
 
   return (
     <div className={styles.page}>
-      <div className={styles.introOuter}>
-        <div className={styles.introInner}>
-          <PageSectionHeader
-            className={styles.tightHeader}
-            icon={IconEdit}
-            title={(
-              <div className={styles.inlineHeader}>
-                <span>{searchParams.get('edit') ? 'Edit Feedback' : 'Write Feedback'}</span>
-                <span className={styles.headerSep}>|</span>
-                <span className={styles.headerSub}>
-                  {searchParams.get('edit')
-                    ? 'Modify your civic report details and save updates.'
-                    : 'Submit a clear civic report city admins can verify and route.'}
-                </span>
-              </div>
-            )}
-            actions={validationNotice ? (
-              <div
-                className={[
-                  styles.validationToast,
-                  busy ? styles.validationToastPersistent : '',
-                  (validationNotice === 'Feedback posted' || validationNotice === 'Feedback updated') ? styles.validationToastSuccess : '',
-                ].filter(Boolean).join(' ')}
-                role="status"
-                aria-live="polite"
+      <form ref={formRef} className={styles.form} onSubmit={handleSubmit} noValidate>
+        <header className={styles.header}>
+          <h1>{isEdit ? 'Edit post' : 'Write a post'}</h1>
+          <p>
+            {isEdit
+              ? 'Change the details and save. Your post goes back for review.'
+              : 'Tell the city what you saw. Clear details help staff verify and route it faster.'}
+          </p>
+        </header>
+
+        <fieldset className={styles.field} data-field="type" aria-describedby={errorId('type')}>
+          <legend className={styles.label}>Type</legend>
+          <p className={styles.helper}>Choose one or more.</p>
+          <div className={styles.chips}>
+            {TYPES.map((type) => (
+              <button
+                key={type.value}
+                type="button"
+                className={styles.chip}
+                onClick={() => toggleType(type.value)}
+                aria-pressed={selectedTypes.includes(type.value)}
               >
-                {(validationNotice === 'Feedback posted' || validationNotice === 'Feedback updated') ? (
-                  <IconSuccess size={16} aria-hidden="true" />
-                ) : (
-                  <IconError size={16} aria-hidden="true" />
-                )}
-                <span>{validationNotice}</span>
-              </div>
-            ) : null}
-          />
-        </div>
-      </div>
-
-      <div className={styles.mainSection}>
-        <form className={styles.layout} onSubmit={handleSubmit}>
-          <div className={styles.composerCard}>
-            <div className={styles.composerColumns}>
-              <div className={styles.composerColumn}>
-                <section className={`${styles.composerSection} ${styles.feedbackTypeSection}`}>
-                  <div>
-                    <div className={styles.sectionIntro}>
-                      <h2>Select the type of your feedback</h2>
-                      <p>Choose one or more. The most important type will be shown first.</p>
-                    </div>
-                    <div className={styles.typeChoiceGroup} aria-label="Feedback type">
-                      {TYPES.map((type) => {
-                        const toneClass = type.value === 'complaint'
-                          ? styles.typeChoiceComplaint
-                          : type.value === 'suggestion'
-                            ? styles.typeChoiceSuggestion
-                            : styles.typeChoiceCompliment;
-                        const isSelected = selectedTypes.includes(type.value);
-                        const isPrimarySelected = primarySelectedType === type.value;
-                        return (
-                          <button
-                            key={type.value}
-                            type="button"
-                            className={`${styles.typeChoice} ${toneClass} ${isSelected ? styles.typeChoiceActive : ''} ${isPrimarySelected ? styles.typeChoicePrimary : ''}`}
-                            onClick={() => toggleType(type.value)}
-                            aria-pressed={isSelected}
-                          >
-                            <type.Icon size={16} aria-hidden="true" />
-                            <span>{type.value === 'complaint' ? 'Complaint' : type.value === 'suggestion' ? 'Suggestion' : 'Compliment'}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </section>
-
-                <section className={styles.composerSection}>
-                  <div className={styles.sectionIntro}>
-                    <h2 id="composer-content-label">What happened?</h2>
-                  </div>
-                  <textarea
-                    className={styles.reportTextarea}
-                    value={form.content}
-                    onChange={(e) => updateField('content', e.target.value)}
-                    placeholder="Describe what you saw, where, and since when."
-                    aria-labelledby="composer-content-label"
-                    aria-describedby={personalInfoHint ? 'composer-privacy-hint' : undefined}
-                  />
-                  {personalInfoHint ? (
-                    <p id="composer-privacy-hint" className={styles.privacyHint} role="status">
-                      <IconInfo size={16} aria-hidden="true" />
-                      <span>{personalInfoHint}</span>
-                    </p>
-                  ) : null}
-                </section>
-
-                <section className={styles.composerSection}>
-                  <div className={styles.sectionIntro}>
-                    <h2>Help us learn more about it</h2>
-                  </div>
-
-                  <div className={styles.detailFields}>
-                    <SearchFilterSelect
-                      value={form.service}
-                      onChange={(value) => updateField('service', value)}
-                      options={SERVICE_CATEGORY_OPTIONS}
-                      placeholder="Select service category"
-                      icon={IconCategory}
-                      emptyValue=""
-                      fill
-                      direction="up"
-                      variant="default"
-                    />
-
-                    <SearchFilterSelect
-                      value={form.barangay}
-                      onChange={(value) => updateField('barangay', value)}
-                      options={INCIDENT_LOCATION_OPTIONS}
-                      placeholder="Select incident location"
-                      icon={IconLocation}
-                      emptyValue=""
-                      fill
-                      direction="up"
-                      autoFocus={shouldFocusLocation}
-                      variant="default"
-                    />
-
-                    <button
-                      type="button"
-                      className={`${styles.markLocationBtn} ${markedLocation ? styles.markLocationBtnActive : ''}`}
-                      onClick={() => setIsMarkLocationModalOpen(true)}
-                    >
-                      <IconLocation size={16} />
-                      <span>{markedLocation ? 'Update location' : 'Mark location'}</span>
-                      {markedLocation && <span className={styles.markLocationCheck}><IconSuccess size={16} /></span>}
-                    </button>
-
-                  </div>
-                </section>
-              </div>
-
-              <section className={`${styles.composerSection} ${styles.composerColumn} ${styles.evidenceColumn}`}>
-                <div className={styles.sectionIntro}>
-                  <h2>Attach evidence</h2>
-                  <p>Optional, but it can make verification much faster. Up to 10 photos or videos; videos up to 50 MB.</p>
-                </div>
-
-                <div
-                  className={`${styles.previewMediaWrap} ${mediaDragActive ? styles.previewMediaWrapDropActive : ''}`}
-                  onDragEnter={(event) => {
-                    event.preventDefault();
-                    if (mediaItems.length < MAX_MEDIA_ITEMS) setMediaDragActive(true);
-                  }}
-                  onDragOver={(event) => {
-                    event.preventDefault();
-                    if (mediaItems.length < MAX_MEDIA_ITEMS) setMediaDragActive(true);
-                  }}
-                  onDragLeave={(event) => {
-                    if (event.currentTarget.contains(event.relatedTarget)) return;
-                    setMediaDragActive(false);
-                  }}
-                  onDrop={handleMediaDrop}
-                >
-                  {mediaModel.total > 0 ? (
-                    <MediaCarousel 
-                      className={styles.previewMediaCarousel} 
-                      items={mediaItems} 
-                      onRemove={removeMediaItem} 
-                    />
-                  ) : (
-                    <div className={styles.mediaCarouselPlaceholder}>
-                      <IconGallery size={32} />
-                      <strong>Drag and drop</strong>
-                      <span>or use the attach button</span>
-                    </div>
-                  )}
-                </div>
-
-                <div className={styles.mediaInputWrap}>
-                  <label className={styles.mediaInputBtn}>
-                    <IconAttach size={20} />
-                    <span>Attach</span>
-                    <span className={styles.mediaButtonDivider} aria-hidden="true" />
-                    <span>{mediaItems.length}/{MAX_MEDIA_ITEMS}</span>
-                    <input
-                      ref={fileInputRef}
-                      className={styles.mediaFileInput}
-                      type="file"
-                      accept="image/*,video/*"
-                      multiple
-                      onChange={handleMediaPick}
-                    />
-                  </label>
-                </div>
-              </section>
-            </div>
-
-
-
-            <div className={styles.actions}>
-              <button className={`${styles.btn} ${styles.btnGhost}`} type="button" onClick={handleBackOrDiscard}>
-                Discard changes
+                <type.Icon size={16} aria-hidden="true" />
+                <span>{type.label}</span>
               </button>
-              <div className={styles.actionDivider} aria-hidden="true" />
-              {!searchParams.get('edit') && (
-                <>
-                  <button className={`${styles.btn} ${styles.btnSecondary}`} type="button" onClick={openSaveDraftModal}>Save Draft</button>
-                </>
-              )}
-              <button className={`${styles.btn} ${styles.btnPrimary}`} type="submit" disabled={busy}>
-                {busy ? (searchParams.get('edit') ? 'Saving...' : 'Posting...') : (searchParams.get('edit') ? 'Save changes' : 'Post')}
-              </button>
-            </div>
+            ))}
           </div>
-        </form>
-      </div>
+          <FieldError id="write-type-error">{errors.type}</FieldError>
+        </fieldset>
+
+        <div className={styles.field} data-field="content">
+          <label htmlFor="write-content" className={styles.label}>What happened?</label>
+          <textarea
+            id="write-content"
+            className={styles.textarea}
+            value={form.content}
+            onChange={(e) => updateField('content', e.target.value)}
+            placeholder="Describe what you saw, when, and how it affects people"
+            aria-invalid={errors.content ? true : undefined}
+            aria-describedby={[personalInfoHint ? 'write-privacy-hint' : '', errorId('content') ?? ''].filter(Boolean).join(' ') || undefined}
+          />
+          {personalInfoHint ? (
+            <p id="write-privacy-hint" className={styles.privacyHint} role="status">
+              <IconInfo size={16} aria-hidden="true" />
+              <span>{personalInfoHint}</span>
+            </p>
+          ) : null}
+          <FieldError id="write-content-error">{errors.content}</FieldError>
+        </div>
+
+        <div className={styles.field} data-field="barangay">
+          <div className={styles.labelRow}>
+            <span className={styles.label}>Where</span>
+            <Button variant="link" size="sm" type="button" onClick={() => setIsMarkLocationModalOpen(true)}>
+              {markedLocation ? <IconSuccess size={16} aria-hidden="true" /> : <IconLocation size={16} aria-hidden="true" />}
+              {markedLocation ? 'Pinned on map' : 'Pin on map'}
+            </Button>
+          </div>
+          <SearchFilterSelect
+            value={form.barangay}
+            onChange={(value) => updateField('barangay', value)}
+            options={INCIDENT_LOCATION_OPTIONS}
+            placeholder="Select incident location"
+            icon={IconLocation}
+            emptyValue=""
+            fill
+            autoFocus={shouldFocusLocation}
+            invalid={!!errors.barangay}
+            describedBy={errorId('barangay')}
+          />
+          <FieldError id="write-barangay-error">{errors.barangay}</FieldError>
+        </div>
+
+        <div className={styles.field} data-field="service">
+          <span className={styles.label}>Service category</span>
+          <SearchFilterSelect
+            value={form.service}
+            onChange={(value) => updateField('service', value)}
+            options={SERVICE_CATEGORY_OPTIONS}
+            placeholder="Select service category"
+            icon={IconCategory}
+            emptyValue=""
+            fill
+            invalid={!!errors.service}
+            describedBy={errorId('service')}
+          />
+          <FieldError id="write-service-error">{errors.service}</FieldError>
+        </div>
+
+        <div className={styles.field}>
+          <span className={styles.label}>Evidence <span className={styles.optional}>(optional)</span></span>
+          <p className={styles.helper}>Photos help staff verify faster. Up to 10 photos or videos; videos up to 50 MB.</p>
+          {mediaModel.total > 0 ? (
+            <MediaCarousel className={styles.mediaPreview} items={mediaItems} onRemove={removeMediaItem} />
+          ) : null}
+          {/* Drag and drop only where there is a mouse (§11.3); touch uses the button. */}
+          {mediaItems.length < MAX_MEDIA_ITEMS ? (
+            // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- drop target only; the Add button is the accessible path
+            <div
+              className={`${styles.dropZone} ${mediaDragActive ? styles.dropZoneActive : ''}`}
+              onDragEnter={(event) => { event.preventDefault(); setMediaDragActive(true); }}
+              onDragOver={(event) => { event.preventDefault(); setMediaDragActive(true); }}
+              onDragLeave={(event) => {
+                if (event.currentTarget.contains(event.relatedTarget)) return;
+                setMediaDragActive(false);
+              }}
+              onDrop={handleMediaDrop}
+            >
+              <IconGallery size={20} aria-hidden="true" />
+              <span>Drop photos or videos here</span>
+            </div>
+          ) : null}
+          <label className={styles.addMedia}>
+            <IconAttach size={20} aria-hidden="true" />
+            <span>Add photos or video</span>
+            <span className={styles.mediaCount}>{mediaItems.length}/{MAX_MEDIA_ITEMS}</span>
+            <input
+              ref={fileInputRef}
+              className={styles.fileInput}
+              type="file"
+              accept="image/*,video/*"
+              multiple
+              onChange={handleMediaPick}
+            />
+          </label>
+        </div>
+
+        {submitError ? (
+          <p className={styles.formError} role="alert">
+            <IconError size={16} aria-hidden="true" />
+            <span>{submitError}</span>
+          </p>
+        ) : null}
+
+        <div className={styles.footer}>
+          <Button variant="link" type="button" className={styles.discard} onClick={handleBackOrDiscard}>
+            Discard
+          </Button>
+          {!isEdit ? (
+            <Button variant="secondary" type="button" onClick={openSaveDraftModal}>Save draft</Button>
+          ) : null}
+          <Button variant="primary" type="submit" loading={busy} loadingLabel={isEdit ? 'Saving…' : 'Posting…'}>
+            {isEdit ? 'Save changes' : 'Post'}
+          </Button>
+        </div>
+      </form>
 
       {isDraftModalOpen ? (
         <FeedbackComposerModal
           mounted={mounted}
-          title="Make a name for this draft"
+          title="Name this draft"
           onClose={closeSaveDraftModal}
         >
           <div className={styles.draftModalRow}>
@@ -899,17 +749,13 @@ export default function FeedbackComposerPage({ setPage }) {
               type="text"
               value={draftName}
               onChange={(event) => setDraftName(event.target.value)}
-              placeholder="Enter draft name"
+              placeholder="Draft name"
+              aria-label="Draft name"
               autoFocus
             />
-            <button
-              type="button"
-              className={`${styles.draftSaveButton} ${draftName.trim() ? styles.draftSaveButtonReady : ''}`}
-              onClick={saveDraft}
-              disabled={!draftName.trim() || isSavingDraft}
-            >
-              {isSavingDraft ? 'Saving...' : 'Save'}
-            </button>
+            <Button variant="primary" type="button" onClick={saveDraft} disabled={!draftName.trim()} loading={isSavingDraft} loadingLabel="Saving…">
+              Save
+            </Button>
           </div>
         </FeedbackComposerModal>
       ) : null}
@@ -917,36 +763,15 @@ export default function FeedbackComposerPage({ setPage }) {
       {confirmModal === 'discard' ? (
         <FeedbackComposerModal
           mounted={mounted}
-          title={searchParams.get('edit') ? 'Discard changes?' : 'Discard this feedback?'}
-          body={searchParams.get('edit')
-            ? 'Your unsaved changes will be lost. Your original feedback will remain unchanged.'
-            : 'Your current changes will be removed. This action cannot be undone.'}
+          title={isEdit ? 'Discard changes?' : 'Discard this post?'}
+          body={isEdit
+            ? 'Your unsaved changes will be lost. Your original post stays as it was.'
+            : "What you've written will be removed. This can't be undone."}
           onClose={closeConfirmModal}
           actions={(
             <>
-              <button type="button" className={styles.modalGhostButton} onClick={closeConfirmModal}>Cancel</button>
-              <button type="button" className={styles.modalGhostButton} onClick={confirmDiscard}>Discard</button>
-            </>
-          )}
-        />
-      ) : null}
-
-      {confirmModal === 'post' ? (
-        <FeedbackComposerModal
-          mounted={mounted}
-          title={searchParams.get('edit') ? 'Save changes?' : 'Post this feedback?'}
-          body={
-            searchParams.get('edit')
-              ? 'This will update your feedback details and send it for re-evaluation.'
-              : 'This will submit your feedback for review and publishing.'
-          }
-          onClose={closeConfirmModal}
-          actions={(
-            <>
-              <button type="button" className={styles.modalGhostButton} onClick={closeConfirmModal}>Cancel</button>
-              <button type="button" className={styles.modalPrimaryButton} onClick={confirmPost}>
-                {searchParams.get('edit') ? 'Save' : 'Post'}
-              </button>
+              <Button variant="secondary" type="button" onClick={closeConfirmModal}>Keep editing</Button>
+              <Button variant="destructive" type="button" onClick={confirmDiscard}>Discard</Button>
             </>
           )}
         />
@@ -961,8 +786,6 @@ export default function FeedbackComposerPage({ setPage }) {
         }}
         initialLocation={markedLocation}
       />
-
     </div>
   );
 }
-

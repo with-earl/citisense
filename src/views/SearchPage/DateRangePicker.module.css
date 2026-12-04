@@ -67,8 +67,8 @@
   left: 0;
   width: 280px;
   border-radius: var(--radius-lg);
-  border: 1px solid rgba(204, 216, 230, 0.96);
-  background: #ffffff;
+  border: 1px solid var(--line);
+  background: var(--surface);
   box-shadow: 0 20px 44px rgba(15, 23, 42, 0.12);
   z-index: var(--z-dropdown);
   padding: 14px;
@@ -171,8 +171,8 @@
 }
 
 .pickCellActive {
-  background: var(--brand) !important;
-  color: #ffffff !important;
+  background: var(--brand-fill) !important;
+  color: var(--on-brand) !important;
   font-weight: 800;
 }
 
@@ -231,8 +231,8 @@
 }
 
 .daySelected {
-  background: var(--brand) !important;
-  color: #ffffff !important;
+  background: var(--brand-fill) !important;
+  color: var(--on-brand) !important;
   font-weight: 800;
 }
 
@@ -257,7 +257,7 @@
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: var(--brand);
+  background: var(--brand-fill);
 }
 
 .dayDisabled {

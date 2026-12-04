@@ -1,12 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams, useParams } from 'next/navigation';
-import { IconBlock, IconDrafts, IconDue, IconEdit, IconError, IconFollow, IconLogOut, IconSave, IconSettings, IconTimeline } from '@/components/ui/icons.js';
+import { IconBack, IconBlock, IconFollow, IconSettings, IconTimeline } from '@/components/ui/icons.js';
 import FeedCard from '../../components/FeedCard/FeedCard.jsx';
 import FeedCardSkeleton from '../../components/FeedCard/FeedCardSkeleton.jsx';
 import PostPromptCard from '../../components/PostPromptCard/PostPromptCard.jsx';
 import PostPromptCardSkeleton from '../../components/PostPromptCard/PostPromptCardSkeleton.jsx';
+import Avatar from '../../components/ui/Avatar.jsx';
 import Button from '../../components/ui/Button.jsx';
-import Tooltip from '../../components/ui/Tooltip.jsx';
+import EmptyState from '../../components/ui/EmptyState.jsx';
+import ErrorState from '../../components/ui/ErrorState.jsx';
+import SegmentedControl from '../../components/ui/SegmentedControl.jsx';
 import DraftsPage from '../DraftsPage/DraftsPage.jsx';
 import SavedPage from '../SavedPage/SavedPage.jsx';
 import ActivityLogPage from '../ActivityLogPage/ActivityLogPage.jsx';
@@ -20,13 +23,14 @@ import { supabase } from '@core/lib/supabase.js';
 import { followUser, unfollowUser } from '@core/services/posts.js';
 import styles from './ProfilePage.module.css';
 
+// Own profile sections (design-audit §11.3); Settings and Edit profile open as their own pages.
 const PROFILE_TABS = [
-  { key: 'timeline', label: 'Timeline', icon: IconTimeline },
-  { key: 'activity-log', label: 'Activity history', icon: IconDue },
-  { key: 'drafts', label: 'Drafts', icon: IconDrafts },
-  { key: 'saved', label: 'Saved', icon: IconSave },
-  { key: 'settings', label: 'Settings and support', icon: IconSettings },
+  { value: 'timeline', label: 'Posts' },
+  { value: 'saved', label: 'Saved' },
+  { value: 'drafts', label: 'Drafts' },
+  { value: 'activity-log', label: 'Activity' },
 ];
+const OWN_ROUTES = [...PROFILE_TABS.map((tab) => tab.value), 'settings', 'edit'];
 
 export default function ProfilePage({ setPage, tab: propTab }) {
   const router = useRouter();
@@ -55,7 +59,6 @@ export default function ProfilePage({ setPage, tab: propTab }) {
   // Visitor State
   const [following, setFollowing] = useState(false);
   const [isBlocked, setIsBlocked] = useState(false);
-  const [isHoveringFollowing, setIsHoveringFollowing] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -80,18 +83,13 @@ export default function ProfilePage({ setPage, tab: propTab }) {
   const avatarIsImage = typeof avatarBg === 'string' && avatarBg.startsWith('/avatars/');
   const avatarInitials = username.slice(0, 1).toUpperCase();
 
-  const availableTabs = useMemo(() => (isOwnProfile ? PROFILE_TABS : [PROFILE_TABS[0]]), [isOwnProfile]);
   const requestedTab = propTab || searchParams.get('tab') || 'timeline';
-  
-  const [activeTab, setActiveTab] = useState(() => {
-    const isValidTab = availableTabs.some((tab) => tab.key === requestedTab);
-    return isValidTab ? requestedTab : 'timeline';
-  });
+  const validTab = isOwnProfile && OWN_ROUTES.includes(requestedTab) ? requestedTab : 'timeline';
+  const [activeTab, setActiveTab] = useState(validTab);
 
   useEffect(() => {
-    const isValidTab = availableTabs.some((tab) => tab.key === requestedTab);
-    setActiveTab(isValidTab ? requestedTab : 'timeline');
-  }, [requestedTab, availableTabs]);
+    setActiveTab(validTab);
+  }, [validTab]);
 
   function switchTab(tab) {
     if (!isOwnProfile && tab !== 'timeline') return;
@@ -128,218 +126,104 @@ export default function ProfilePage({ setPage, tab: propTab }) {
     }, 'Sign in to block this citizen.');
   }
 
-  const { handleSignOut } = useAuth();
+  const posts_ = (
+    <>
+      {postsLoading ? (
+        <>
+          {isOwnProfile && <PostPromptCardSkeleton />}
+          <FeedCardSkeleton />
+        </>
+      ) : (
+        <>
+          {isOwnProfile && (
+            <PostPromptCard
+              avatarBg={avatarBg}
+              avatarInitials={avatarInitials}
+              avatarIsImage={avatarIsImage}
+              onWrite={openWrite ?? (() => setPage?.('writefb'))}
+            />
+          )}
+          {postsError ? <ErrorState title="Couldn't load activity." onRetry={refresh} /> : null}
+          {!postsError && posts.length === 0 ? (
+            <EmptyState
+              icon={IconTimeline}
+              title={isOwnProfile ? 'No posts yet' : 'No public posts yet'}
+              message={isOwnProfile ? 'Use the prompt above to write your first post.' : "This person hasn't posted yet."}
+            />
+          ) : null}
+          {!postsError && posts.map((post) => <FeedCard key={post.id} post={post} />)}
+        </>
+      )}
+    </>
+  );
+
+  // Settings and Edit profile are Focus pages of their own (design-audit §11.3).
+  if (isOwnProfile && (activeTab === 'settings' || activeTab === 'edit')) {
+    return (
+      <div className={styles.focus}>
+        <Button variant="link" className={styles.back} onClick={() => switchTab('timeline')}>
+          <IconBack size={16} aria-hidden="true" />
+          Your profile
+        </Button>
+        {activeTab === 'settings' ? <SettingsPage setPage={setPage} embedded /> : <EditProfilePage setPage={setPage} embedded />}
+      </div>
+    );
+  }
+
+  const stats = [
+    [profile?.following_count || 0, 'following'],
+    [profile?.followers_count || 0, profile?.followers_count === 1 ? 'follower' : 'followers'],
+    [profile?.raisesCount || 0, profile?.raisesCount === 1 ? 'raise' : 'raises'],
+    [profile?.resolvedCount || 0, 'resolved'],
+  ];
 
   return (
-    <div className={styles.profileContainer}>
-      <aside className={styles.leftAside}>
-        <div className={styles.leftAsideContent}>
-          {/* Section 1: User Info */}
-          <div className={styles.asideSection}>
-            <div className={styles.userColumn}>
-              <div
-                className={styles.asideAvatar}
-                style={avatarIsImage ? { backgroundImage: `url(${avatarBg})` } : { background: avatarBg }}
-              >
-                {avatarIsImage ? null : avatarInitials}
-              </div>
-              <h1 className={styles.userName}>{username}</h1>
-              <div className={styles.userActionRow}>
-                {isOwnProfile ? (
-                  <>
-                    <Button 
-                      variant="outline" 
-                      size="md" 
-                      className={styles.profileActionBtn}
-                      onClick={() => switchTab('edit')}
-                    >
-                      <IconEdit size={20} />
-                      <span>Edit Profile</span>
-                    </Button>
-                    <Button 
-                      variant="outline" 
-                      size="md" 
-                      className={styles.profileActionBtn}
-                      onClick={() => switchTab('activity-log')}
-                    >
-                      <IconDue size={20} />
-                      <span>Activity Log</span>
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <Button 
-                      variant={following ? "outline" : "duotone"} 
-                      className={[
-                        styles.profileActionBtn,
-                        following && isHoveringFollowing ? styles.dangerBtn : ''
-                      ].filter(Boolean).join(' ')}
-                      size="md" 
-                      onClick={toggleFollow}
-                      onMouseEnter={() => setIsHoveringFollowing(true)}
-                      onMouseLeave={() => setIsHoveringFollowing(false)}
-                    >
-                      {following ? (isHoveringFollowing ? 'Unfollow' : 'Following') : (
-                        <>
-                          <IconFollow size={20} />
-                          <span>Follow</span>
-                        </>
-                      )}
-                    </Button>
-
-                    <Button
-                      variant="outline"
-                      className={[styles.profileActionBtn, styles.dangerBtn].join(' ')}
-                      size="md"
-                      onClick={toggleBlock}
-                    >
-                      <IconBlock size={20} />
-                      <span>{isBlocked ? 'Unblock' : 'Block'}</span>
-                    </Button>
-                  </>
-                )}
-              </div>
-            </div>
-            
-            <div className={styles.statsRow}>
-              <div className={styles.statItem}>
-                <strong>{profile?.following_count || 0}</strong>
-                <span>Following</span>
-              </div>
-              <div className={styles.statItem}>
-                <strong>{profile?.followers_count || 0}</strong>
-                <span>Followers</span>
-              </div>
-              <div className={styles.statItem}>
-                <strong>{profile?.raisesCount || 0}</strong>
-                <span>Raises</span>
-              </div>
-              <div className={styles.statItem}>
-                <strong>{profile?.resolvedCount || 0}</strong>
-                <span>Resolved</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Section 2: Tabs */}
-          <div className={styles.asideSection}>
-            <nav className={styles.sideNav}>
-              {availableTabs
-                .filter((t) => t.key !== 'activity-log')
-                .map((tab) => {
-                  const isActive = activeTab === tab.key;
-                  return (
-                    <button
-                      key={tab.key}
-                      className={`${styles.navItem} ${isActive ? styles.navItemActive : ''}`}
-                      onClick={() => switchTab(tab.key)}
-                    >
-                      <tab.icon size={20} weight={isActive ? "fill" : "regular"} />
-                      <span>{tab.label}</span>
-                    </button>
-                  );
-                })}
-              {isOwnProfile && (
-                <button className={`${styles.navItem} ${styles.logoutBtn}`} onClick={handleSignOut}>
-                  <IconLogOut size={20} />
-                  <span>Logout</span>
-                </button>
-              )}
-            </nav>
-          </div>
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <Avatar size="xl" name={username} src={avatarIsImage ? avatarBg : undefined} bg={!avatarIsImage ? avatarBg : undefined} decorative />
+        <div className={styles.identity}>
+          <h1>{username}</h1>
+          {profile?.barangay ? <p className={styles.meta}>{profile.barangay}</p> : null}
+          <p className={styles.meta}>{stats.map(([n, label]) => `${n} ${label}`).join(' · ')}</p>
         </div>
-      </aside>
+        <div className={styles.actions}>
+          {isOwnProfile ? (
+            <>
+              <Button variant="secondary" onClick={() => switchTab('edit')}>Edit profile</Button>
+              <Button variant="secondary" size="icon" aria-label="Settings" onClick={() => switchTab('settings')}>
+                <IconSettings size={20} aria-hidden="true" />
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button variant={following ? 'secondary' : 'primary'} aria-pressed={following} onClick={toggleFollow}>
+                {following ? 'Following' : <><IconFollow size={16} aria-hidden="true" />Follow</>}
+              </Button>
+              <Button variant="secondary" onClick={toggleBlock}>
+                <IconBlock size={16} aria-hidden="true" />
+                {isBlocked ? 'Unblock' : 'Block'}
+              </Button>
+            </>
+          )}
+        </div>
+      </header>
 
-      <main className={styles.mainContent}>
-        {profileLoading && (
-          <div className={styles.skeletonStack} aria-label="Loading profile">
-            {[0, 1, 2].map((item) => (
-              <div key={item} className={styles.skeletonCard}>
-                <span className={styles.skeletonDot} />
-                <div className={styles.skeletonBody}>
-                  <span />
-                  <span />
-                  <span />
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+      {isOwnProfile ? (
+        <div className={styles.tabsBar}>
+          <SegmentedControl label="Profile" items={PROFILE_TABS} value={activeTab} onChange={switchTab} />
+        </div>
+      ) : null}
 
-        {!profileLoading && activeTab === 'timeline' && (
-          <>
-            {postsLoading ? (
-              <>
-                {isOwnProfile && <PostPromptCardSkeleton className={styles.profilePostPrompt} />}
-                <FeedCardSkeleton className={styles.profileFeedCard} />
-              </>
-            ) : (
-              <>
-                {isOwnProfile && (
-                  <PostPromptCard
-                    className={styles.profilePostPrompt}
-                    avatarBg={avatarBg}
-                    avatarInitials={avatarInitials}
-                    avatarIsImage={avatarIsImage}
-                    onWrite={openWrite ?? (() => setPage?.('writefb'))}
-                  />
-                )}
-
-                {profileError && (
-                  <div className={styles.emptyState}>
-                    <IconError size={32} />
-                    <p>Profile details could not load.</p>
-                    <span>Try refreshing the page in a moment.</span>
-                  </div>
-                )}
-
-                {!postsLoading && postsError && (
-                  <div className={styles.emptyState}>
-                    <IconError size={32} />
-                    <p>Couldn't load activity.</p>
-                    <span>Check your connection and try again.</span>
-                    <Button variant="primary" onClick={refresh}>Try again</Button>
-                  </div>
-                )}
-
-                {!postsLoading && !postsError && posts.length === 0 ? (
-                  <div className={styles.zeroState}>
-                    <p className={styles.zeroTitle}>{isOwnProfile ? "No activity in this section yet." : "No public activity yet."}</p>
-                    <span className={styles.zeroText}>{isOwnProfile ? "Use the prompt above to submit your first feedback." : "This citizen hasn't shared any civic feedback yet."}</span>
-                  </div>
-                ) : null}
-
-                {!postsLoading && !postsError && posts.length > 0 ? (
-                  posts.map((post) => (
-                    <FeedCard key={post.id} post={post} className={styles.profileFeedCard} />
-                  ))
-                ) : null}
-              </>
-            )}
-          </>
-        )}
-
-        {!profileLoading && activeTab === 'activity-log' && isOwnProfile && (
-          <ActivityLogPage embedded />
-        )}
-
-        {!profileLoading && activeTab === 'edit' && isOwnProfile && (
-          <EditProfilePage setPage={setPage} embedded />
-        )}
-
-        {!profileLoading && activeTab === 'settings' && isOwnProfile && (
-          <SettingsPage setPage={setPage} embedded />
-        )}
-
-
-        {!profileLoading && activeTab === 'drafts' && isOwnProfile && (
-          <DraftsPage setPage={setPage} embedded />
-        )}
-
-        {!profileLoading && activeTab === 'saved' && isOwnProfile && (
-          <SavedPage setPage={setPage} embedded />
-        )}
-      </main>
+      <div className={styles.content}>
+        {profileLoading ? <FeedCardSkeleton /> : null}
+        {!profileLoading && profileError ? (
+          <ErrorState title="Couldn't load this profile." message="Try again in a moment." />
+        ) : null}
+        {!profileLoading && activeTab === 'timeline' ? posts_ : null}
+        {!profileLoading && activeTab === 'activity-log' && isOwnProfile ? <ActivityLogPage embedded /> : null}
+        {!profileLoading && activeTab === 'drafts' && isOwnProfile ? <DraftsPage setPage={setPage} embedded /> : null}
+        {!profileLoading && activeTab === 'saved' && isOwnProfile ? <SavedPage setPage={setPage} embedded /> : null}
+      </div>
     </div>
   );
 }

@@ -19,7 +19,6 @@ export default function FeedTabRoute() {
     <CitizenLayoutShell
       routeKey="feed"
       backgroundless
-      secondHeader={{ value: feedTab, isUrlBased: true }}
     >
       <FeedPage feedTab={feedTab} />
     </CitizenLayoutShell>

@@ -4,7 +4,7 @@ import LGUPage from '../../src/views/LGUPage/LGUPage.jsx';
 
 export default function Page() {
   return (
-    <CitizenLayoutShell routeKey="lgu" hideAside plainShell>
+    <CitizenLayoutShell routeKey="lgu" hideAside backgroundless>
       <LGUPage />
     </CitizenLayoutShell>
   );

@@ -7,7 +7,7 @@
   justify-items: center;
   gap: 16px;
   padding: 24px;
-  background: rgba(15, 23, 42, 0.92);
+  background: var(--scrim);
   overflow: hidden;
 }
 
@@ -22,7 +22,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
+  color: var(--on-brand);
   background: transparent;
   transition: background-color 140ms var(--ease-out);
 }
@@ -85,7 +85,7 @@
 }
 
 .dotActive {
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .thumbnails {
@@ -118,7 +118,7 @@
 }
 
 .thumbnailActive {
-  border-color: #ffffff;
+  border-color: var(--surface);
 }
 
 .thumbnailMedia {
@@ -155,7 +155,7 @@
   width: 80px;
   height: 80px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--surface);
   color: var(--ui-accent);
   box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
   transform: scale(0.95);
@@ -164,7 +164,7 @@
 
 .playOverlay:hover .playButton {
   transform: scale(1);
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .thumbnailVideoWrap {
@@ -181,7 +181,7 @@
   align-items: center;
   justify-content: center;
   background: rgba(0, 0, 0, 0.2);
-  color: #fff;
+  color: var(--on-brand);
 }
 
 @media (max-width: 760px) {

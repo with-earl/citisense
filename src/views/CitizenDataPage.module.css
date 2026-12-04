@@ -7,7 +7,7 @@
   top: 0;
   z-index: 20;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(248, 251, 255, 0.93));
+    linear-gradient(180deg, var(--surface), var(--surface));
   border-bottom: 1px solid var(--border);
 }
 
@@ -45,7 +45,7 @@
   border-radius: 999px;
   background: var(--brand-light);
   color: var(--brand);
-  border: 1px solid rgba(24, 71, 240, 0.14);
+  border: 1px solid color-mix(in srgb, var(--brand) 14%, transparent);
   font-size: 11px;
   font-weight: 950;
   text-transform: uppercase;
@@ -56,7 +56,7 @@
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
-  border-top: 1px solid rgba(219, 228, 239, 0.75);
+  border-top: 1px solid var(--line);
 }
 
 .tabBtn {
@@ -70,7 +70,7 @@
 
 .tabBtn:hover {
   color: var(--text);
-  background: #f8fbff;
+  background: var(--surface);
 }
 
 .active {
@@ -89,7 +89,7 @@
   bottom: -15px;
   height: 3px;
   border-radius: 999px;
-  background: var(--brand);
+  background: var(--brand-fill);
 }
 
 .body {
@@ -103,7 +103,7 @@
 .heroCard,
 .emptyCard {
   border-bottom: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--surface);
 }
 
 .heroCard {
@@ -151,8 +151,8 @@
   min-height: 140px;
   padding: 32px;
   border-radius: 22px;
-  border: 1px dashed rgba(191, 219, 254, 0.92);
-  background: rgba(248, 251, 255, 0.84);
+  border: 1px dashed var(--line-strong);
+  background: var(--surface);
   text-align: center;
 }
 
@@ -202,7 +202,7 @@
   padding: 12px 14px;
   border-radius: 16px;
   border: 1px solid var(--border);
-  background: rgba(248, 251, 255, 0.92);
+  background: var(--surface);
 }
 
 .statValue {
@@ -230,7 +230,7 @@
 
 .asideCard {
   padding: 18px;
-  border: 1px solid rgba(219, 228, 239, 0.95);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-xs);
 }
@@ -299,33 +299,33 @@
 }
 
 .statusPill {
-  background: rgba(24, 71, 240, 0.08);
+  background: var(--brand-tint);
   color: var(--brand);
-  border: 1px solid rgba(24, 71, 240, 0.14);
+  border: 1px solid color-mix(in srgb, var(--brand) 14%, transparent);
 }
 
 .success {
-  background: rgba(22, 163, 74, 0.1);
+  background: var(--status-resolved-tint);
   color: var(--green);
-  border-color: rgba(22, 163, 74, 0.18);
+  border-color: color-mix(in srgb, var(--status-resolved) 18%, transparent);
 }
 
 .warning {
-  background: rgba(217, 119, 6, 0.1);
+  background: var(--status-hold-tint);
   color: var(--yellow);
-  border-color: rgba(217, 119, 6, 0.18);
+  border-color: color-mix(in srgb, var(--status-hold) 18%, transparent);
 }
 
 .danger {
-  background: rgba(220, 38, 38, 0.08);
+  background: var(--danger-tint);
   color: var(--red);
-  border-color: rgba(220, 38, 38, 0.16);
+  border-color: color-mix(in srgb, var(--danger) 16%, transparent);
 }
 
 .info {
-  background: rgba(24, 71, 240, 0.08);
+  background: var(--brand-tint);
   color: var(--brand);
-  border-color: rgba(24, 71, 240, 0.14);
+  border-color: color-mix(in srgb, var(--brand) 14%, transparent);
 }
 
 .neutral {
@@ -341,14 +341,14 @@
 .skeletonCard {
   padding: 18px 24px;
   border-bottom: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.72);
+  background: var(--surface);
 }
 
 .skeletonLine,
 .skeletonDot {
   display: block;
   border-radius: 999px;
-  background: linear-gradient(90deg, #e8eef8 0%, #f7faff 45%, #e8eef8 90%);
+  background: linear-gradient(90deg, var(--surface-sunken) 0%, var(--surface) 45%, var(--surface-sunken) 90%);
   background-size: 220% 100%;
   animation: shimmer 1.35s ease-in-out infinite;
 }

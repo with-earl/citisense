@@ -1,177 +1,50 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { IconAlerts, IconDiscuss, IconDropdown, IconFilter, IconInfo, IconRaise, IconReact } from '@/components/ui/icons.js';
-import styles from './NotificationsPage.module.css';
-import Popover from '../../components/ui/Popover.jsx';
+import { IconAlerts, IconDiscuss, IconInfo, IconRaise, IconReact } from '@/components/ui/icons.js';
 import { useAuth } from '@core/context/AuthContext.jsx';
 import { useNotifications } from '@core/hooks/useNotifications.js';
+import EmptyState from '../../components/ui/EmptyState.jsx';
 import ErrorState from '../../components/ui/ErrorState.jsx';
-import shellStyles from '../CitizenDataPage.module.css';
+import SegmentedControl from '../../components/ui/SegmentedControl.jsx';
+import styles from './NotificationsPage.module.css';
 
-const TYPE_META = {
-  Raises: { Icon: IconRaise, color: 'var(--green)', bg: 'rgba(22,163,74,0.10)' },
-  Replies: { Icon: IconDiscuss, color: 'var(--brand)', bg: 'rgba(37,99,235,0.10)' },
-  React: { Icon: IconReact, color: 'var(--red)', bg: 'rgba(244,63,94,0.10)' },
-  System: { Icon: IconInfo, color: 'var(--yellow)', bg: 'rgba(217,119,6,0.10)' },
+const TYPE_ICON = {
+  Raises: IconRaise,
+  Replies: IconDiscuss,
+  React: IconReact,
+  System: IconInfo,
 };
 
 const READ_FILTERS = [
-  { key: 'all', label: 'All' },
-  { key: 'read', label: 'Read' },
-  { key: 'unread', label: 'Unread' },
+  { value: 'all', label: 'All' },
+  { value: 'unread', label: 'Unread' },
 ];
 
+// Short fixed list, so a native select (design-audit §11.1).
 const TYPE_FILTERS = [
-  { key: 'all', label: 'All', matches: null },
-  { key: 'raises', label: 'Raises', matches: ['Raises'] },
-  { key: 'react', label: 'Reacts', matches: ['React'] },
-  { key: 'discussion', label: 'Discussions', matches: ['Replies'] },
+  { value: 'all', label: 'All activity', matches: null },
+  { value: 'raises', label: 'Raises', matches: ['Raises'] },
+  { value: 'react', label: 'Reactions', matches: ['React'] },
+  { value: 'discussion', label: 'Discussions', matches: ['Replies'] },
+  { value: 'system', label: 'Updates from CitiSense', matches: ['System'] },
 ];
-
-function FilterSelect({ icon: Icon, label, valueLabel, options, value, onChange, active = false }) {
-  const [open, setOpen] = useState(false);
-  const triggerLabel = value === 'all' ? `${valueLabel} ${label.toLowerCase()}` : valueLabel;
-
-  return (
-    <Popover
-      align="start"
-      open={open}
-      onOpenChange={setOpen}
-      className={styles.filterPopover}
-      panelClassName={styles.filterPanel}
-      trigger={(
-        <button
-          type="button"
-          className={[styles.filterTrigger, active ? styles.filterTriggerActive : ''].filter(Boolean).join(' ')}
-        >
-          <span className={styles.navItemContent}>
-            <span className={styles.filterLeading}>
-              <span className={styles.filterIconWrap}>
-                <Icon size={20} weight={active || open ? 'fill' : 'regular'} />
-              </span>
-              <span className={styles.filterTitle}>{triggerLabel}</span>
-            </span>
-            <IconDropdown size={16} className={styles.filterCaret} />
-          </span>
-        </button>
-      )}
-    >
-      <div className={styles.filterOptions}>
-        {options.map((option) => (
-          <button
-            key={option.key}
-            type="button"
-            className={[styles.filterOption, value === option.key ? styles.filterOptionActive : ''].filter(Boolean).join(' ')}
-            onClick={() => {
-              onChange(option.key);
-              setOpen(false);
-            }}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
-    </Popover>
-  );
-}
 
 function NotificationRow({ item, onClick }) {
-  const meta = TYPE_META[item.type] ?? TYPE_META.System;
-
+  const Icon = TYPE_ICON[item.type] ?? IconInfo;
   return (
-    <button
-      type="button"
-      className={[styles.row, item.unread ? styles.rowUnread : ''].filter(Boolean).join(' ')}
-      onClick={onClick}
-    >
-      <span className={styles.rowIcon} style={{ background: meta.bg, color: meta.color }}>
-        <meta.Icon size={20} />
+    <button type="button" className={styles.row} data-unread={item.unread || undefined} onClick={onClick}>
+      <span className={styles.rowIcon}>
+        <Icon size={20} aria-hidden="true" />
       </span>
-      <div className={styles.rowBody}>
-        <div className={styles.rowMessage}>
-          <strong>{item.actor}</strong> {item.message}
-        </div>
-        <div className={styles.rowMeta}>
-          <span className={styles.rowTag}>{item.type === 'Replies' ? 'Discussion' : item.type}</span>
-          <span className={styles.rowTime}>{item.time}</span>
-        </div>
-      </div>
-      {item.unread ? <span className={styles.unreadDot} /> : null}
+      <span className={styles.rowBody}>
+        <span className={styles.rowMessage}><strong>{item.actor}</strong> {item.message}</span>
+        <span className={styles.rowTime}>{item.time}</span>
+      </span>
+      {item.unread ? (
+        <span className={styles.unreadDot}><span className="visually-hidden">Unread</span></span>
+      ) : null}
     </button>
   );
-}
-
-function getEmptyCopy(readFilter, typeFilter) {
-  if (readFilter === 'unread' && typeFilter === 'discussion') {
-    return {
-      title: 'No unread discussion notifications.',
-      sub: 'Replies to your feedback and discussion threads will appear here.',
-    };
-  }
-  if (readFilter === 'unread' && typeFilter === 'raises') {
-    return {
-      title: 'No unread raise notifications.',
-      sub: 'New raise activity on your feedback will appear here.',
-    };
-  }
-  if (readFilter === 'unread' && typeFilter === 'react') {
-    return {
-      title: 'No unread react notifications.',
-      sub: 'New reactions to your feedback will appear here.',
-    };
-  }
-  if (readFilter === 'unread') {
-    return {
-      title: 'No unread notifications.',
-      sub: 'You are all caught up for now.',
-    };
-  }
-  if (readFilter === 'read' && typeFilter === 'discussion') {
-    return {
-      title: 'No read discussion notifications.',
-      sub: 'Discussion notifications you have already opened will appear here.',
-    };
-  }
-  if (readFilter === 'read' && typeFilter === 'raises') {
-    return {
-      title: 'No read raise notifications.',
-      sub: 'Raise notifications you have already opened will appear here.',
-    };
-  }
-  if (readFilter === 'read' && typeFilter === 'react') {
-    return {
-      title: 'No read react notifications.',
-      sub: 'Reaction notifications you have already opened will appear here.',
-    };
-  }
-  if (readFilter === 'read') {
-    return {
-      title: 'No read notifications.',
-      sub: 'Notifications you have already opened will appear here.',
-    };
-  }
-  if (typeFilter === 'discussion') {
-    return {
-      title: 'No discussion notifications yet.',
-      sub: 'Replies to your feedback and threads will appear here.',
-    };
-  }
-  if (typeFilter === 'raises') {
-    return {
-      title: 'No raise notifications yet.',
-      sub: 'Raise activity on your feedback will appear here.',
-    };
-  }
-  if (typeFilter === 'react') {
-    return {
-      title: 'No react notifications yet.',
-      sub: 'Reactions to your feedback will appear here.',
-    };
-  }
-  return {
-    title: "You're all caught up.",
-    sub: 'New updates on your feedback and discussions will appear here.',
-  };
 }
 
 export default function NotificationsPage() {
@@ -181,30 +54,25 @@ export default function NotificationsPage() {
   const [typeFilter, setTypeFilter] = useState('all');
   const { notifications, markRead, loading, error, refresh } = useNotifications({ userId: session?.user?.id, limit: 120 });
 
-  const filteredNotifications = useMemo(() => {
+  const filtered = useMemo(() => {
+    const matches = TYPE_FILTERS.find((entry) => entry.value === typeFilter)?.matches;
     return notifications.filter((item) => {
       if (readFilter === 'unread' && !item.unread) return false;
-      if (readFilter === 'read' && item.unread) return false;
-      if (typeFilter === 'all') return true;
-
-      const filterConfig = TYPE_FILTERS.find(entry => entry.key === typeFilter);
-      if (!filterConfig?.matches) return true;
-      return filterConfig.matches.includes(item.type);
+      return !matches || matches.includes(item.type);
     });
   }, [notifications, readFilter, typeFilter]);
 
   const groups = useMemo(
-    () => filteredNotifications.reduce((acc, item) => {
+    () => filtered.reduce((acc, item) => {
       acc[item.bucket] ??= [];
       acc[item.bucket].push(item);
       return acc;
     }, {}),
-    [filteredNotifications],
+    [filtered],
   );
 
-  const emptyCopy = getEmptyCopy(readFilter, typeFilter);
-  const selectedStatus = READ_FILTERS.find(item => item.key === readFilter)?.label ?? 'All';
-  const selectedActivity = TYPE_FILTERS.find(item => item.key === typeFilter)?.label ?? 'All';
+  const unreadCount = notifications.filter((item) => item.unread).length;
+  const isFiltered = readFilter !== 'all' || typeFilter !== 'all';
 
   function openItem(item) {
     if (item?.id) markRead(item.id);
@@ -215,69 +83,53 @@ export default function NotificationsPage() {
   }
 
   return (
-    <div className={styles.notificationsContainer}>
-      <aside className={styles.leftAside}>
-        <div className={styles.leftAsideContent}>
-          <div className={styles.asideSection}>
-            <div className={styles.sidebarTitleRow}>
-              <div className={styles.iconWrap}>
-                <IconAlerts size={20} />
-              </div>
-              <h1 className={styles.sidebarTitle}>Notifications</h1>
-            </div>
-            <p className={styles.sidebarSubtitle}>Updates related to your feedback.</p>
-          </div>
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <h1>Notifications</h1>
+        <p>Updates on your posts and discussions.</p>
+      </header>
 
-          <div className={styles.asideSection}>
-            <div className={styles.filterStack}>
-              <FilterSelect
-                icon={IconFilter}
-                label="Status"
-                valueLabel={selectedStatus}
-                options={READ_FILTERS}
-                value={readFilter}
-                onChange={setReadFilter}
-                active={readFilter !== 'all'}
-              />
-              <FilterSelect
-                icon={IconFilter}
-                label="Activity"
-                valueLabel={selectedActivity}
-                options={TYPE_FILTERS}
-                value={typeFilter}
-                onChange={setTypeFilter}
-                active={typeFilter !== 'all'}
-              />
-            </div>
-          </div>
-        </div>
-      </aside>
+      <div className={styles.toolbar}>
+        <SegmentedControl
+          label="Show"
+          items={READ_FILTERS.map((item) => ({ ...item, count: item.value === 'unread' && unreadCount > 0 ? unreadCount : null }))}
+          value={readFilter}
+          onChange={setReadFilter}
+        />
+        <select
+          className={styles.select}
+          aria-label="Type of activity"
+          value={typeFilter}
+          onChange={(event) => setTypeFilter(event.target.value)}
+        >
+          {TYPE_FILTERS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+        </select>
+      </div>
 
-      <main className={styles.mainContent}>
-        {error ? (
-          <ErrorState title="Couldn't load notifications." onRetry={refresh} />
-        ) : loading && filteredNotifications.length === 0 ? (
-          <p className={styles.loadingText} role="status">Loading notifications…</p>
-        ) : filteredNotifications.length === 0 ? (
-          <div className={styles.zeroWrap}>
-            <div className={shellStyles.zeroState}>
-              <p className={shellStyles.zeroTitle}>{emptyCopy.title}</p>
-              <span className={shellStyles.zeroText}>{emptyCopy.sub}</span>
-            </div>
-          </div>
-        ) : (
-          Object.entries(groups).map(([bucket, items]) => (
-            <section key={bucket} className={styles.group}>
-              <div className={styles.bucketLabel}>{bucket}</div>
-              <div className={styles.groupList}>
-                {items.map((item) => (
-                  <NotificationRow key={item.id} item={item} onClick={() => openItem(item)} />
-                ))}
-              </div>
-            </section>
-          ))
-        )}
-      </main>
+      {error ? <ErrorState title="Couldn't load notifications." onRetry={refresh} /> : null}
+      {!error && loading && filtered.length === 0 ? (
+        <p className={styles.loading} role="status">Loading notifications…</p>
+      ) : null}
+      {!error && !loading && filtered.length === 0 ? (
+        <EmptyState
+          icon={IconAlerts}
+          title={isFiltered ? 'Nothing here' : "You're all caught up"}
+          message={isFiltered ? 'Change the filters to see other notifications.' : 'Updates on your posts and discussions will appear here.'}
+        />
+      ) : null}
+
+      {!error ? Object.entries(groups).map(([bucket, items]) => (
+        <section key={bucket} className={styles.group}>
+          <h2 className={styles.bucket}>{bucket}</h2>
+          <ul className={styles.list}>
+            {items.map((item) => (
+              <li key={item.id}>
+                <NotificationRow item={item} onClick={() => openItem(item)} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )) : null}
     </div>
   );
 }

@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { IconAlerts, IconDiscuss, IconDropdown, IconInfo, IconLogOut, IconRaise, IconSave, IconSearch, IconSettings, IconWrite, IconYou } from '@/components/ui/icons.js';
+import { IconAlerts, IconDiscuss, IconDropdown, IconInfo, IconRaise, IconSave, IconSearch, IconSettings, IconWrite, IconYou } from '@/components/ui/icons.js';
 import { useAuth } from '@core/context/AuthContext.jsx';
-import { useNotifications } from '@core/hooks/useNotifications.js';
 import Avatar from '../ui/Avatar.jsx';
 import Button from '../ui/Button.jsx';
 import Menu from '../ui/Menu.jsx';
@@ -10,46 +9,23 @@ import Popover from '../ui/Popover.jsx';
 import SearchInput from '../ui/SearchInput.jsx';
 import styles from './TopHeader.module.css';
 
-const FEED_NAV = [
-  { key: 'feedForYou', value: 'forYou', label: 'For you' },
-  { key: 'feedFollowing', value: 'following', label: 'Following' },
-  { key: 'feedBarangay', value: 'barangay', label: 'Your barangay' },
-];
-
 const NOTIFICATION_META = {
   Raises: IconRaise,
   Replies: IconDiscuss,
   System: IconInfo,
 };
 
-function getActiveLabel(items, value, fallback) {
-  return items.find((item) => item.value === value)?.label ?? fallback;
-}
-
-export default function TopHeader({ page, secondHeader, setPage, setSearchQuery }) {
-  const { session, isAuthenticated, openModal, handleSignOut, loading } = useAuth();
+export default function TopHeader({ page, setPage, setSearchQuery, notifications, unreadCount = 0 }) {
+  const { session, isAuthenticated, openModal, loading } = useAuth();
   const [notificationTab, setNotificationTab] = useState('all');
   const isOnboardingHeader = page === 'setup' || page === 'create-password';
-  const { notifications, unreadCount } = useNotifications({ userId: session?.user?.id, limit: 40 });
+  const isExplore = ['explore', 'search', 'lgu'].includes(page);
 
   // Keep the search input in sync with the URL's ?q= when on the search page
   const searchParams = useSearchParams();
   const urlQuery = page === 'search' ? (searchParams.get('q') ?? '') : '';
   const [searchVal, setSearchVal] = useState(urlQuery);
   useEffect(() => { setSearchVal(urlQuery); }, [urlQuery]);
-
-  const activeFeedLabel = page === 'feed'
-    ? getActiveLabel(FEED_NAV, secondHeader?.value, 'For you')
-    : 'For you';
-
-  const feedMenuItems = useMemo(() => {
-    const visibleNav = isAuthenticated ? FEED_NAV : FEED_NAV.slice(0, 1);
-    return visibleNav.map((item) => ({
-      ...item,
-      active: page === 'feed' && secondHeader?.value === item.value,
-      onClick: () => setPage(item.key),
-    }));
-  }, [page, secondHeader?.value, setPage, isAuthenticated]);
 
   const headerNotifications = useMemo(() => {
     const visible = (notifications ?? []).filter((item) => notificationTab === 'all' || item.unread);
@@ -61,9 +37,7 @@ export default function TopHeader({ page, secondHeader, setPage, setSearchQuery 
     { key: 'drafts', label: 'Drafts', Icon: IconWrite, onClick: () => setPage('drafts') },
     { key: 'saved', label: 'Saved', Icon: IconSave, onClick: () => setPage('saved') },
     { key: 'settings', label: 'Settings and support', Icon: IconSettings, onClick: () => setPage('settings') },
-    { key: 'divider-1', type: 'divider' },
-    { key: 'logout', label: 'Logout', Icon: IconLogOut, onClick: handleSignOut },
-  ]), [handleSignOut, setPage]);
+  ]), [setPage]);
 
   function runSearch(query) {
     const next = String(query ?? '').trim();
@@ -86,38 +60,31 @@ export default function TopHeader({ page, secondHeader, setPage, setSearchQuery 
 
           {isAuthenticated && !isOnboardingHeader ? (
           <nav className={styles.nav} aria-label="Primary navigation">
-            <Menu
-              align="start"
-              className={styles.navMenu}
-              items={feedMenuItems}
-              trigger={(
-                <button
-                  type="button"
-                  className={[styles.navItem, page === 'feed' ? styles.navItemActive : ''].filter(Boolean).join(' ')}
-                  aria-current={page === 'feed' ? 'page' : undefined}
-                >
-                  <span>Feed</span>
-                  <IconDropdown size={16} />
-                </button>
-              )}
-            />
-
             <button
               type="button"
-              className={[styles.navItem, page === 'feedbox' ? styles.navItemActive : ''].filter(Boolean).join(' ')}
-              onClick={() => setPage('feedbox')}
-              aria-current={page === 'feedbox' ? 'page' : undefined}
+              className={[styles.navItem, page === 'feed' ? styles.navItemActive : ''].filter(Boolean).join(' ')}
+              onClick={() => setPage('feed')}
+              aria-current={page === 'feed' ? 'page' : undefined}
             >
-              Feedbox
+              Feed
             </button>
 
             <button
               type="button"
-              className={[styles.navItem, page === 'lgu' ? styles.navItemActive : ''].filter(Boolean).join(' ')}
-              onClick={() => setPage('lgu')}
-              aria-current={page === 'lgu' ? 'page' : undefined}
+              className={[styles.navItem, isExplore ? styles.navItemActive : ''].filter(Boolean).join(' ')}
+              onClick={() => setPage('explore')}
+              aria-current={isExplore ? 'page' : undefined}
             >
-              LGU Performance
+              Explore
+            </button>
+
+            <button
+              type="button"
+              className={[styles.navItem, page === 'track' ? styles.navItemActive : ''].filter(Boolean).join(' ')}
+              onClick={() => setPage('track')}
+              aria-current={page === 'track' ? 'page' : undefined}
+            >
+              Track
             </button>
           </nav>
           ) : null}
@@ -134,7 +101,7 @@ export default function TopHeader({ page, secondHeader, setPage, setSearchQuery 
                 className={[styles.search, page === 'search' ? styles.searchActive : styles.hideOnPhone].join(' ')}
                 aria-label="Search"
                 autoFocus={page === 'search' && !urlQuery}
-                placeholder="Search feedback and citizen"
+                placeholder="Search posts and people"
                 value={searchVal}
                 onChange={(e) => setSearchVal(e.target.value)}
                 onKeyDown={(event) => {
@@ -166,18 +133,14 @@ export default function TopHeader({ page, secondHeader, setPage, setSearchQuery 
                 Write
               </Button>
 
-              <Button className={styles.desktopOnly} variant="outline" size="md" onClick={() => setPage('track')}>
-                Track
-              </Button>
-
               <Popover
                 align="end"
                 panelClassName={styles.notificationPanel}
                 trigger={(
                   <button
                     type="button"
-                    className={styles.notificationButton}
-                    aria-label="Notifications"
+                    className={[styles.notificationButton, styles.hideOnPhone].join(' ')}
+                    aria-label={unreadCount > 0 ? `Notifications, ${unreadCount > 99 ? '99+' : unreadCount} unread` : 'Notifications'}
                   >
                     <IconAlerts size={20} />
                     {unreadCount > 0 ? <span className={styles.notificationDot}>{unreadCount > 99 ? '99+' : unreadCount}</span> : null}

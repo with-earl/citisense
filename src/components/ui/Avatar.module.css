@@ -1,5 +1,6 @@
 /* Image when available; otherwise initials on a neutral background (no gradient). */
 .avatar {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -35,4 +36,14 @@
   width: 44px;
   height: 44px;
   font-size: 15px;
+}
+
+.xl {
+  width: 72px;
+  height: 72px;
+  font-size: 24px;
+}
+
+.img {
+  object-fit: cover;
 }

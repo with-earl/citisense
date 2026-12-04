@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '@core/lib/supabase.js';
 import { withTimeout } from '@core/utils/withTimeout.js';
+import { demoFlag } from '@core/lib/demoMode.js';
+import { listDemoPosts } from '@core/services/demoPosts.js';
 import { attachTopLevelDiscussionCounts, fetchTopLevelDiscussionCountMap } from '@core/services/discussionState.js';
 import { attachReportedByMe, fetchUserReportedPostIds } from '@core/services/reportState.js';
 import { mapPosts } from '@core/utils/postMapper.js';
@@ -173,6 +175,11 @@ export function useFeedboxGroups() {
     let mounted = true;
 
     async function load() {
+      if (!supabase && demoFlag('data')) {
+        setRows(listDemoPosts().map(normalizeFeedbackRow));
+        setLoading(false);
+        return;
+      }
       if (!supabase) {
         setError(new Error('The feedback service is not configured.'));
         setLoading(false);

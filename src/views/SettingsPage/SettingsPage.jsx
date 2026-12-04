@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react';
-import { IconDropdown, IconEmail, IconExternal, IconGuide, IconHelp, IconInfo, IconPassword, IconSettings, IconSuccess, IconWarning } from '@/components/ui/icons.js';
+import { useEffect, useMemo, useState } from 'react';
+import { IconDropdown, IconEmail, IconExternal, IconGuide, IconHelp, IconLogOut, IconPassword, IconSuccess, IconWarning } from '@/components/ui/icons.js';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@core/context/AuthContext.jsx';
 import Button from '../../components/ui/Button.jsx';
+import Dialog, { DialogTitle } from '../../components/ui/Dialog.jsx';
 import { loadUserSettings, saveUserSettings } from '@core/services/preferences.js';
+import { getThemeChoice, setThemeChoice } from '@core/lib/theme.js';
 import { resetPassword, updateEmail } from '@core/services/auth.js';
 import styles from './SettingsPage.module.css';
 
@@ -68,7 +70,10 @@ function maskEmail(email) {
 }
 export default function SettingsPage({ setPage, embedded = false }) {
   const router = useRouter();
-  const { session } = useAuth();
+  const { session, handleSignOut } = useAuth();
+  const [confirmLogout, setConfirmLogout] = useState(false);
+  const [theme, setTheme] = useState('system');
+  useEffect(() => { setTheme(getThemeChoice()); }, []);
   const [savedKey, setSavedKey] = useState('');
   const [emailDraft, setEmailDraft] = useState(session?.user?.email ?? '');
   const [editingEmail, setEditingEmail] = useState(false);
@@ -138,12 +143,7 @@ export default function SettingsPage({ setPage, embedded = false }) {
   return (
     <div className={embedded ? styles.embeddedContainer : styles.page}>
       <div className={[styles.headerBlock, embedded ? styles.embeddedHeaderBlock : ''].filter(Boolean).join(' ')}>
-        <div className={styles.titleRow}>
-          <div className={styles.iconWrap}>
-            <IconSettings size={20} />
-          </div>
-          <h1 className={styles.pageTitle}>Settings</h1>
-        </div>
+        <h1 className={styles.pageTitle}>Settings</h1>
       </div>
 
       <div className={[styles.content, embedded ? styles.embeddedContent : ''].filter(Boolean).join(' ')}>
@@ -185,23 +185,36 @@ export default function SettingsPage({ setPage, embedded = false }) {
         </div>
 
         {emailNotice && <div className={styles.notice}>{emailNotice}</div>}
+
+        <div className={styles.group}>
+          <div className={styles.row}>
+            <div className={styles.rowMain}>
+              <label className={styles.rowLabel} htmlFor="settings-theme">Appearance</label>
+            </div>
+            <select
+              id="settings-theme"
+              className={styles.select}
+              value={theme}
+              onChange={(event) => { setTheme(event.target.value); setThemeChoice(event.target.value); }}
+            >
+              <option value="system">Same as device</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </div>
+        </div>
       </div>
 
       <div
         className={[styles.headerBlock, embedded ? styles.embeddedHeaderBlock : ''].filter(Boolean).join(' ')}
         style={{ marginTop: '24px' }}
       >
-        <div className={styles.titleRow}>
-          <div className={styles.iconWrap}>
-            <IconInfo size={20} />
-          </div>
-          <h1 className={styles.pageTitle}>Support</h1>
-        </div>
+        <h2 className={styles.pageTitle}>Support</h2>
       </div>
 
       <div className={[styles.content, embedded ? styles.embeddedContent : ''].filter(Boolean).join(' ')}>
         <div className={styles.section}>
-          <h2 className={styles.sectionTitle}>Frequently Asked Questions</h2>
+          <h3 className={styles.sectionTitle}>Frequently asked questions</h3>
           <div className={styles.accordionList}>
             {TOPICS.flatMap(t => t.faqs).map(([question, answer]) => {
               const open = !!openMap[question];
@@ -221,7 +234,7 @@ export default function SettingsPage({ setPage, embedded = false }) {
         <div className={styles.section} style={{ marginTop: '32px' }}>
           <div className={styles.row}>
             <div className={styles.rowMain}>
-              <div className={styles.rowLabel}>User Agreement</div>
+              <div className={styles.rowLabel}>User agreement</div>
             </div>
             <Button variant="outline" size="md" onClick={() => router.push('/agreement')}>
               View
@@ -231,7 +244,7 @@ export default function SettingsPage({ setPage, embedded = false }) {
 
           <div className={styles.row}>
             <div className={styles.rowMain}>
-              <div className={styles.rowLabel}>Privacy Policy</div>
+              <div className={styles.rowLabel}>Privacy policy</div>
             </div>
             <Button variant="outline" size="md" onClick={() => router.push('/agreement?tab=privacy')}>
               View
@@ -239,7 +252,30 @@ export default function SettingsPage({ setPage, embedded = false }) {
             </Button>
           </div>
         </div>
+
+        <div className={styles.section} style={{ marginTop: '32px' }}>
+          <div className={styles.row}>
+            <div className={styles.rowMain}>
+              <div className={styles.rowLabel}>Signed in as {session?.user?.user_metadata?.username || maskEmail(session?.user?.email)}</div>
+            </div>
+            <Button variant="secondary" size="md" onClick={() => setConfirmLogout(true)}>
+              <IconLogOut size={16} aria-hidden="true" />
+              Log out
+            </Button>
+          </div>
+        </div>
       </div>
+
+      {confirmLogout ? (
+        <Dialog onClose={() => setConfirmLogout(false)} overlayClassName={styles.dialogOverlay} className={styles.dialog} role="alertdialog">
+          <DialogTitle asChild><h2 className={styles.dialogTitle}>Log out of CitiSense?</h2></DialogTitle>
+          <p className={styles.dialogBody}>Your drafts stay on this device.</p>
+          <div className={styles.dialogActions}>
+            <Button variant="secondary" autoFocus onClick={() => setConfirmLogout(false)}>Cancel</Button>
+            <Button variant="primary" onClick={() => { setConfirmLogout(false); handleSignOut(); }}>Log out</Button>
+          </div>
+        </Dialog>
+      ) : null}
     </div>
   );
 }

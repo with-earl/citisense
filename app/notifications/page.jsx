@@ -5,7 +5,7 @@ import NotificationsPage from '../../src/views/NotificationsPage/NotificationsPa
 
 export default function NotificationsRoute() {
   return (
-    <CitizenLayoutShell routeKey="notifications" hideAside backgroundless plainShell>
+    <CitizenLayoutShell routeKey="notifications" hideAside backgroundless>
       <NotificationsPage />
     </CitizenLayoutShell>
   );

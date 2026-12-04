@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@core/context/AuthContext.jsx';
 import { markSignupAgreementAccepted } from '@core/services/auth.js';
+import { POLICY_UPDATED, PrivacyPolicyText, UserAgreementText } from '../../components/LegalText/LegalText.jsx';
 import styles from './AgreementPage.module.css';
 
 export default function AgreementPage() {
@@ -71,9 +72,9 @@ export default function AgreementPage() {
     return (
       <div className={styles.page}>
         <div className={styles.stickyBar}>
-          <h1 className={styles.pageTitle}>Privacy Policy and User Agreement</h1>
+          <h1 className={styles.pageTitle}>Privacy policy and user agreement</h1>
         </div>
-        <div className={styles.body}>
+        <div className={styles.reading}>
           <PolicyText />
         </div>
       </div>
@@ -98,7 +99,7 @@ export default function AgreementPage() {
           <div className={styles.stepHeader}>
             <span className={styles.stepNo}>4. Consent</span>
             <div>
-              <div className={styles.stepTitle}>Privacy Policy and User Agreement</div>
+              <div className={styles.stepTitle}>Privacy policy and user agreement</div>
               <div className={styles.stepSub}>Please review the basic account rules before setup.</div>
             </div>
           </div>
@@ -107,7 +108,7 @@ export default function AgreementPage() {
 
           <label className={styles.agreeRow}>
             <input type="checkbox" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} />
-            <span>I agree with Privacy Policy and User Agreement</span>
+            <span>I agree to the privacy policy and user agreement</span>
           </label>
 
           {error && <p className={styles.error}>{error}</p>}
@@ -123,14 +124,16 @@ export default function AgreementPage() {
 
 function PolicyText() {
   return (
-    <div className={styles.policyBox}>
-      <h2>Privacy Policy</h2>
-      <p>CitiSense uses your account information to authenticate you, secure your activity, and connect civic feedback to your profile.</p>
-      <p>Your public posts, username, avatar, and discussions may be visible to other users. Avoid sharing private personal data in feedback content.</p>
-
-      <h2>User Agreement</h2>
-      <p>Use CitiSense for truthful civic feedback about public services, local issues, and community concerns.</p>
-      <p>Do not post threats, harassment, spam, false reports, or private information about other people.</p>
+    <div className={styles.policy}>
+      <p className={styles.updated}>{POLICY_UPDATED}</p>
+      <section id="privacy" aria-labelledby="privacy-title">
+        <h2 id="privacy-title">Privacy policy</h2>
+        <PrivacyPolicyText />
+      </section>
+      <section id="terms" aria-labelledby="terms-title">
+        <h2 id="terms-title">User agreement</h2>
+        <UserAgreementText />
+      </section>
     </div>
   );
 }

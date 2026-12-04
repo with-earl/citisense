@@ -3,14 +3,14 @@
 import { Suspense, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AppContext } from '@core/context/AppContext.jsx';
-import CitizenSubheader from './CitizenSubheader.jsx';
 import MobileTabBar, { NavRail } from './PrimaryNav.jsx';
 import RightAside from '../RightAside/RightAside.jsx';
 import TopHeader from '../TopHeader/TopHeader.jsx';
+import OfflineBanner from '../OfflineBanner/OfflineBanner.jsx';
 import DiscussionModal from '../DiscussionModal/DiscussionModal.jsx';
 import { useAuth } from '@core/context/AuthContext.jsx';
+import { useNotifications } from '@core/hooks/useNotifications.js';
 import { routes } from '@core/lib/navigation/routes.js';
-import { OUTSIDE_URDANETA } from '@/constants/index.js';
 import styles from '../../App.module.css';
 
 function buildSearchHref(query) {
@@ -20,7 +20,6 @@ function buildSearchHref(query) {
 
 export default function CitizenLayoutShell({
   routeKey,
-  secondHeader,
   hideAside = false,
   hideMobileNav = false,
   plainShell = false,
@@ -31,6 +30,8 @@ export default function CitizenLayoutShell({
 }) {
   const router = useRouter();
   const { isAuthenticated, session } = useAuth();
+  // One fetch shared by the header bell and the Alerts tab.
+  const { notifications, unreadCount } = useNotifications({ userId: session?.user?.id, limit: 40 });
   const searchQueryRef = useRef('');
   const [setupDraft, setSetupDraft] = useState(null);
   const [discussionPost, setDiscussionPost] = useState(null);
@@ -38,36 +39,9 @@ export default function CitizenLayoutShell({
   const useBlankShell = routeKey === 'create-password' || routeKey === 'write';
   const showTabBar = isAuthenticated && !hideMobileNav && !['write', 'setup', 'create-password'].includes(routeKey);
   const shellClassName = useMemo(
-    () => `${styles.shell} ${secondHeader ? styles.headerStackWithSubheader : styles.headerStackSingle} ${plainShell ? styles.shellPlain : ''} ${useBlankShell ? styles.shellBlank : ''}`,
-    [plainShell, secondHeader, useBlankShell],
+    () => `${styles.shell} ${plainShell ? styles.shellPlain : ''} ${useBlankShell ? styles.shellBlank : ''}`,
+    [plainShell, useBlankShell],
   );
-
-  const subheaderItems = useMemo(() => {
-    if (!secondHeader) return [];
-
-    if (routeKey === 'feed') {
-      const items = [
-        { value: 'forYou', label: 'For You', onClick: () => { window.dispatchEvent(new CustomEvent('citicontrol:trigger-loader')); router.push(routes.feed); } },
-      ];
-      
-      const userBarangay = session?.user?.user_metadata?.barangay;
-      const showBarangayTab = isAuthenticated && userBarangay && userBarangay !== OUTSIDE_URDANETA;
-
-      if (isAuthenticated) {
-        items.push(
-          { value: 'following', label: 'Following', onClick: () => { window.dispatchEvent(new CustomEvent('citicontrol:trigger-loader')); router.push(routes.homeFollowing); } },
-          ...(showBarangayTab
-            ? [{ value: 'barangay', label: 'Your barangay', onClick: () => { window.dispatchEvent(new CustomEvent('citicontrol:trigger-loader')); router.push(routes.homeBarangay); } }]
-            : [])
-        );
-      }
-      
-      return items;
-    }
-
-
-    return [];
-  }, [routeKey, router, secondHeader, isAuthenticated, session?.user?.user_metadata?.barangay]);
 
   function setSearchQuery(next) {
     searchQueryRef.current = String(next ?? '');
@@ -100,8 +74,9 @@ export default function CitizenLayoutShell({
       case 'feedNeighbor':
         go(routes.homeBarangay);
         break;
+      case 'explore':
       case 'feedbox':
-        go(routes.feedbox);
+        go(routes.explore);
         break;
       case 'lgu':
       case 'citimood':
@@ -173,14 +148,8 @@ export default function CitizenLayoutShell({
       >
 
         <div className={styles.headerStack}>
-          <TopHeader page={routeKey} secondHeader={secondHeader} setPage={navigate} setSearchQuery={setSearchQuery} />
-          {subheaderItems.length > 1 ? (
-            <CitizenSubheader
-              items={subheaderItems}
-              value={secondHeader?.value}
-              onChange={(nextValue) => subheaderItems.find((item) => item.value === nextValue)?.onClick?.()}
-            />
-          ) : null}
+          <TopHeader page={routeKey} setPage={navigate} setSearchQuery={setSearchQuery} notifications={notifications} unreadCount={unreadCount} />
+          <OfflineBanner />
         </div>
 
         <div className={`${styles.content} ${hideAside ? styles.contentWide : ''} ${plainShell ? styles.contentPlain : ''}`}>
@@ -201,8 +170,8 @@ export default function CitizenLayoutShell({
 
         {showTabBar ? (
           <>
-            <MobileTabBar page={routeKey} setPage={navigate} />
-            <NavRail page={routeKey} setPage={navigate} />
+            <MobileTabBar page={routeKey} setPage={navigate} unreadCount={unreadCount} />
+            <NavRail page={routeKey} setPage={navigate} unreadCount={unreadCount} />
           </>
         ) : null}
 
